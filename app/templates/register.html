@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>注册 - 砂石智能识别系统</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#2563eb',
+            secondary: '#64748b',
+            accent: '#0ea5e9',
+            surface: '#ffffff',
+            background: '#f8fafc',
+            border: '#e2e8f0',
+            text: '#1e293b',
+            muted: '#94a3b8',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      background: linear-gradient(135deg, #C9A86C 0%, #D4AF37 50%, #E8C97D 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgdmlld0JveD0iMCAwIDYwIDYwIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMtMS42NTcgMC0zIDEuMzQzLTMgM3MyLjg0MyAzIDQgMyAzLTEuMzQzIDMtMy0xLjM0My0zLTMtM3oiLz48cGF0aCBkPSJNMTggMzZjLTEuNjU3IDAtMyAxLjM0My0zIDNzMi44NDMgMyA0IDMgMy0xLjM0MyAzLTMtMS4zNDMtMy0zLTMiLz48cGF0aCBkPSJNMTggMThjLTEuNjU3IDAtMyAxLjM0My0zIDNzMi44NDMgMyA0IDMgMy0xLjM0MyAzLTMtMS4zNDMtMy0zLTMiLz48cGF0aCBkPSJNMzYgMzZjLTEuNjU3IDAtMyAxLjM0My0zIDNzMi44NDMgMyA0IDMgMy0xLjM0MyAzLTMtMS4zNDMtMy0zLTMiLz48L2c+PC9zdmc+');
+      opacity: 0.1;
+      z-index: 0;
+    }
+    .register-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 20px;
+      border: 1px solid rgba(201, 168, 108, 0.3);
+      box-shadow: 0 8px 32px rgba(201, 168, 108, 0.15);
+      padding: 40px;
+      transition: all 0.3s ease;
+    }
+    .glass-card:hover {
+      box-shadow: 0 12px 40px rgba(201, 168, 108, 0.25);
+      transform: translateY(-2px);
+    }
+    .register-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .register-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #3D3329;
+      margin-bottom: 8px;
+    }
+    .register-subtitle {
+      font-size: 14px;
+      color: #A69374;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #3D3329;
+      margin-bottom: 8px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid rgba(201, 168, 108, 0.3);
+      border-radius: 12px;
+      font-size: 15px;
+      color: #3D3329;
+      background: rgba(254, 249, 231, 0.5);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition: all 0.3s ease;
+      outline: none;
+    }
+    .form-input::placeholder {
+      color: #A69374;
+    }
+    .form-input:focus {
+      border-color: #C9A86C;
+      background: rgba(254, 249, 231, 0.8);
+      box-shadow: 0 0 0 3px rgba(201, 168, 108, 0.1);
+    }
+    .btn {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #C9A86C, #B89B68);
+      color: white;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #B89B68, #A68B5B);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(201, 168, 108, 0.3);
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+    .register-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 14px;
+      color: #A69374;
+    }
+    .register-footer a {
+      color: #C9A86C;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    .register-footer a:hover {
+      text-decoration: underline;
+    }
+    .captcha-container {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .captcha-input {
+      flex: 1;
+    }
+    .captcha-image {
+      width: 120px;
+      height: 48px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: white;
+      letter-spacing: 4px;
+      user-select: none;
+    }
+    .captcha-image:hover {
+      transform: scale(1.05);
+    }
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 1000;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    @media (max-width: 480px) {
+      .glass-card {
+        padding: 32px 24px;
+      }
+      .register-title {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="register-container">
+    <div class="glass-card">
+      <div class="register-header">
+        <div class="register-title">创建账号</div>
+        <div class="register-subtitle">请填写以下信息完成注册</div>
+      </div>
+      <form id="register-form" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label class="form-label">用户名</label>
+          <input type="text" class="form-input" id="username" placeholder="请输入用户名" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">密码</label>
+          <input type="password" class="form-input" id="password" placeholder="请输入密码" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">确认密码</label>
+          <input type="password" class="form-input" id="confirm-password" placeholder="请确认密码" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">验证码</label>
+          <div class="captcha-container">
+            <input type="text" class="form-input captcha-input" id="captcha" placeholder="请输入验证码" required>
+            <div class="captcha-image" id="captcha-image" onclick="generateCaptcha()">点击刷新</div>
+          </div>
+        </div>
+        <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
+          <input type="checkbox" id="agreement" required style="width: 16px; height: 16px; cursor: pointer;">
+          <label for="agreement" class="form-label" style="margin: 0; cursor: pointer;">我已阅读并同意 <a href="#" style="color: white; text-decoration: underline;">用户协议</a></label>
+        </div>
+        <button type="submit" class="btn btn-primary">注册</button>
+      </form>
+      <div class="register-footer">
+        已有账号？ <a href="/login">立即登录</a>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let captchaCode = '';
+
+    function showToast(msg, duration = 2000) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), duration);
+    }
+
+    function generateCaptcha() {
+      const chars = '0123456789';
+      captchaCode = '';
+      for (let i = 0; i < 4; i++) {
+        captchaCode += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      document.getElementById('captcha-image').textContent = captchaCode;
+    }
+
+    // 页面加载时生成验证码
+    window.onload = function() {
+      generateCaptcha();
+    };
+
+    async function handleRegister(event) {
+      event.preventDefault();
+      
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirm-password').value;
+      const captcha = document.getElementById('captcha').value;
+
+      if (!username || !password || !confirmPassword || !captcha) {
+        showToast('请填写完整信息');
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        showToast('两次输入的密码不一致');
+        return;
+      }
+
+      if (captcha !== captchaCode) {
+        showToast('验证码错误');
+        generateCaptcha();
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+          showToast('注册成功');
+          setTimeout(() => {
+            window.location.replace('/login');
+          }, 1000);
+        } else {
+          showToast('注册失败：' + result.error);
+        }
+      } catch (error) {
+        showToast('注册失败：' + error.message);
+      }
+    }
+  </script>
+</body>
+</html>

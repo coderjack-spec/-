@@ -1,0 +1,103 @@
+{% extends "base_pc.html" %}
+
+{% block content %}
+  <div class="card">
+    <div class="card-title">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+      系统概览
+    </div>
+    <div class="card-body">
+      <p>砂石智能识别系统是一个基于人工智能技术的综合性工业检测平台，主要应用于建筑材料领域的质量控制与优化。</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6" style="margin-top: 24px;">
+    <!-- 功能卡片 1 -->
+    <div class="card">
+      <div class="card-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="M21 21l-4.35-4.35"/>
+        </svg>
+        砂石识别
+      </div>
+      <div class="card-body">
+        <p>通过图像识别技术，自动识别不同类型的砂石，包括10-16、10-20、20-30、5-10等规格以及机制砂、石屑等特殊类型。</p>
+        <div style="margin-top: 16px;">
+          <a href="/f/feature1" class="btn btn-primary">开始使用</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 功能卡片 2 -->
+    <div class="card">
+      <div class="card-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="23 7 16 12 23 17 23 7"/>
+          <rect x="1" y="5" width="15" height="14" rx="2"/>
+        </svg>
+        水泥预测
+      </div>
+      <div class="card-body">
+        <p>通过分析水泥搅拌过程的视频，预测水泥的关键性能指标，包括坍落度、坍落扩展度、粘聚性和骨料包裹性。</p>
+        <div style="margin-top: 16px;">
+          <a href="/f/feature2" class="btn btn-primary">开始使用</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 功能卡片 3 -->
+    <div class="card">
+      <div class="card-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 20V10"/>
+          <path d="M18 20V4"/>
+          <path d="M6 20v-4"/>
+        </svg>
+        强度预测
+      </div>
+      <div class="card-body">
+        <p>根据混凝土的配合比参数，预测其28天抗压强度，支持单条预测和批量Excel预测，并提供智能配比推荐功能。</p>
+        <div style="margin-top: 16px;">
+          <a href="/f/feature3" class="btn btn-primary">开始使用</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 24px;">
+    <div class="card-title">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 00-3-3.87"/>
+        <path d="M16 3.13a4 4 0 010 7.75"/>
+      </svg>
+      系统优势
+    </div>
+    <div class="card-body">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <h4 style="font-weight: 600; margin-bottom: 8px;">技术优势</h4>
+          <ul style="list-style: disc; padding-left: 20px;">
+            <li>多模型集成：整合多种深度学习和机器学习模型</li>
+            <li>实时处理：支持在线图像和视频分析</li>
+            <li>多目标优化：综合考虑强度、成本和环保因素</li>
+            <li>用户友好：直观的Web界面，操作简单</li>
+            <li>可扩展性：支持模型更新和功能扩展</li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="font-weight: 600; margin-bottom: 8px;">应用场景</h4>
+          <ul style="list-style: disc; padding-left: 20px;">
+            <li>建筑材料质量控制：砂石进场验收、水泥性能监测</li>
+            <li>工程质量保证：混凝土强度预测、材料成本控制</li>
+            <li>智能工厂建设：自动化检测、数据化管理、决策支持</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

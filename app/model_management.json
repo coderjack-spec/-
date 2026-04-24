@@ -1,0 +1,39 @@
+{
+  "default_models": {
+    "feature1": [],
+    "feature2": [],
+    "feature3_strength": [],
+    "feature3_recommend": []
+  },
+  "user_models": {
+    "admin": {
+      "feature1": [
+        {
+          "id": "user_admin_1777042772",
+          "name": "1",
+          "path": "final.pth",
+          "is_default": true,
+          "created_at": 1777042772.1223543
+        },
+        {
+          "id": "user_admin_1777042915",
+          "name": "1",
+          "path": "混凝土强度预测模型_XGBoost.pkl",
+          "is_default": false,
+          "created_at": 1777042915.5044773
+        }
+      ],
+      "feature2": [
+        {
+          "id": "user_admin_1777043525",
+          "name": "1",
+          "path": "final.pth",
+          "is_default": true,
+          "created_at": 1777043525.136788
+        }
+      ],
+      "feature3_strength": [],
+      "feature3_recommend": []
+    }
+  }
+}

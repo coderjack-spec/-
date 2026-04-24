@@ -1,0 +1,1450 @@
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>个人中心 - 砂石智能识别系统</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #FEF9E7 0%, #FAF0DC 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(201, 168, 108, 0.08);
+      padding: 24px;
+      margin-bottom: 20px;
+      transition: all 0.3s ease;
+    }
+    .card:hover {
+      box-shadow: 0 6px 30px rgba(201, 168, 108, 0.12);
+    }
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 20px;
+    }
+    .avatar-container {
+      position: relative;
+      width: 100px;
+      height: 100px;
+    }
+    .avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #C9A86C 0%, #D4AF37 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: 700;
+      color: white;
+      overflow: hidden;
+      border: 3px solid #8B7355;
+    }
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    /* 皇冠样式 */
+    .crown {
+      position: absolute;
+      top: -12px;
+      right: -5px;
+      width: 40px;
+      height: 40px;
+      transform: rotate(25deg);
+      animation: crown-glow 2s ease-in-out infinite;
+    }
+    
+    @keyframes crown-glow {
+      0%, 100% {
+        filter: drop-shadow(0 0 5px #ffd700) drop-shadow(0 0 10px #ffd700);
+      }
+      50% {
+        filter: drop-shadow(0 0 10px #ffd700) drop-shadow(0 0 20px #ffd700);
+      }
+    }
+    .avatar-edit-btn {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #C9A86C;
+      border: 3px solid white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .avatar-edit-btn:hover {
+      background: #B89B68;
+      transform: scale(1.1);
+    }
+    .avatar-edit-btn svg {
+      width: 16px;
+      height: 16px;
+      color: white;
+    }
+    
+    /* 头像周围的亮晶晶小行星效果 */
+    .avatar-container::before,
+    .avatar-container::after,
+    .avatar-container .sparkle-1,
+    .avatar-container .sparkle-2,
+    .avatar-container .sparkle-3 {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      animation: sparkle 3s ease-in-out infinite;
+      opacity: 0;
+      background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,215,0,0.8) 50%, rgba(255,255,255,0) 100%);
+      box-shadow: 0 0 10px rgba(255,215,0,0.8), 0 0 20px rgba(255,215,0,0.5);
+    }
+    
+    .avatar-container::before {
+      width: 8px;
+      height: 8px;
+      top: -2px;
+      left: 20px;
+      animation-delay: 0s;
+    }
+    
+    .avatar-container::after {
+      width: 6px;
+      height: 6px;
+      bottom: 15px;
+      right: 5px;
+      animation-delay: 1.5s;
+    }
+    
+    .avatar-container .sparkle-1 {
+      width: 10px;
+      height: 10px;
+      top: 30px;
+      left: -5px;
+      animation-delay: 0.8s;
+    }
+    
+    .avatar-container .sparkle-2 {
+      width: 5px;
+      height: 5px;
+      top: 15px;
+      right: -3px;
+      animation-delay: 2.2s;
+    }
+    
+    .avatar-container .sparkle-3 {
+      width: 7px;
+      height: 7px;
+      bottom: -3px;
+      left: 40px;
+      animation-delay: 1.2s;
+    }
+    
+    @keyframes sparkle {
+      0%, 100% {
+        opacity: 0;
+        transform: scale(0) translate(0, 0);
+      }
+      25% {
+        opacity: 1;
+        transform: scale(1.2) translate(5px, -5px);
+      }
+      50% {
+        opacity: 0.8;
+        transform: scale(1) translate(10px, -10px);
+      }
+      75% {
+        opacity: 0.5;
+        transform: scale(0.8) translate(5px, -5px);
+      }
+    }
+    .profile-info h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+    .profile-info p {
+      font-size: 14px;
+      color: #64748b;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .stat-card {
+      background: linear-gradient(135deg, #C9A86C 0%, #D4AF37 100%);
+      border-radius: 12px;
+      padding: 20px;
+      color: white;
+      text-align: center;
+    }
+    .stat-card.green {
+      background: linear-gradient(135deg, #D4AF37 0%, #C9A86C 100%);
+    }
+    .stat-card.orange {
+      background: linear-gradient(135deg, #E8C97D 0%, #D4AF37 100%);
+    }
+    .stat-card.blue {
+      background: linear-gradient(135deg, #B89B68 0%, #A68B5B 100%);
+    }
+    .stat-number {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .stat-label {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .menu-item:hover {
+      background: #f1f5f9;
+      transform: translateX(4px);
+    }
+    .menu-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .menu-icon.blue { background: rgba(201, 168, 108, 0.1); color: #C9A86C; }
+    .menu-icon.green { background: rgba(212, 175, 55, 0.1); color: #D4AF37; }
+    .menu-icon.orange { background: rgba(232, 201, 125, 0.1); color: #E8C97D; }
+    .menu-icon.purple { background: rgba(166, 147, 116, 0.1); color: #A69374; }
+    .menu-icon.red { background: rgba(201, 168, 108, 0.1); color: #C9A86C; }
+    .menu-text h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+    .menu-text p {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .record-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .record-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      border-bottom: 1px solid #e2e8f0;
+      transition: background 0.3s ease;
+    }
+    .record-item:hover {
+      background: #f8fafc;
+    }
+    .record-item:last-child {
+      border-bottom: none;
+    }
+    .record-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .record-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(59, 130, 246, 0.1);
+      color: #3b82f6;
+    }
+    .record-details h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 2px;
+    }
+    .record-details p {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .record-time {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #C9A86C, #B89B68);
+      color: white;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #B89B68, #A68B5B);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #A69374, #8B7D5E);
+      color: white;
+    }
+    .btn-danger:hover {
+      background: linear-gradient(135deg, #8B7D5E, #7A6E50);
+    }
+    .btn-secondary {
+      background: #A69374;
+      color: white;
+    }
+    .btn-secondary:hover {
+      background: #8B7D5E;
+    }
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal.active {
+      display: flex;
+    }
+    .modal-content {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      width: 90%;
+      max-width: 500px;
+      animation: slideUp 0.3s ease;
+    }
+    /* 收件箱模态框专用样式 */
+    .modal-content.mailbox {
+      max-width: 1400px;
+      width: 95vw;
+      height: 90vh;
+      max-height: 900px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .modal-header h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #94a3b8;
+      transition: color 0.3s ease;
+    }
+    .modal-close:hover {
+      color: #475569;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: #C9A86C;
+      box-shadow: 0 0 0 3px rgba(201, 168, 108, 0.1);
+    }
+    .tab-nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      border: none;
+      background: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748b;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #C9A86C, #B89B68);
+      color: white;
+    }
+    .tab-btn:hover:not(.active) {
+      background: rgba(201, 168, 108, 0.1);
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #94a3b8;
+    }
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 2000;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+    @media (max-width: 768px) {
+      .profile-header {
+        flex-direction: column;
+        text-align: center;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="profile-header">
+        <div class="avatar-container">
+          <div class="avatar" id="avatar-display">
+            <span id="avatar-initial">U</span>
+            <!-- 管理员皇冠 -->
+            <svg class="crown" id="admin-crown" viewBox="0 0 24 24" fill="none" style="display: none;">
+              <path d="M12 2L8 8L3 6L5 14H19L21 6L16 8L12 2Z" fill="#FFD700" stroke="#FFD700" stroke-width="0.5"/>
+              <circle cx="6" cy="10" r="2" fill="#DC143C"/>
+              <circle cx="12" cy="7" r="2" fill="#DC143C"/>
+              <circle cx="18" cy="10" r="2" fill="#DC143C"/>
+            </svg>
+          </div>
+          <span class="sparkle-1"></span>
+          <span class="sparkle-2"></span>
+          <span class="sparkle-3"></span>
+          <label class="avatar-edit-btn" for="avatar-input" title="修改头像">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+          </label>
+          <input type="file" id="avatar-input" accept="image/*" style="display: none;">
+        </div>
+        <div class="profile-info">
+          <h2 id="display-name">用户00001</h2>
+          <p id="user-code">编号：00001</p>
+          <p id="user-role" style="font-size: 14px; color: #64748b; margin-top: 8px;"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size: 18px; font-weight: 600; color: #1e293b; margin-bottom: 16px;">预测数据统计</h3>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number" id="usage-count">0</div>
+          <div class="stat-label">使用次数</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-number" id="download-count">0</div>
+          <div class="stat-label">下载次数</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-number" id="sand-count">0</div>
+          <div class="stat-label">砂石识别</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-number" id="cement-count">0</div>
+          <div class="stat-label">水泥指标</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-number" id="concrete-count">0</div>
+          <div class="stat-label">混凝土预测</div>
+        </div>
+        <div class="stat-card teal">
+          <div class="stat-number" id="concrete28d-count">0</div>
+          <div class="stat-label">配比推荐</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size: 18px; font-weight: 600; color: #1e293b; margin-bottom: 16px;">功能菜单</h3>
+      <div class="menu-grid">
+        <div class="menu-item" onclick="openModal('editNameModal')">
+          <div class="menu-icon blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <div class="menu-text">
+            <h3>修改名称</h3>
+            <p>设置您的显示名称</p>
+          </div>
+        </div>
+        <div class="menu-item" id="editPasswordMenu" onclick="openModal('editPasswordModal')">
+          <div class="menu-icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0110 0v4"/>
+            </svg>
+          </div>
+          <div class="menu-text">
+            <h3>修改密码</h3>
+            <p>更新您的登录密码</p>
+          </div>
+        </div>
+        <div class="menu-item" onclick="switchTab('usage')">
+          <div class="menu-icon orange">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <div class="menu-text">
+            <h3>使用记录</h3>
+            <p>查看您的历史使用情况</p>
+          </div>
+        </div>
+        <div class="menu-item" onclick="switchTab('download')">
+          <div class="menu-icon purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </div>
+          <div class="menu-text">
+            <h3>下载记录</h3>
+            <p>查看您的下载历史</p>
+          </div>
+        </div>
+        <div class="menu-item" onclick="openModal('suggestionModal')">
+          <div class="menu-icon red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+          </div>
+          <div class="menu-text">
+            <h3>意见建议</h3>
+            <p>提出您的宝贵建议</p>
+          </div>
+        </div>
+        <div class="menu-item" onclick="openModal('mailboxModal')">
+          <div class="menu-icon purple" style="position: relative;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+            <div id="unread-badge" style="display: none; position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; background: #ef4444; border-radius: 50%; color: white; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center;"></div>
+          </div>
+          <div class="menu-text">
+            <h3>收件箱</h3>
+            <p>查看系统消息和回复</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('usage')">使用记录</button>
+        <button class="tab-btn" onclick="switchTab('download')">下载记录</button>
+      </div>
+      
+      <div class="tab-content active" id="usage-tab">
+        <div class="record-list" id="usage-record-list">
+          <div class="empty-state" id="usage-empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <p>暂无使用记录</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="tab-content" id="download-tab">
+        <div class="record-list" id="download-record-list">
+          <div class="empty-state" id="download-empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <p>暂无下载记录</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size: 18px; font-weight: 600; color: #1e293b; margin-bottom: 16px;">账号设置</h3>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <button class="btn btn-secondary" onclick="goBack()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          返回首页
+        </button>
+        <button class="btn btn-danger" id="deleteAccountBtn" onclick="deleteAccount()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+          </svg>
+          注销账号
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 修改名称模态框 -->
+  <div class="modal" id="editNameModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>修改名称</h3>
+        <button class="modal-close" onclick="closeModal('editNameModal')">&times;</button>
+      </div>
+      <form onsubmit="updateDisplayName(event)">
+        <div class="form-group">
+          <label class="form-label">显示名称</label>
+          <input type="text" class="form-input" id="newDisplayName" placeholder="请输入新的显示名称" required>
+        </div>
+        <div class="modal-footer" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('editNameModal')">取消</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 修改密码模态框 -->
+  <div class="modal" id="editPasswordModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>修改密码</h3>
+        <button class="modal-close" onclick="closeModal('editPasswordModal')">&times;</button>
+      </div>
+      <form onsubmit="updatePassword(event)">
+        <div class="form-group">
+          <label class="form-label">当前密码</label>
+          <input type="password" class="form-input" id="currentPassword" placeholder="请输入当前密码" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">新密码</label>
+          <input type="password" class="form-input" id="newPassword" placeholder="请输入新密码" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">确认新密码</label>
+          <input type="password" class="form-input" id="confirmNewPassword" placeholder="请再次输入新密码" required>
+        </div>
+        <div class="modal-footer" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('editPasswordModal')">取消</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 意见建议模态框 -->
+  <div class="modal" id="suggestionModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>意见建议</h3>
+        <button class="modal-close" onclick="closeModal('suggestionModal')">&times;</button>
+      </div>
+      <form onsubmit="submitSuggestion(event)">
+        <div class="form-group">
+          <label class="form-label">您的建议</label>
+          <textarea class="form-input" id="suggestionContent" rows="5" placeholder="请输入您的宝贵建议，我们会认真对待..." required style="resize: vertical;"></textarea>
+        </div>
+        <div class="modal-footer" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('suggestionModal')">取消</button>
+          <button type="submit" class="btn btn-primary">提交</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 收件箱模态框 -->
+  <div class="modal" id="mailboxModal">
+    <div class="modal-content mailbox">
+      <div class="modal-header" style="padding: 20px 24px; border-bottom: 1px solid #e2e8f0;">
+        <h3>收件箱</h3>
+        <button class="modal-close" onclick="closeModal('mailboxModal')">&times;</button>
+      </div>
+      <div style="flex: 1; display: flex; overflow: hidden;">
+        <!-- 左侧邮件列表 -->
+        <div style="width: 360px; border-right: 1px solid #e2e8f0; overflow-y: auto; background: #f8fafc;">
+          <div id="mail-list" style="padding: 8px;">
+            <div class="empty-state">加载中...</div>
+          </div>
+        </div>
+        <!-- 右侧邮件详情 -->
+        <div style="flex: 1; overflow-y: auto; padding: 24px;">
+          <div id="mail-detail" style="height: 100%;">
+            <div class="empty-state" style="margin-top: 100px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+              <p>请选择一封邮件查看</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI API配置模态框 -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let currentUser = null;
+
+    function showToast(msg, duration = 2000) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), duration);
+    }
+
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.add('active');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      document.querySelector(`[onclick="switchTab('${tabName}')"]`).classList.add('active');
+      document.getElementById(`${tabName}-tab`).classList.add('active');
+    }
+
+    async function loadProfile() {
+      const session_id = localStorage.getItem('session_id');
+      const username = localStorage.getItem('username');
+      const role = localStorage.getItem('role');
+
+      if (!session_id || !username) {
+        window.location.replace('/login');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, session_id })
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+          currentUser = result.user;
+          updateProfileUI(result.user);
+          loadMailbox();
+        } else {
+          showToast('请先登录');
+          setTimeout(() => {
+            window.location.replace('/login');
+          }, 1500);
+        }
+      } catch (error) {
+        showToast('加载失败：' + error.message);
+        setTimeout(() => {
+          window.location.replace('/login');
+        }, 1500);
+      }
+    }
+
+    function updateProfileUI(user) {
+      document.getElementById('display-name').textContent = user.display_name || user.username;
+      document.getElementById('user-code').textContent = '编号：' + (user.user_code || '00000');
+      
+      // 显示用户角色
+      const roleElement = document.getElementById('user-role');
+      if (user.role === 'admin') {
+        roleElement.innerHTML = '<span style="color: #FFD700; font-weight: 600;">👑 管理员</span>';
+      } else {
+        roleElement.innerHTML = '<span style="color: #64748b;">普通用户</span>';
+      }
+      
+      // 超级管理员隐藏注销按钮和修改密码菜单
+      if (user.is_super_admin || user.username === 'admin') {
+        const deleteBtn = document.getElementById('deleteAccountBtn');
+        if (deleteBtn) {
+          deleteBtn.style.display = 'none';
+        }
+        const editPasswordMenu = document.getElementById('editPasswordMenu');
+        if (editPasswordMenu) {
+          editPasswordMenu.style.display = 'none';
+        }
+      }
+      
+      // 处理头像显示
+      const avatarDisplay = document.getElementById('avatar-display');
+      avatarDisplay.innerHTML = '';
+      
+      if (user.avatar) {
+        // 有头像时，添加img和crown
+        const img = document.createElement('img');
+        img.src = user.avatar;
+        img.alt = 'avatar';
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.borderRadius = '50%';
+        img.style.objectFit = 'cover';
+        avatarDisplay.appendChild(img);
+        
+        const crown = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        crown.setAttribute('class', 'crown');
+        crown.setAttribute('viewBox', '0 0 24 24');
+        crown.setAttribute('fill', 'none');
+        crown.innerHTML = `
+          <path d="M12 2L8 8L3 6L5 14H19L21 6L16 8L12 2Z" fill="#FFD700" stroke="#FFD700" stroke-width="0.5"/>
+          <circle cx="6" cy="10" r="2" fill="#DC143C"/>
+          <circle cx="12" cy="7" r="2" fill="#DC143C"/>
+          <circle cx="18" cy="10" r="2" fill="#DC143C"/>
+        `;
+        crown.style.display = user.role === 'admin' ? 'block' : 'none';
+        avatarDisplay.appendChild(crown);
+        
+        if (window.localStorage) {
+          localStorage.setItem('avatar', user.avatar);
+        }
+      } else {
+        // 没有头像时，显示初始字母
+        const initialSpan = document.createElement('span');
+        initialSpan.id = 'avatar-initial';
+        initialSpan.textContent = (user.display_name || user.username).charAt(0).toUpperCase();
+        avatarDisplay.appendChild(initialSpan);
+        
+        const crown = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        crown.setAttribute('class', 'crown');
+        crown.setAttribute('viewBox', '0 0 24 24');
+        crown.setAttribute('fill', 'none');
+        crown.innerHTML = `
+          <path d="M12 2L8 8L3 6L5 14H19L21 6L16 8L12 2Z" fill="#FFD700" stroke="#FFD700" stroke-width="0.5"/>
+          <circle cx="6" cy="10" r="2" fill="#DC143C"/>
+          <circle cx="12" cy="7" r="2" fill="#DC143C"/>
+          <circle cx="18" cy="10" r="2" fill="#DC143C"/>
+        `;
+        crown.style.display = user.role === 'admin' ? 'block' : 'none';
+        avatarDisplay.appendChild(crown);
+      }
+
+      const usageCount = user.usage_records ? user.usage_records.length : 0;
+      const downloadCount = user.download_records ? user.download_records.length : 0;
+      
+      document.getElementById('usage-count').textContent = usageCount;
+      document.getElementById('download-count').textContent = downloadCount;
+
+      let sandCount = 0;
+      let cementCount = 0;
+      let concreteCount = 0;
+      let concrete28dCount = 0;
+      let recommendCount = 0;
+      
+      if (user.usage_records) {
+        user.usage_records.forEach(record => {
+          if (record.type === 'sand' || record.type === 'feature1' || (record.type && record.type.includes('sand'))) sandCount++;
+          if (record.type === 'cement' || record.type === 'feature2' || (record.type && record.type.includes('cement'))) cementCount++;
+          if (record.type === 'concrete' || record.type === 'feature3' || (record.type && record.type.includes('concrete') && !record.type.includes('recommend'))) concreteCount++;
+          if (record.type === 'concrete28d') concrete28dCount++;
+          if (record.type === 'feature4_recommend' || record.type === 'feature4' || record.type === 'recommend' || (record.type && record.type.includes('recommend')) || (record.type && record.type.includes('配比'))) recommendCount++;
+        });
+      }
+      
+      document.getElementById('sand-count').textContent = sandCount;
+      document.getElementById('cement-count').textContent = cementCount;
+      document.getElementById('concrete-count').textContent = concreteCount;
+      document.getElementById('concrete28d-count').textContent = recommendCount;
+
+      renderUsageRecords(user.usage_records || []);
+      renderDownloadRecords(user.download_records || []);
+    }
+
+    function renderUsageRecords(records) {
+      const container = document.getElementById('usage-record-list');
+      const emptyState = document.getElementById('usage-empty');
+      
+      if (records.length === 0) {
+        emptyState.style.display = 'block';
+        return;
+      }
+      
+      emptyState.style.display = 'none';
+      
+      const recordsHTML = records.map(record => {
+        let icon, color, textColor;
+        
+        if (record.type === 'sand' || record.type === 'feature1' || (record.type && record.type.includes('sand'))) {
+          // 砂石识别
+          icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>';
+          color = 'rgba(59, 130, 246, 0.1)';
+          textColor = '#3b82f6';
+        } else if (record.type === 'cement' || record.type === 'feature2' || (record.type && record.type.includes('cement'))) {
+          // 水泥预测
+          icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>';
+          color = 'rgba(16, 185, 129, 0.1)';
+          textColor = '#10b981';
+        } else if (record.type === 'concrete' || record.type === 'feature3' || (record.type && record.type.includes('concrete') && !record.type.includes('recommend'))) {
+          // 混凝土预测
+          icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><circle cx="12" cy="12" r="3"/></svg>';
+          color = 'rgba(201, 168, 108, 0.1)';
+          textColor = '#C9A86C';
+        } else {
+          // 配比推荐
+          icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M21 21l-6-6m2-5a7 7 0 11-14 7 7 0 0114z"/></svg>';
+          color = 'rgba(166, 147, 116, 0.1)';
+          textColor = '#A69374';
+        }
+        
+        let detailsText = '';
+        if (record.details) {
+          if (typeof record.details === 'object') {
+            if (record.details.target_strength) {
+              detailsText = `目标强度: ${record.details.target_strength}MPa`;
+            } else {
+              detailsText = JSON.stringify(record.details);
+            }
+          } else {
+            detailsText = record.details;
+          }
+        }
+        
+        return `
+          <div class="record-item">
+            <div class="record-info">
+              <div class="record-icon" style="background: ${color}; color: ${textColor};">
+                ${icon}
+              </div>
+              <div class="record-details">
+                <h4>${record.action || '使用记录'}</h4>
+                <p>${detailsText}</p>
+              </div>
+            </div>
+            <span class="record-time">${record.timestamp || ''}</span>
+          </div>
+        `;
+      }).join('');
+      
+      container.innerHTML = recordsHTML + emptyState.outerHTML;
+    }
+
+    function renderDownloadRecords(records) {
+      const container = document.getElementById('download-record-list');
+      const emptyState = document.getElementById('download-empty');
+      
+      if (records.length === 0) {
+        emptyState.style.display = 'block';
+        return;
+      }
+      
+      emptyState.style.display = 'none';
+      
+      const recordsHTML = records.map(record => `
+        <div class="record-item">
+          <div class="record-info">
+            <div class="record-icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </div>
+            <div class="record-details">
+              <h4>${record.filename || '下载文件'}</h4>
+              <p>${record.size || ''}</p>
+            </div>
+          </div>
+          <span class="record-time">${record.timestamp || ''}</span>
+        </div>
+      `).join('');
+      
+      container.innerHTML = recordsHTML + emptyState.outerHTML;
+    }
+
+    async function updateDisplayName(event) {
+      event.preventDefault();
+      const newName = document.getElementById('newDisplayName').value;
+      
+      if (!newName) {
+        showToast('请输入名称');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/profile/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: currentUser.username,
+            display_name: newName,
+            session_id: localStorage.getItem('session_id')
+          })
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+          showToast('名称修改成功');
+          closeModal('editNameModal');
+          
+          // 如果返回了新用户名，更新 localStorage 里的用户名
+          if (result.new_username) {
+            console.log('[DEBUG] 收到新用户名:', result.new_username);
+            currentUser.username = result.new_username;
+            localStorage.setItem('username', result.new_username);
+          }
+          
+          loadProfile();
+        } else {
+          showToast('修改失败：' + result.error);
+        }
+      } catch (error) {
+        showToast('修改失败：' + error.message);
+      }
+    }
+
+    async function updatePassword(event) {
+      event.preventDefault();
+      const currentPassword = document.getElementById('currentPassword').value;
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmNewPassword').value;
+
+      if (newPassword !== confirmPassword) {
+        showToast('两次输入的密码不一致');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/profile/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: currentUser.username,
+            current_password: currentPassword,
+            new_password: newPassword,
+            session_id: localStorage.getItem('session_id')
+          })
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+          showToast('密码修改成功');
+          closeModal('editPasswordModal');
+          document.getElementById('editPasswordModal').querySelector('form').reset();
+        } else {
+          showToast('修改失败：' + result.error);
+        }
+      } catch (error) {
+        showToast('修改失败：' + error.message);
+      }
+    }
+
+    async function deleteAccount() {
+      if (!confirm('确定要注销账号吗？此操作不可恢复！')) {
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/profile/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: currentUser.username,
+            session_id: localStorage.getItem('session_id')
+          })
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+          showToast('账号已注销');
+          localStorage.clear();
+          setTimeout(() => {
+            window.location.replace('/');
+          }, 1000);
+        } else {
+          showToast('注销失败：' + result.error);
+        }
+      } catch (error) {
+        showToast('注销失败：' + error.message);
+      }
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.replace('/login');
+    }
+
+    function goBack() {
+      window.location.replace('/');
+    }
+
+    async function submitSuggestion(event) {
+      event.preventDefault();
+      const content = document.getElementById('suggestionContent').value.trim();
+      
+      if (!content) {
+        showToast('请输入建议内容');
+        return;
+      }
+      
+      try {
+        const response = await fetch('/api/suggestion', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            content: content,
+            session_id: localStorage.getItem('session_id')
+          })
+        });
+        
+        const result = await response.json();
+        
+        if (result.ok) {
+          showToast('建议提交成功');
+          closeModal('suggestionModal');
+          document.getElementById('suggestionContent').value = '';
+        } else {
+          showToast('提交失败：' + result.error);
+        }
+      } catch (error) {
+        showToast('提交失败：' + error.message);
+      }
+    }
+
+    document.getElementById('avatar-input').addEventListener('change', async function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async function(event) {
+        const avatarData = event.target.result;
+        
+        console.log('调试信息: currentUser=', currentUser);
+      console.log('调试信息: currentUser.username=', currentUser?.username);
+      console.log('调试信息: currentUser 完整对象:', JSON.stringify(currentUser));
+      console.log('调试信息: session_id=', localStorage.getItem('session_id'));
+        
+        try {
+          const response = await fetch('/api/profile/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              username: currentUser.username,
+              avatar: avatarData,
+              session_id: localStorage.getItem('session_id')
+            })
+          });
+
+          const result = await response.json();
+
+          if (result.ok) {
+          showToast('头像修改成功');
+          // 更新currentUser的头像
+          currentUser.avatar = avatarData;
+          // 同步更新 localStorage 中的 avatar
+          localStorage.setItem('avatar', avatarData);
+          // 重新更新UI，包括皇冠
+          updateProfileUI(currentUser);
+          // 清除input的value，允许再次选择同一文件
+          document.getElementById('avatar-input').value = '';
+        } else {
+          showToast('修改失败：' + result.error);
+        }
+        } catch (error) {
+          showToast('修改失败：' + error.message);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    let mails = [];
+    let selectedMail = null;
+
+    async function loadMailbox() {
+      try {
+        const response = await fetch('/api/mailbox');
+        const result = await response.json();
+        if (result.ok) {
+          mails = result.mails;
+          updateUnreadBadge(result.unread_count);
+          renderMailList();
+        }
+      } catch (error) {
+        console.error('加载收件箱失败:', error);
+      }
+    }
+
+    function updateUnreadBadge(count) {
+      const badge = document.getElementById('unread-badge');
+      if (count > 0) {
+        badge.style.display = 'flex';
+        badge.textContent = count > 99 ? '99+' : count;
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    function renderMailList() {
+      const listDiv = document.getElementById('mail-list');
+      
+      if (mails.length === 0) {
+        listDiv.innerHTML = `
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+            <p>暂无邮件</p>
+          </div>`;
+        return;
+      }
+
+      listDiv.innerHTML = mails.map(mail => `
+        <div 
+          onclick="selectMail('${mail.id}')" 
+          style="cursor: pointer; padding: 12px; border-radius: 8px; margin-bottom: 8px; transition: all 0.2s; ${selectedMail === mail.id ? 'background: #FEF9E7; border-left: 3px solid #C9A86C;' : 'background: white; border-left: 3px solid transparent;'}"
+        >
+          <div style="display: flex; justify-content: space-between; align-items: start;">
+            <div style="flex: 1;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                ${!mail.is_read ? '<div style="width: 8px; height: 8px; background: #C9A86C; border-radius: 50%; flex-shrink: 0;"></div>' : ''}
+                <h4 style="margin: 0; font-size: 14px; font-weight: 600; color: ${mail.is_read ? '#A69374' : '#3D3329'}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${mail.title}</h4>
+              </div>
+              <p style="margin: 4px 0 0 0; font-size: 12px; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">来自: ${mail.sender_display_name}</p>
+            </div>
+            <span style="font-size: 11px; color: #94a3b8; flex-shrink: 0; margin-left: 8px;">${mail.timestamp.split(' ')[0]}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function selectMail(mailId) {
+      const mail = mails.find(m => m.id === mailId);
+      if (!mail) return;
+
+      selectedMail = mailId;
+      renderMailList();
+
+      if (!mail.is_read) {
+        try {
+          await fetch(`/api/mailbox/${mailId}/read`, { method: 'POST' });
+          mail.is_read = true;
+          updateUnreadBadge(mails.filter(m => !m.is_read).length);
+        } catch (e) {
+          console.error('标记已读失败:', e);
+        }
+      }
+
+      renderMailDetail(mail);
+    }
+
+    function renderMailDetail(mail) {
+      const detailDiv = document.getElementById('mail-detail');
+      
+      let contentHtml = '';
+      if (mail.mail_type === 'suggestion_reply' && typeof mail.content === 'object') {
+        contentHtml = `
+          <div style="background: #f0f9ff; border-left: 4px solid #3b82f6; padding: 16px; border-radius: 8px; margin-bottom: 16px;">
+            <h4 style="margin: 0 0 8px 0; color: #1e40af; font-size: 14px;">您的建议</h4>
+            <p style="margin: 0; color: #1e293b; line-height: 1.6;">${mail.content.user_suggestion}</p>
+          </div>
+          <div style="background: #f0fdf4; border-left: 4px solid #10b981; padding: 16px; border-radius: 8px;">
+            <h4 style="margin: 0 0 8px 0; color: #166534; font-size: 14px;">管理员回复</h4>
+            <p style="margin: 0; color: #1e293b; line-height: 1.6;">${mail.content.admin_reply}</p>
+          </div>
+        `;
+      } else if (typeof mail.content === 'string') {
+        contentHtml = `<p style="color: #1e293b; line-height: 1.8;">${mail.content}</p>`;
+      }
+
+      detailDiv.innerHTML = `
+        <div style="margin-bottom: 24px;">
+          <h2 style="margin: 0 0 12px 0; font-size: 22px; font-weight: 700; color: #1e293b;">${mail.title}</h2>
+          <div style="display: flex; align-items: center; gap: 16px; color: #64748b; font-size: 14px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span>发件人: <strong>${mail.sender_display_name}</strong></span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12,6 12,12 16,14"/>
+              </svg>
+              <span>${mail.timestamp}</span>
+            </div>
+          </div>
+        </div>
+        
+        <div style="border-top: 1px solid #e2e8f0; padding-top: 24px; margin-bottom: 24px;">
+          ${contentHtml}
+        </div>
+        
+        <div style="display: flex; gap: 12px;">
+          <button class="btn btn-danger" onclick="deleteMail('${mail.id}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <polyline points="3,6 5,6 21,6"/>
+              <path d="M19,6v14a2,2 0 0 1-2,2H7a2,2 0 0 1-2-2V6m3,0V4a2,2 0 0 1 2-2h4a2,2 0 0 1 2,2v2"/>
+            </svg>
+            删除
+          </button>
+        </div>
+      `;
+    }
+
+    async function deleteMail(mailId) {
+      if (!confirm('确定要删除这封邮件吗？')) return;
+
+      try {
+        const response = await fetch(`/api/mailbox/${mailId}`, { method: 'DELETE' });
+        const result = await response.json();
+        
+        if (result.ok) {
+          mails = mails.filter(m => m.id !== mailId);
+          if (selectedMail === mailId) {
+            selectedMail = null;
+            document.getElementById('mail-detail').innerHTML = `
+              <div class="empty-state" style="margin-top: 100px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                  <polyline points="22,6 12,13 2,6"/>
+                </svg>
+                <p>请选择一封邮件查看</p>
+              </div>`;
+          }
+          updateUnreadBadge(mails.filter(m => !m.is_read).length);
+          renderMailList();
+          showToast('邮件已删除');
+        }
+      } catch (error) {
+        showToast('删除失败');
+      }
+    }
+
+    // 扩展openModal函数
+    const originalOpenModal = openModal;
+    openModal = function(modalId) {
+      originalOpenModal(modalId);
+      if (modalId === 'mailboxModal') {
+        loadMailbox();
+      }
+    };
+
+    window.onload = loadProfile;
+  </script>
+</body>
+</html>

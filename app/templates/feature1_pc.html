@@ -1,0 +1,737 @@
+{% extends "base_pc.html" %}
+
+{% block content %}
+  <div class="card">
+    <div class="card-title">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/>
+        <path d="M21 21l-4.35-4.35"/>
+      </svg>
+      砂石种类识别
+    </div>
+    <div class="card-body">
+      <p>通过图像识别技术，自动识别不同类型的砂石，包括10-16、10-20、20-30、5-10等规格以及机制砂、石屑等特殊类型。</p>
+    </div>
+  </div>
+
+  <!-- 模型选择 -->
+  <div class="card" style="margin-top: 24px;">
+    <div class="card-title">模型选择</div>
+    <div class="card-body">
+      <div class="form-group">
+        <label class="form-label">选择识别模型</label>
+        <select id="model-select" class="form-input">
+          <option value="">请选择模型</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 标签页切换 -->
+  <div style="margin-top: 24px; margin-bottom: 24px;">
+    <div style="display: flex; gap: 4px; border-bottom: 1px solid #e2e8f0;">
+      <button id="tab-single" class="btn btn-secondary" style="border-radius: 8px 8px 0 0; border-bottom: 3px solid #2563eb; background: white; color: #2563eb;" onclick="switchTab('single')">单条识别</button>
+      <button id="tab-batch" class="btn btn-secondary" style="border-radius: 8px 8px 0 0;" onclick="switchTab('batch')">批量识别</button>
+    </div>
+  </div>
+
+  <!-- 单条识别 -->
+  <div id="content-single" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- 左侧：上传区域 -->
+    <div class="lg:col-span-2">
+      <div class="card">
+        <div class="card-title">上传图片</div>
+        <div class="card-body">
+          <div id="upload-zone" class="upload-zone" onclick="document.getElementById('file-input').click()">
+            <div id="upload-content">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                <polyline points="7,10 12,15 17,10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <p style="margin-top: 16px; font-size: 14px; color: #64748b;">点击或拖拽上传砂石图片</p>
+              <p style="margin-top: 8px; font-size: 12px; color: #94a3b8;">支持格式：JPG、JPEG、PNG</p>
+            </div>
+            <div id="preview-container" style="display: none; width: 100%; height: 100%;">
+              <img id="preview-img" src="" alt="预览" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;">
+            </div>
+            <input type="file" id="file-input" accept="image/*" style="display: none;" onchange="handleFileUpload(event)">
+          </div>
+          <div style="margin-top: 20px; display: flex; gap: 12px;">
+            <button id="predict-btn" class="btn btn-primary" style="flex: 1;" onclick="startPrediction()">开始识别</button>
+            <button id="clear-btn" class="btn btn-secondary" style="flex: 1;" onclick="clearFile()">清空</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 24px;">
+        <div class="card-title">置信度分布图</div>
+        <div class="card-body">
+          <div id="confidence-chart" style="width: 100%; height: 280px;"></div>
+          <div id="confidence-chart-placeholder" style="display: flex; align-items: center; justify-content: center; height: 280px; color: #94a3b8; text-align: center;">
+            <p>识别完成后将显示置信度分布</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 24px;">
+        <div class="card-title">分区识别详情</div>
+        <div class="card-body">
+          <div id="patch-chart" style="width: 100%; height: 250px;"></div>
+          <div id="patch-chart-placeholder" style="display: flex; align-items: center; justify-content: center; height: 250px; color: #94a3b8; text-align: center;">
+            <p>识别完成后将显示各分区识别结果</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧：结果显示区域 -->
+    <div class="lg:col-span-1">
+      <div class="card">
+        <div class="card-title">识别结果</div>
+        <div class="card-body">
+          <div id="result-container" style="display: none;">
+            <div style="margin-bottom: 16px;">
+              <div style="font-size: 14px; color: #64748b; margin-bottom: 4px;">预测类别</div>
+              <div id="result-label" style="font-size: 20px; font-weight: 600; color: #1e293b;"></div>
+            </div>
+            <div style="margin-bottom: 16px;">
+              <div style="font-size: 14px; color: #64748b; margin-bottom: 4px;">置信度</div>
+              <div id="result-confidence" style="font-size: 18px; font-weight: 500; color: #2563eb;"></div>
+            </div>
+            <div class="line-divider"></div>
+            <div style="margin-top: 16px;">
+              <button class="btn btn-secondary" style="width: 100%;" onclick="clearFile()">重新预测</button>
+            </div>
+          </div>
+          <div id="result-placeholder" style="text-align: center; padding: 40px 0; color: #94a3b8;">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 16v-4"/>
+              <path d="M12 8h.01"/>
+            </svg>
+            <p style="margin-top: 16px;">上传图片并点击开始识别</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 24px;">
+        <div class="card-title">识别类别</div>
+        <div class="card-body">
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: #FEF9E7; border-radius: 8px;">
+              <span style="font-size: 16px;">📏</span>
+              <div>
+                <div style="font-size: 11px; color: #A69374;">10-16</div>
+                <div style="font-size: 12px; color: #3D3329; font-weight: 500;">规格</div>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: #FEF9E7; border-radius: 8px;">
+              <span style="font-size: 16px;">📏</span>
+              <div>
+                <div style="font-size: 11px; color: #A69374;">10-20</div>
+                <div style="font-size: 12px; color: #3D3329; font-weight: 500;">规格</div>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: #FEF9E7; border-radius: 8px;">
+              <span style="font-size: 16px;">📏</span>
+              <div>
+                <div style="font-size: 11px; color: #A69374;">20-30</div>
+                <div style="font-size: 12px; color: #3D3329; font-weight: 500;">规格</div>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: #FEF9E7; border-radius: 8px;">
+              <span style="font-size: 16px;">📏</span>
+              <div>
+                <div style="font-size: 11px; color: #A69374;">5-10</div>
+                <div style="font-size: 12px; color: #3D3329; font-weight: 500;">规格</div>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: #FEF9E7; border-radius: 8px;">
+              <span style="font-size: 16px;">📦</span>
+              <div>
+                <div style="font-size: 11px; color: #A69374;">其他</div>
+                <div style="font-size: 12px; color: #3D3329; font-weight: 500;">类别</div>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: #FEF9E7; border-radius: 8px;">
+              <span style="font-size: 16px;">🏭</span>
+              <div>
+                <div style="font-size: 11px; color: #A69374;">机制砂</div>
+                <div style="font-size: 12px; color: #3D3329; font-weight: 500;">类别</div>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: #FEF9E7; border-radius: 8px;">
+              <span style="font-size: 16px;">🪨</span>
+              <div>
+                <div style="font-size: 11px; color: #A69374;">石屑</div>
+                <div style="font-size: 12px; color: #3D3329; font-weight: 500;">类别</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 批量识别 -->
+  <div id="content-batch" style="display: none; margin-top: 24px;">
+    <div class="card">
+      <div class="card-title">批量识别</div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">上传文件夹（包含图片文件）</label>
+          <div id="batch-upload-zone" class="upload-zone" onclick="document.getElementById('batch-file-input').click()">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5">
+              <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+            </svg>
+            <p style="margin-top: 16px; font-size: 14px; color: #64748b;">点击或拖拽上传文件夹</p>
+            <p style="margin-top: 8px; font-size: 12px; color: #94a3b8;">上传包含图片的文件夹</p>
+            <input type="file" id="batch-file-input" webkitdirectory directory style="display: none;" onchange="handleBatchFileUpload(event)">
+          </div>
+          <div id="batch-file-info" style="margin-top: 20px; display: none;">
+            <div style="font-size: 14px; color: #64748b;">已选择文件：<span id="batch-file-name"></span></div>
+          </div>
+        </div>
+        <div style="margin-top: 20px;">
+          <button id="batch-predict-btn" class="btn btn-primary" style="width: 100%;" onclick="startBatchPrediction()">开始批量识别</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="batch-result-container" style="margin-top: 24px; display: none;">
+      <div class="card">
+        <div class="card-title">识别结果</div>
+        <div class="card-body">
+          <div class="table-container">
+            <table id="batch-result-table">
+              <thead>
+                <tr>
+                  <th>文件名</th>
+                  <th>预测类别</th>
+                  <th>置信度</th>
+                </tr>
+              </thead>
+              <tbody id="batch-result-body">
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top: 20px;">
+            <button class="btn btn-secondary" onclick="downloadBatchResult()">下载结果</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 24px;">
+        <div class="card-title">类别分布图</div>
+        <div class="card-body">
+          <div id="batch-pie-chart" style="width: 100%; height: 320px;"></div>
+          <div id="batch-pie-chart-placeholder" style="display: flex; align-items: center; justify-content: center; height: 320px; color: #94a3b8; text-align: center;">
+            <p>识别完成后将显示类别分布</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedFile = null;
+    let selectedBatchFile = null;
+    let batchResultData = null;
+
+    // 页面加载时获取模型列表
+    async function loadModelList() {
+      try {
+        const response = await fetch('/api/models/config');
+        const data = await response.json();
+        
+        if (data.ok) {
+          const models = data.config['feature1'] || [];
+          const select = document.getElementById('model-select');
+          
+          // 清空
+          select.innerHTML = '';
+          
+          // 添加选项
+          models.forEach((model, index) => {
+            const option = document.createElement('option');
+            option.value = model.path;
+            option.textContent = model.name;
+            if (index === 0) {
+              option.selected = true;
+            }
+            select.appendChild(option);
+          });
+          
+          // 如果没有模型，显示暂无模型选项
+          if (models.length === 0) {
+            select.innerHTML = '<option value="">暂无模型</option>';
+          }
+        }
+      } catch (error) {
+        console.error('加载模型列表失败:', error);
+        // 加载失败时显示暂无模型选项
+        const select = document.getElementById('model-select');
+        select.innerHTML = '<option value="">暂无模型</option>';
+      }
+    }
+    
+    // 初始化
+    loadModelList();
+
+    // 标签页切换
+    function switchTab(tabName) {
+      // 隐藏所有内容
+      document.getElementById('content-single').style.display = 'none';
+      document.getElementById('content-batch').style.display = 'none';
+      
+      // 显示选中标签页
+      if (tabName === 'single') {
+        document.getElementById('content-single').style.display = 'grid';
+      } else {
+        document.getElementById('content-batch').style.display = 'block';
+      }
+      
+      // 更新标签页样式
+      const tabs = ['tab-single', 'tab-batch'];
+      tabs.forEach(tabId => {
+        const tab = document.getElementById(tabId);
+        if (tabId === 'tab-' + tabName) {
+          tab.style.borderBottom = '3px solid #2563eb';
+          tab.style.background = 'white';
+          tab.style.color = '#2563eb';
+        } else {
+          tab.style.borderBottom = 'none';
+          tab.style.background = '';
+          tab.style.color = '';
+        }
+      });
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      selectedFile = file;
+      
+      // 在上传区域内显示图片
+      document.getElementById('upload-content').style.display = 'none';
+      document.getElementById('preview-container').style.display = 'block';
+      document.getElementById('preview-img').src = URL.createObjectURL(file);
+      
+      document.getElementById('result-container').style.display = 'none';
+      document.getElementById('result-placeholder').style.display = 'flex';
+    }
+
+    function clearFile() {
+      selectedFile = null;
+      document.getElementById('file-input').value = '';
+      document.getElementById('upload-content').style.display = 'block';
+      document.getElementById('preview-container').style.display = 'none';
+      document.getElementById('result-container').style.display = 'none';
+      document.getElementById('result-placeholder').style.display = 'flex';
+    }
+
+    async function startPrediction() {
+      if (!selectedFile) {
+        showToast('请先上传图片');
+        return;
+      }
+
+      const predictBtn = document.getElementById('predict-btn');
+      predictBtn.disabled = true;
+      predictBtn.textContent = '识别中...';
+
+      try {
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+        formData.append('model', document.getElementById('model-select').value);
+
+        const response = await fetch('/api/feature1/infer', {
+          method: 'POST',
+          body: formData
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+          document.getElementById('result-label').textContent = result['预测类别'];
+          document.getElementById('result-confidence').textContent = result['置信度'].toFixed(4);
+          document.getElementById('result-container').style.display = 'block';
+          document.getElementById('result-placeholder').style.display = 'none';
+          
+          if (result.class_confidences) {
+            renderConfidenceChart(result.class_confidences);
+          }
+          if (result.patch_details) {
+            renderPatchChart(result.patch_details);
+          }
+          
+          showToast('识别成功');
+        } else {
+          showToast('识别失败：' + result.error);
+        }
+      } catch (error) {
+        showToast('识别失败：' + error.message);
+      } finally {
+        predictBtn.disabled = false;
+        predictBtn.textContent = '开始识别';
+      }
+    }
+
+    // 批量处理相关函数
+    function handleBatchFileUpload(event) {
+      const files = event.target.files;
+      if (!files || files.length === 0) return;
+      selectedBatchFile = files;
+      
+      document.getElementById('batch-file-info').style.display = 'block';
+      document.getElementById('batch-file-name').textContent = `${files.length} 个文件`;
+      
+      document.getElementById('batch-result-container').style.display = 'none';
+    }
+
+    async function startBatchPrediction() {
+      if (!selectedBatchFile || selectedBatchFile.length === 0) {
+        showToast('请先上传文件夹');
+        return;
+      }
+
+      const predictBtn = document.getElementById('batch-predict-btn');
+      predictBtn.disabled = true;
+      predictBtn.textContent = '识别中...';
+
+      try {
+        const formData = new FormData();
+        // 添加所有文件
+        for (let i = 0; i < selectedBatchFile.length; i++) {
+          formData.append('files', selectedBatchFile[i]);
+        }
+        formData.append('model', document.getElementById('model-select').value);
+
+        const response = await fetch('/api/feature1/batch', {
+          method: 'POST',
+          body: formData
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+          batchResultData = result;
+          const tbody = document.getElementById('batch-result-body');
+          tbody.innerHTML = '';
+          
+          const results = result['结果'];
+          // 最多显示10条
+          const displayResults = results.slice(0, 10);
+          
+          displayResults.forEach(item => {
+            const tr = document.createElement('tr');
+            
+            // 检查是否是错误信息
+            const isError = typeof item['预测类别'] === 'string' && 
+                           (item['预测类别'].includes('非图片文件') || 
+                            item['预测类别'].includes('处理失败'));
+            
+            if (isError) {
+              tr.style.backgroundColor = '#fef2f2';
+            }
+            
+            // 检查置信度是否是数字
+            let confidenceDisplay = typeof item['置信度'] === 'number' 
+              ? item['置信度'].toFixed(4)
+              : item['置信度'];
+            
+            tr.innerHTML = `
+              <td>${item['文件名']}</td>
+              <td>${item['预测类别']}</td>
+              <td>${confidenceDisplay}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+          
+          // 如果超过10条，添加提示
+          if (results.length > 10) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td colspan="3" style="text-align: center; color: #64748b; font-size: 12px;">
+                显示前10条，共${results.length}条。请下载CSV查看完整结果。
+              </td>
+            `;
+            tbody.appendChild(tr);
+          }
+          
+          document.getElementById('batch-result-container').style.display = 'block';
+          
+          renderBatchPieChart(results);
+          
+          showToast('批量识别成功');
+        } else {
+          showToast('批量识别失败：' + result.error);
+        }
+      } catch (error) {
+        showToast('批量识别失败：' + error.message);
+      } finally {
+        predictBtn.disabled = false;
+        predictBtn.textContent = '开始批量识别';
+      }
+    }
+
+    async function downloadBatchResult() {
+      if (!batchResultData) {
+        showToast('没有可下载的结果');
+        return;
+      }
+      
+      try {
+        const response = await fetch('/api/feature1/download', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ "数据": batchResultData['结果'] })
+        });
+        
+        if (response.ok) {
+          const blob = await response.blob();
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = '砂石识别结果_' + new Date().getTime() + '.xlsx';
+          link.click();
+          showToast('下载成功');
+        } else {
+          showToast('下载失败');
+        }
+      } catch (error) {
+        showToast('下载失败：' + error.message);
+      }
+    }
+
+    // ========== 图表渲染函数 ==========
+
+    function renderConfidenceChart(classConfidences) {
+      document.getElementById('confidence-chart-placeholder').style.display = 'none';
+      const chartDom = document.getElementById('confidence-chart');
+      const chart = echarts.init(chartDom);
+      
+      const categories = Object.keys(classConfidences);
+      const avgConfidences = categories.map(name => {
+        const vals = classConfidences[name];
+        return vals.reduce((a, b) => a + b, 0) / vals.length;
+      });
+      
+      const goldColors = ['#C9A86C', '#D4AF37', '#8B7355', '#B8860B', '#A69374', '#E8C97D', '#9B8B6B'];
+      
+      chart.setOption({
+        tooltip: {
+          trigger: 'axis',
+          backgroundColor: 'rgba(255,255,255,0.95)',
+          borderColor: '#E8C97D',
+          textStyle: { color: '#3D3329', fontSize: 12 },
+          formatter: function(params) {
+            return params[0].name + '<br/>平均置信度: ' + params[0].value.toFixed(4);
+          }
+        },
+        grid: {
+          left: '3%', right: '8%', top: '8%', bottom: '8%',
+          containLabel: true
+        },
+        xAxis: {
+          type: 'value',
+          max: 1,
+          axisLine: { lineStyle: { color: '#E8C97D' } },
+          splitLine: { lineStyle: { color: '#F5E6C8', type: 'dashed' } },
+          axisLabel: { color: '#A69374', fontSize: 10 }
+        },
+        yAxis: {
+          type: 'category',
+          data: categories,
+          axisLine: { lineStyle: { color: '#E8C97D' } },
+          axisLabel: { color: '#3D3329', fontSize: 11 }
+        },
+        series: [{
+          type: 'bar',
+          data: avgConfidences.map((val, idx) => ({
+            value: val,
+            itemStyle: {
+              color: goldColors[idx % goldColors.length],
+              borderRadius: [0, 4, 4, 0]
+            }
+          })),
+          barWidth: '60%',
+          label: {
+            show: true,
+            position: 'right',
+            formatter: function(params) { return params.value.toFixed(4); },
+            color: '#A69374',
+            fontSize: 10
+          }
+        }]
+      });
+      
+      window.addEventListener('resize', () => chart.resize());
+    }
+
+    function renderPatchChart(patchDetails) {
+      document.getElementById('patch-chart-placeholder').style.display = 'none';
+      const chartDom = document.getElementById('patch-chart');
+      const chart = echarts.init(chartDom);
+      
+      const patches = patchDetails.map(d => '分区' + d.patch);
+      const categories = patchDetails.map(d => d['类别']);
+      const confidences = patchDetails.map(d => d['置信度']);
+      
+      const colorMap = {
+        '10-16': '#C9A86C', '10-20': '#D4AF37', '20-30': '#8B7355',
+        '5-10': '#B8860B', '其他': '#A69374', '机制砂': '#E8C97D', '石屑': '#9B8B6B'
+      };
+      
+      chart.setOption({
+        tooltip: {
+          trigger: 'axis',
+          backgroundColor: 'rgba(255,255,255,0.95)',
+          borderColor: '#E8C97D',
+          textStyle: { color: '#3D3329', fontSize: 12 },
+          formatter: function(params) {
+            const p = params[0];
+            return p.name + '<br/>类别: ' + categories[p.dataIndex] + '<br/>置信度: ' + p.value.toFixed(4);
+          }
+        },
+        grid: {
+          left: '3%', right: '8%', top: '8%', bottom: '8%',
+          containLabel: true
+        },
+        xAxis: {
+          type: 'category',
+          data: patches,
+          axisLine: { lineStyle: { color: '#E8C97D' } },
+          axisLabel: { color: '#3D3329', fontSize: 11 }
+        },
+        yAxis: {
+          type: 'value',
+          max: 1,
+          axisLine: { lineStyle: { color: '#E8C97D' } },
+          splitLine: { lineStyle: { color: '#F5E6C8', type: 'dashed' } },
+          axisLabel: { color: '#A69374', fontSize: 10 }
+        },
+        series: [{
+          type: 'bar',
+          data: confidences.map((val, idx) => ({
+            value: val,
+            itemStyle: {
+              color: colorMap[categories[idx]] || '#C9A86C',
+              borderRadius: [4, 4, 0, 0]
+            }
+          })),
+          barWidth: '50%',
+          label: {
+            show: true,
+            position: 'top',
+            formatter: function(params) { return categories[params.dataIndex]; },
+            color: '#3D3329',
+            fontSize: 10
+          }
+        }]
+      });
+      
+      window.addEventListener('resize', () => chart.resize());
+    }
+
+    function renderBatchPieChart(results) {
+      const chartDom = document.getElementById('batch-pie-chart');
+      if (!chartDom) return;
+      document.getElementById('batch-pie-chart-placeholder').style.display = 'none';
+      const chart = echarts.init(chartDom);
+      
+      const validResults = results.filter(r => typeof r['预测类别'] === 'string' && !r['预测类别'].includes('非图片文件') && !r['预测类别'].includes('处理失败'));
+      
+      const categoryCount = {};
+      validResults.forEach(r => {
+        const cat = r['预测类别'];
+        categoryCount[cat] = (categoryCount[cat] || 0) + 1;
+      });
+      
+      const pieData = Object.entries(categoryCount).map(([name, value]) => ({ name, value }));
+      const goldColors = ['#C9A86C', '#D4AF37', '#8B7355', '#B8860B', '#A69374', '#E8C97D', '#9B8B6B'];
+      
+      chart.setOption({
+        tooltip: {
+          trigger: 'item',
+          backgroundColor: 'rgba(255,255,255,0.95)',
+          borderColor: '#E8C97D',
+          textStyle: { color: '#3D3329', fontSize: 12 },
+          formatter: '{b}: {c} ({d}%)'
+        },
+        legend: {
+          orient: 'horizontal',
+          bottom: 0,
+          textStyle: { color: '#A69374', fontSize: 11 }
+        },
+        series: [{
+          type: 'pie',
+          radius: ['35%', '65%'],
+          center: ['50%', '45%'],
+          avoidLabelOverlap: true,
+          itemStyle: {
+            borderRadius: 6,
+            borderColor: '#fff',
+            borderWidth: 2
+          },
+          label: {
+            show: true,
+            formatter: '{b}\n{d}%',
+            color: '#3D3329',
+            fontSize: 11
+          },
+          data: pieData.map((d, idx) => ({
+            ...d,
+            itemStyle: { color: goldColors[idx % goldColors.length] }
+          }))
+        }]
+      });
+      
+      window.addEventListener('resize', () => chart.resize());
+    }
+
+    // 拖拽上传（单条）
+    const uploadZone = document.getElementById('upload-zone');
+    uploadZone.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+
+    uploadZone.addEventListener('dragleave', function() {
+      uploadZone.classList.remove('dragover');
+    });
+
+    uploadZone.addEventListener('drop', function(e) {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        document.getElementById('file-input').files = e.dataTransfer.files;
+        handleFileUpload({ target: { files: e.dataTransfer.files } });
+      }
+    });
+
+    // 拖拽上传（批量）
+    const batchUploadZone = document.getElementById('batch-upload-zone');
+    if (batchUploadZone) {
+      batchUploadZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        batchUploadZone.classList.add('dragover');
+      });
+
+      batchUploadZone.addEventListener('dragleave', function() {
+        batchUploadZone.classList.remove('dragover');
+      });
+
+      batchUploadZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        batchUploadZone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) {
+          document.getElementById('batch-file-input').files = e.dataTransfer.files;
+          handleBatchFileUpload({ target: { files: e.dataTransfer.files } });
+        }
+      });
+    }
+  </script>
+{% endblock %}

@@ -1,0 +1,227 @@
+{% extends "base_pc.html" %}
+
+{% block content %}
+  <div class="card">
+    <div class="card-title">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      录入实测数据
+    </div>
+    <div class="card-body">
+      <p>选择生产批次，录入3天、7天、28天的实测抗压强度数据。</p>
+    </div>
+  </div>
+
+  <!-- 左右布局 -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" style="margin-top: 24px;">
+    <!-- 左侧：批次选择 -->
+    <div>
+      <div class="card">
+        <div class="card-title">选择批次</div>
+        <div class="card-body">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6" style="margin-bottom: 16px;">
+            <div class="form-group">
+              <label class="form-label">项目名称</label>
+              <input type="text" id="act-filter-project" class="form-input" placeholder="关键词搜索" oninput="applyActualFilter()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">状态</label>
+              <select id="act-filter-status" class="form-input" onchange="applyActualFilter()">
+                <option value="">全部状态</option>
+                <option value="录入中">录入中</option>
+                <option value="检测中">检测中</option>
+                <option value="预测中">预测中</option>
+                <option value="实测完成">实测完成</option>
+              </select>
+            </div>
+          </div>
+          
+          <div id="act-batch-list" style="max-height: 400px; overflow-y: auto; padding: 4px;">
+            <p style="color: #94a3b8; text-align: center;">暂无批次</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 右侧：数据录入 -->
+    <div>
+      <div class="card">
+        <div class="card-title">录入实测强度</div>
+        <div class="card-body">
+          <div id="act-batch-info" style="display: none; margin-bottom: 16px; padding: 12px; background: #FEF9E7; border: 1px solid #E9E3D5; border-radius: 8px;">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+              <div style="font-size: 13px; color: #6B5D47;">项目名称：<span id="act-info-project" style="font-weight: 600; color: #2D2518;">-</span></div>
+              <div style="font-size: 13px; color: #6B5D47;">施工部位：<span id="act-info-location" style="font-weight: 600; color: #2D2518;">-</span></div>
+              <div style="font-size: 13px; color: #6B5D47;">当前状态：<span id="act-info-status" style="font-weight: 600; color: #2D2518;">-</span></div>
+            </div>
+          </div>
+          
+          <form id="actual-form">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="form-group">
+                <label class="form-label">3天强度</label>
+                <input type="number" id="actual-3" class="form-input" placeholder="MPa" step="0.1">
+              </div>
+              <div class="form-group">
+                <label class="form-label">7天强度</label>
+                <input type="number" id="actual-7" class="form-input" placeholder="MPa" step="0.1">
+              </div>
+              <div class="form-group">
+                <label class="form-label">28天强度</label>
+                <input type="number" id="actual-28" class="form-input" placeholder="MPa" step="0.1">
+              </div>
+            </div>
+            
+            <div class="line-divider" style="margin: 20px 0;"></div>
+            
+            <div style="display: flex; gap: 10px;">
+              <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="resetForm()">重置</button>
+              <button type="button" class="btn btn-primary" style="flex: 1;" onclick="saveActualResult()">保存</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentBatches = [];
+    let selectedBatchId = null;
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      loadBatches();
+    });
+    
+    async function loadBatches() {
+      try {
+        const response = await fetch('/api/batches');
+        const data = await response.json();
+        if (data.ok) {
+          currentBatches = data.batches;
+          applyActualFilter();
+        }
+      } catch (error) {
+        console.error('加载批次失败:', error);
+      }
+    }
+    
+    function applyActualFilter() {
+      const container = document.getElementById('act-batch-list');
+      const projectFilter = document.getElementById('act-filter-project').value.toLowerCase();
+      const statusFilter = document.getElementById('act-filter-status').value;
+      
+      let filtered = [...currentBatches];
+      
+      if (projectFilter) {
+        filtered = filtered.filter(batch => 
+          (batch.project_name || '').toLowerCase().includes(projectFilter) ||
+          (batch.location || '').toLowerCase().includes(projectFilter)
+        );
+      }
+      
+      if (statusFilter) {
+        filtered = filtered.filter(batch => batch.status === statusFilter);
+      }
+      
+      const sorted = filtered.sort((a, b) => b.created_at - a.created_at);
+      
+      if (sorted.length === 0) {
+        container.innerHTML = '<p style="color: #94a3b8; text-align: center;">暂无匹配批次</p>';
+        return;
+      }
+      
+      container.innerHTML = sorted.map(batch => `
+        <div style="padding: 12px; background: #FBF8F0; border: 1px solid #E9E3D5; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; ${selectedBatchId === batch.id ? 'border-color: #D4A853; background: #FEF9E7;' : ''}" onclick="selectBatch('${batch.id}')">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-weight: 600; color: #2D2518;">${batch.project_name || '未命名项目'}</div>
+              <div style="font-size: 13px; color: #6B5D47;">${batch.location || '未设置部位'}</div>
+            </div>
+            <span style="padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; ${getStatusStyle(batch.status)}">${batch.status || '录入中'}</span>
+          </div>
+          ${batch.prediction?.strength_pred ? `<div style="margin-top: 6px; font-size: 12px; color: #877463;">预测强度: ${batch.prediction.strength_pred.toFixed(1)} MPa</div>` : ''}
+        </div>
+      `).join('');
+    }
+    
+    function selectBatch(batchId) {
+      selectedBatchId = batchId;
+      const batch = currentBatches.find(b => b.id === batchId);
+      if (!batch) return;
+      
+      const infoDiv = document.getElementById('act-batch-info');
+      infoDiv.style.display = 'block';
+      
+      document.getElementById('act-info-project').textContent = batch.project_name || '-';
+      document.getElementById('act-info-location').textContent = batch.location || '-';
+      document.getElementById('act-info-status').textContent = batch.status || '-';
+      
+      document.getElementById('actual-3').value = batch.actual_test?.strength_3 || '';
+      document.getElementById('actual-7').value = batch.actual_test?.strength_7 || '';
+      document.getElementById('actual-28').value = batch.actual_test?.strength_28 || '';
+      
+      applyActualFilter();
+    }
+    
+    function resetForm() {
+      document.getElementById('actual-3').value = '';
+      document.getElementById('actual-7').value = '';
+      document.getElementById('actual-28').value = '';
+    }
+    
+    async function saveActualResult() {
+      if (!selectedBatchId) {
+        alert('请先选择批次');
+        return;
+      }
+      
+      const s3 = document.getElementById('actual-3').value ? parseFloat(document.getElementById('actual-3').value) : null;
+      const s7 = document.getElementById('actual-7').value ? parseFloat(document.getElementById('actual-7').value) : null;
+      const s28 = document.getElementById('actual-28').value ? parseFloat(document.getElementById('actual-28').value) : null;
+      
+      if (!s3 && !s7 && !s28) {
+        alert('请至少填写一个实测强度值');
+        return;
+      }
+      
+      try {
+        const response = await fetch(`/api/batches/${selectedBatchId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            status: '实测完成',
+            actual_test: {
+              strength_3: s3,
+              strength_7: s7,
+              strength_28: s28
+            }
+          })
+        });
+        
+        const result = await response.json();
+        if (result.ok) {
+          alert('保存成功！');
+          loadBatches();
+          if (selectedBatchId) {
+            selectBatch(selectedBatchId);
+          }
+        } else {
+          alert('保存失败：' + result.error);
+        }
+      } catch (error) {
+        alert('保存失败：' + error.message);
+      }
+    }
+    
+    function getStatusStyle(status) {
+      const styles = {
+        '录入中': 'background: #E2E8F0; color: #475569;',
+        '检测中': 'background: #FEF3C7; color: #92400E;',
+        '预测中': 'background: #DBEAFE; color: #1E40AF;',
+        '实测完成': 'background: #D1FAE5; color: #065F46;'
+      };
+      return styles[status] || 'background: #e2e8f0; color: #475569;';
+    }
+  </script>
+{% endblock %}

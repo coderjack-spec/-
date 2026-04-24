@@ -1,0 +1,269 @@
+{% extends "base_pc.html" %}
+
+{% block content %}
+  <div class="card">
+    <div class="card-title">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M12 11v6"/>
+      </svg>
+      质量追溯
+    </div>
+    <div class="card-body">
+      <p>查看所有生产批次的完整信息，支持筛选和详情查看。</p>
+    </div>
+  </div>
+
+  <!-- 左右布局 -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" style="margin-top: 24px;">
+    <!-- 左侧：筛选 -->
+    <div>
+      <div class="card">
+        <div class="card-title">筛选条件</div>
+        <div class="card-body">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="form-group">
+              <label class="form-label">项目名称</label>
+              <input type="text" id="filter-project" class="form-input" placeholder="关键词搜索" oninput="applyFilter()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">状态</label>
+              <select id="filter-status" class="form-input" onchange="applyFilter()">
+                <option value="">全部状态</option>
+                <option value="录入中">录入中</option>
+                <option value="检测中">检测中</option>
+                <option value="预测中">预测中</option>
+                <option value="实测完成">实测完成</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 右侧：批次列表 -->
+    <div>
+      <div class="card">
+        <div class="card-title">批次列表</div>
+        <div class="card-body">
+          <div id="trace-batch-list" style="max-height: 500px; overflow-y: auto;">
+            <p style="color: #94a3b8; text-align: center;">暂无数据</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 批次详情弹窗 -->
+  <div class="modal" id="trace-detail-modal" style="display: none;">
+    <div class="modal-content" style="max-width: 850px;">
+      <div class="modal-header">
+        <h3>批次完整信息</h3>
+        <button class="modal-close" onclick="closeTraceDetail()">&times;</button>
+      </div>
+      <div id="trace-detail-content"></div>
+    </div>
+  </div>
+
+  <script>
+    let allBatches = [];
+
+    document.addEventListener('DOMContentLoaded', function() {
+      loadBatches();
+    });
+
+    async function loadBatches() {
+      try {
+        const res = await fetch('/api/batches');
+        const data = await res.json();
+        if (data.ok) {
+          allBatches = data.batches;
+          applyFilter();
+        }
+      } catch (error) {
+        console.error('加载批次失败:', error);
+      }
+    }
+
+    function applyFilter() {
+      const container = document.getElementById('trace-batch-list');
+      const project = document.getElementById('filter-project').value.toLowerCase();
+      const status = document.getElementById('filter-status').value;
+      
+      let filtered = [...allBatches];
+      
+      if (project) {
+        filtered = filtered.filter(b => 
+          (b.project_name || '').toLowerCase().includes(project) ||
+          (b.location || '').toLowerCase().includes(project)
+        );
+      }
+      
+      if (status) {
+        filtered = filtered.filter(b => b.status === status);
+      }
+      
+      const sorted = filtered.sort((a, b) => b.created_at - a.created_at);
+      
+      if (sorted.length === 0) {
+        container.innerHTML = '<p style="color: #94a3b8; text-align: center;">暂无匹配数据</p>';
+        return;
+      }
+      
+      container.innerHTML = `
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="background: #FBF8F0;">
+                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518;">项目名称</th>
+                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518;">施工部位</th>
+                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518;">状态</th>
+                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518;">预测强度</th>
+                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518;">实测强度</th>
+                <th style="padding: 12px; text-align: center; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518;">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sorted.map(batch => `
+                <tr style="border-bottom: 1px solid #F2EDE0;">
+                  <td style="padding: 12px; font-size: 14px;">${batch.project_name || '-'}</td>
+                  <td style="padding: 12px; font-size: 14px;">${batch.location || '-'}</td>
+                  <td style="padding: 12px;">
+                    <span style="padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; ${getStatusStyle(batch.status)}">${batch.status}</span>
+                  </td>
+                  <td style="padding: 12px; font-size: 14px;">${batch.prediction?.strength_pred ? batch.prediction.strength_pred.toFixed(1) + ' MPa' : '-'}</td>
+                  <td style="padding: 12px; font-size: 14px;">${batch.actual_test?.strength_28 ? batch.actual_test.strength_28.toFixed(1) + ' MPa' : '-'}</td>
+                  <td style="padding: 12px; text-align: center;">
+                    <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="openTraceDetail('${batch.id}')">查看详情</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function getStatusStyle(status) {
+      const styles = {
+        '录入中': 'background: #E2E8F0; color: #475569;',
+        '检测中': 'background: #FEF3C7; color: #92400E;',
+        '预测中': 'background: #DBEAFE; color: #1E40AF;',
+        '实测完成': 'background: #D1FAE5; color: #065F46;'
+      };
+      return styles[status] || 'background: #e2e8f0; color: #475569;';
+    }
+
+    function openTraceDetail(batchId) {
+      const batch = allBatches.find(b => b.id === batchId);
+      if (!batch) return;
+      
+      const content = document.getElementById('trace-detail-content');
+      
+      let timelineHTML = `
+        <div style="position: relative; padding-left: 30px; margin-bottom: 20px;">
+          <div style="position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, #D4A853, #B89B68);"></div>
+          
+          <div style="position: relative; margin-bottom: 24px;">
+            <div style="position: absolute; left: -26px; width: 18px; height: 18px; background: #D4A853; border: 3px solid #FFF; border-radius: 50%;"></div>
+            <div style="padding: 12px; background: #FBF8F0; border-radius: 8px; border: 1px solid #E9E3D5;">
+              <h5 style="color: #2D2518; font-weight: 600;">📝 创建批次</h5>
+              <p style="font-size: 13px; color: #6B5D47;">项目: ${batch.project_name || '-'} · 部位: ${batch.location || '-'}</p>
+            </div>
+          </div>
+      `;
+      
+      if (batch.process_test && batch.process_test.slump) {
+        timelineHTML += `
+          <div style="position: relative; margin-bottom: 24px;">
+            <div style="position: absolute; left: -26px; width: 18px; height: 18px; background: #F59E0B; border: 3px solid #FFF; border-radius: 50%;"></div>
+            <div style="padding: 12px; background: #FEF3C7; border-radius: 8px; border: 1px solid #FCD34D;">
+              <h5 style="color: #2D2518; font-weight: 600;">📊 过程检测</h5>
+              <p style="font-size: 13px; color: #6B5D47;">
+                坍落度: ${batch.process_test.slump} mm · 
+                扩展度: ${batch.process_test.slump_flow || '-'} mm · 
+                粘聚性: ${batch.process_test.cohesion || '-'}
+              </p>
+            </div>
+          </div>
+        `;
+      }
+      
+      if (batch.prediction && batch.prediction.strength_pred) {
+        timelineHTML += `
+          <div style="position: relative; margin-bottom: 24px;">
+            <div style="position: absolute; left: -26px; width: 18px; height: 18px; background: #3B82F6; border: 3px solid #FFF; border-radius: 50%;"></div>
+            <div style="padding: 12px; background: #DBEAFE; border-radius: 8px; border: 1px solid #93C5FD;">
+              <h5 style="color: #2D2518; font-weight: 600;">📈 预测结果</h5>
+              <p style="font-size: 13px; color: #6B5D47;">预测强度: <strong style="color: #1E40AF; font-size: 16px;">${batch.prediction.strength_pred.toFixed(1)} MPa</strong></p>
+            </div>
+          </div>
+        `;
+      }
+      
+      if (batch.actual_test && (batch.actual_test.strength_3 || batch.actual_test.strength_7 || batch.actual_test.strength_28)) {
+        timelineHTML += `
+          <div style="position: relative; margin-bottom: 24px;">
+            <div style="position: absolute; left: -26px; width: 18px; height: 18px; background: #10B981; border: 3px solid #FFF; border-radius: 50%;"></div>
+            <div style="padding: 12px; background: #D1FAE5; border-radius: 8px; border: 1px solid #6EE7B7;">
+              <h5 style="color: #2D2518; font-weight: 600;">✅ 实测完成</h5>
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 13px; color: #6B5D47;">
+                <div><strong>3天:</strong> ${batch.actual_test.strength_3 ? batch.actual_test.strength_3.toFixed(1) : '-'} MPa</div>
+                <div><strong>7天:</strong> ${batch.actual_test.strength_7 ? batch.actual_test.strength_7.toFixed(1) : '-'} MPa</div>
+                <div><strong>28天:</strong> ${batch.actual_test.strength_28 ? batch.actual_test.strength_28.toFixed(1) : '-'} MPa</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      
+      timelineHTML += `</div>`;
+      
+      content.innerHTML = `
+        <div style="display: grid; gap: 20px;">
+          <div style="padding: 16px; background: linear-gradient(135deg, #FEF9E7 0%, #F8EAD0 100%); border-radius: 12px; border: 1px solid #E9E3D5;">
+            <h4 style="color: #2D2518; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+              <span style="width: 8px; height: 8px; background: #D4A853; border-radius: 50%;"></span>
+              批次摘要
+            </h4>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+              <div><strong>项目:</strong> ${batch.project_name || '-'}</div>
+              <div><strong>部位:</strong> ${batch.location || '-'}</div>
+              <div><strong>浇筑时间:</strong> ${batch.pour_time || '-'}</div>
+            </div>
+          </div>
+          
+          <div style="padding: 16px; background: #FFF; border-radius: 12px; border: 1px solid #E9E3D5;">
+            <h4 style="color: #2D2518; font-weight: 600; margin-bottom: 15px;">⏳ 全流程时间轴</h4>
+            ${timelineHTML}
+          </div>
+          
+          ${batch.raw_materials ? `
+            <div style="padding: 16px; background: #FEF9E7; border-radius: 12px; border: 1px solid #E9E3D5;">
+              <h4 style="color: #2D2518; font-weight: 600; margin-bottom: 12px;">🧱 原材料参数</h4>
+              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+                <p><strong>水泥:</strong> ${batch.raw_materials.cement || '-'} kg</p>
+                <p><strong>矿渣:</strong> ${batch.raw_materials.slag || '-'} kg</p>
+                <p><strong>粉煤灰:</strong> ${batch.raw_materials.fly_ash || '-'} kg</p>
+                <p><strong>水:</strong> ${batch.raw_materials.water || '-'} kg</p>
+                <p><strong>减水剂:</strong> ${batch.raw_materials.water_reducer || '-'} kg</p>
+                <p><strong>粗骨料:</strong> ${batch.raw_materials.coarse_aggregate || '-'} kg</p>
+                <p><strong>细骨料:</strong> ${batch.raw_materials.fine_aggregate || '-'} kg</p>
+                <p><strong>龄期:</strong> ${batch.raw_materials.age || '-'} 天</p>
+              </div>
+            </div>
+          ` : ''}
+          
+          <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <button class="btn btn-secondary" onclick="closeTraceDetail()">关闭</button>
+          </div>
+        </div>
+      `;
+      
+      document.getElementById('trace-detail-modal').style.display = 'flex';
+    }
+
+    function closeTraceDetail() {
+      document.getElementById('trace-detail-modal').style.display = 'none';
+    }
+  </script>
+{% endblock %}

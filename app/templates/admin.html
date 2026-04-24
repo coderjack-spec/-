@@ -1,0 +1,1825 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>管理员后台 - 砂石智能识别系统</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      background: linear-gradient(135deg, #FEF9E7 0%, #FAF0DC 100%);
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .header {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(201, 168, 108, 0.1);
+      padding: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #3D3329;
+    }
+    .header .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .content {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(201, 168, 108, 0.1);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .content h2 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #3D3329;
+      margin-bottom: 16px;
+    }
+    .tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .tab {
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, #C9A86C, #B89B68);
+      color: white;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #C9A86C, #B89B68);
+      color: white;
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #A69374, #8B7D5E);
+      color: white;
+    }
+    .btn-secondary {
+      background: #A69374;
+      color: white;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    th {
+      background: linear-gradient(to right, #C9A86C, #D4AF37);
+      font-weight: 600;
+      color: white;
+    }
+    tr:hover {
+      background: #f8fafc;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: #C9A86C;
+      box-shadow: 0 0 0 3px rgba(201, 168, 108, 0.1);
+    }
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      width: 90%;
+      max-width: 500px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .modal-header h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #64748b;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .log-item {
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .log-item:hover {
+      background: #f8fafc;
+    }
+    .log-time {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    .log-content {
+      font-size: 14px;
+      color: #1e293b;
+    }
+    /* 优化列表样式 */
+    .list-item {
+      padding: 16px;
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .list-item:hover {
+      background: #f8fafc;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #94a3b8;
+    }
+    /* 建议和邮件列表样式 */
+    .suggestion-item {
+      padding: 16px;
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .suggestion-item:hover {
+      background: #f8fafc;
+    }
+    .suggestion-item.selected {
+      background: #FEF9E7;
+    }
+    /* 搜索框样式 */
+    .search-box {
+      width: 100%;
+      max-width: 300px;
+      padding: 10px 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    .search-box:focus {
+      outline: none;
+      border-color: #C9A86C;
+      box-shadow: 0 0 0 3px rgba(201, 168, 108, 0.1);
+    }
+    @media (max-width: 768px) {
+      .tabs {
+        flex-wrap: wrap;
+      }
+      table {
+        font-size: 12px;
+      }
+      th, td {
+        padding: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>管理员后台</h1>
+      <div class="user-info">
+        <span>{{ username }}</span>
+        <a href="#" class="btn btn-secondary" onclick="goBack()">返回主页</a>
+        {% if username not in ['admin'] %}
+        <a href="#" class="btn btn-secondary" onclick="logout()">注销</a>
+        {% endif %}
+      </div>
+    </div>
+    
+    <div class="content">
+      <div class="tabs">
+        <div class="tab" data-tab="users">用户管理</div>
+        <div class="tab" data-tab="ai-api">AI API配置</div>
+        <div class="tab" data-tab="models">模型管理</div>
+        <div class="tab" data-tab="logs">日志管理</div>
+        <div class="tab" data-tab="suggestions">建议管理</div>
+        <div class="tab" data-tab="stats">统计分析</div>
+      </div>
+      
+      <div class="tab-content active" id="users">
+        <h2>用户管理</h2>
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+          <button class="btn btn-primary" onclick="openCreateUserModal()">创建用户</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>用户名</th>
+              <th>角色</th>
+              <th>状态</th>
+              <th>创建时间</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody">
+            {% for user in users %}
+            <tr data-username="{{ user }}">
+              <td class="username-cell">{{ user }}</td>
+              <td>{{ users[user].role }}</td>
+              <td>{{ users[user].status }}</td>
+              <td>{{ users[user].created_at }}</td>
+              <td>
+                {% if user not in ['admin'] %}
+                <button class="btn btn-primary" onclick="openEditUserModal('{{ user }}')">编辑</button>
+                <button class="btn btn-danger" onclick="deleteUser('{{ user }}')">删除</button>
+                {% else %}
+                <span style="color: #666;">超级管理员</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- AI API配置标签页 -->
+      <div class="tab-content" id="ai-api">
+        <h2>AI API配置（默认配置）</h2>
+        <p style="color: #666; margin-bottom: 20px;">配置系统默认的AI API参数，用户可选择使用此配置或自定义</p>
+        
+        <div style="max-width: 600px; margin-bottom: 30px;">
+          <div class="form-group">
+            <label class="form-label">模型名称</label>
+            <input type="text" class="form-input" id="ai-model-name" placeholder="如：DeepSeek">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">API地址</label>
+            <input type="text" class="form-input" id="ai-base-url" placeholder="https://api.deepseek.com/chat/completions">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">模型名称（如deepseek-chat）</label>
+            <input type="text" class="form-input" id="ai-model" placeholder="deepseek-chat">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">API密钥</label>
+            <input type="password" class="form-input" id="ai-api-key" placeholder="sk-...">
+            <p style="font-size: 12px; color: #666; margin-top: 4px;">当前: <span id="api-key-display">未设置</span></p>
+          </div>
+          
+          <button class="btn btn-primary" onclick="saveAiApiConfig()">添加模型</button>
+        </div>
+        
+        <!-- API配置列表 -->
+        <div style="margin-top: 30px;">
+          <h3 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600;">已添加的模型</h3>
+          <div id="api-configs-list"></div>
+          <button class="btn btn-secondary" onclick="openAddApiConfigModal()" style="margin-top: 16px;">添加新配置</button>
+        </div>
+      </div>
+      
+      <!-- 添加API配置模态框 -->
+      <div class="modal" id="addApiConfigModal" style="display: none;">
+        <div class="modal-content" style="width: 500px;">
+          <div class="modal-header">
+            <h3>添加新API配置</h3>
+            <button class="modal-close" onclick="closeAddApiConfigModal()">&times;</button>
+          </div>
+          <div style="padding: 20px;">
+            <div class="form-group">
+              <label class="form-label">模型名称</label>
+              <input type="text" class="form-input" id="new-api-config-name" placeholder="如：DeepSeek">
+            </div>
+            <div class="form-group">
+              <label class="form-label">API地址</label>
+              <input type="text" class="form-input" id="new-api-base-url" placeholder="https://api.deepseek.com/chat/completions">
+            </div>
+            <div class="form-group">
+              <label class="form-label">模型名称（如deepseek-chat）</label>
+              <input type="text" class="form-input" id="new-api-model" placeholder="deepseek-chat">
+            </div>
+            <div class="form-group">
+              <label class="form-label">API密钥</label>
+              <input type="password" class="form-input" id="new-api-key" placeholder="sk-...">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeAddApiConfigModal()">取消</button>
+            <button class="btn btn-primary" onclick="addApiConfig()">添加</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 模型管理标签页 -->
+      <div class="tab-content" id="models">
+        <h2>模型管理</h2>
+        <p style="color: #666; margin-bottom: 20px;">管理各功能模块的默认模型（用户无法修改默认模型，但可添加自定义模型）</p>
+        
+        <div style="display: flex; margin-bottom: 20px;">
+          <div class="tab" style="background: #e5e7eb; color: #374151;" onclick="selectModelFeature('feature1')" id="model-feature1">砂石识别</div>
+          <div class="tab" style="background: #e5e7eb; color: #374151;" onclick="selectModelFeature('feature2')" id="model-feature2">水泥预测</div>
+          <div class="tab" style="background: #e5e7eb; color: #374151;" onclick="selectModelFeature('feature3_strength')" id="model-feature3_strength">强度预测</div>
+          <div class="tab" style="background: #e5e7eb; color: #374151;" onclick="selectModelFeature('feature3_recommend')" id="model-feature3_recommend">配比推荐</div>
+        </div>
+        
+        <!-- 添加模型区域 -->
+        <div style="background: white; border: 1px solid #e2e8f0; padding: 24px; border-radius: 12px; margin-bottom: 24px;">
+          <h3 style="margin: 0 0 20px 0; font-size: 18px; display: flex; align-items: center; gap: 10px; color: #1e293b;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 24px; height: 24px; color: #C9A86C;">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            添加新模型
+          </h3>
+          <div style="max-width: 600px;">
+            <div class="form-group">
+              <label class="form-label">模型名称</label>
+              <input type="text" class="form-input" id="new-model-name" placeholder="例如: MobileNetV2">
+            </div>
+            <div class="form-group">
+              <label class="form-label">模型路径</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" class="form-input" id="new-model-path" placeholder="例如: models/sand_v1.pth" style="flex: 1;">
+                <button class="btn btn-secondary" onclick="openFileBrowser()">浏览</button>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="addDefaultModel()">添加模型</button>
+          </div>
+        </div>
+        
+        <!-- 模型列表 -->
+        <div id="models-list">
+          <div class="empty-state">请选择功能模块查看模型列表</div>
+        </div>
+      </div>
+      
+      <!-- 文件浏览器模态框 -->
+      <div class="modal" id="fileBrowserModal" style="display: none;">
+        <div class="modal-content" style="width: 600px; max-width: 90%;">
+          <div class="modal-header">
+            <h3>选择模型文件</h3>
+            <button class="modal-close" onclick="closeFileBrowser()">&times;</button>
+          </div>
+          <div style="padding: 16px;">
+            <div id="breadcrumb" style="margin-bottom: 16px; padding: 8px; background: #f1f5f9; border-radius: 6px; font-size: 14px;"></div>
+            <div id="fileList" style="max-height: 300px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px;">
+              <div class="empty-state">加载中...</div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeFileBrowser()">取消</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 编辑模型模态框 -->
+      <div class="modal" id="editModelModal" style="display: none;">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3>编辑模型</h3>
+            <button class="modal-close" onclick="closeEditModel()">&times;</button>
+          </div>
+          <div style="padding: 16px;">
+            <input type="hidden" id="edit-model-id">
+            <div class="form-group">
+              <label class="form-label">模型名称</label>
+              <input type="text" class="form-input" id="edit-model-name">
+            </div>
+            <div class="form-group">
+              <label class="form-label">模型路径</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" class="form-input" id="edit-model-path">
+                <button class="btn btn-secondary" onclick="openFileBrowserForEdit()">浏览</button>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeEditModel()">取消</button>
+            <button class="btn btn-primary" onclick="updateModel()">保存</button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="tab-content" id="logs">
+        <h2>日志管理</h2>
+        <div style="margin-bottom: 16px;">
+          <input type="text" id="logSearchInput" placeholder="搜索用户编号..." class="search-box" oninput="filterLogsByUser()">
+        </div>
+        <div style="max-height: 500px; overflow-y: auto;" id="logsContainer">
+        </div>
+      </div>
+      
+      <div class="tab-content" id="suggestions">
+        <h2>建议管理</h2>
+        <div style="display: flex; height: 500px; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
+          <div style="width: 360px; border-right: 1px solid #e2e8f0; overflow-y: auto; background: #f8fafc;" id="suggestionsListContainer">
+            <div class="empty-state">加载中...</div>
+          </div>
+          <div style="flex: 1; overflow-y: auto; padding: 24px;" id="suggestionsDetailContainer">
+            <div class="empty-state" style="margin-top: 100px;">
+              <p>请选择一条建议查看</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="tab-content" id="stats">
+        <h2>统计分析</h2>
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+          <button class="btn btn-primary" onclick="refreshStats()">刷新数据</button>
+        </div>
+        
+        <!-- 概览卡片 -->
+        <div id="stats-overview" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+          <div style="background: linear-gradient(135deg, #C9A86C 0%, #D4AF37 100%); padding: 20px; border-radius: 12px; color: white;">
+            <h3 style="margin: 0 0 8px 0; font-size: 14px; opacity: 0.9;">总用户数</h3>
+            <p style="font-size: 32px; font-weight: 700; margin: 0;" id="stat-total-users">--</p>
+          </div>
+          <div style="background: linear-gradient(135deg, #D4AF37 0%, #C9A86C 100%); padding: 20px; border-radius: 12px; color: white;">
+            <h3 style="margin: 0 0 8px 0; font-size: 14px; opacity: 0.9;">管理员数</h3>
+            <p style="font-size: 32px; font-weight: 700; margin: 0;" id="stat-admin-count">--</p>
+          </div>
+          <div style="background: linear-gradient(135deg, #E8C97D 0%, #D4AF37 100%); padding: 20px; border-radius: 12px; color: white;">
+            <h3 style="margin: 0 0 8px 0; font-size: 14px; opacity: 0.9;">活跃用户</h3>
+            <p style="font-size: 32px; font-weight: 700; margin: 0;" id="stat-active-count">--</p>
+          </div>
+          <div style="background: linear-gradient(135deg, #A69374 0%, #8B7D5E 100%); padding: 20px; border-radius: 12px; color: white;">
+            <h3 style="margin: 0 0 8px 0; font-size: 14px; opacity: 0.9;">已封禁用户</h3>
+            <p style="font-size: 32px; font-weight: 700; margin: 0;" id="stat-banned-count">--</p>
+          </div>
+        </div>
+        
+        <!-- 功能使用统计 -->
+        <div style="background: white; padding: 24px; border-radius: 12px; margin-bottom: 30px;">
+          <h3 style="margin: 0 0 20px 0;">功能使用统计</h3>
+          <div id="feature-usage" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
+            <div style="text-align: center; padding: 20px; background: #f8fafc; border-radius: 8px;">
+              <div style="font-size: 36px; font-weight: 700; color: #C9A86C;" id="usage-feature1">--</div>
+              <div style="color: #64748b; margin-top: 8px;">砂石识别</div>
+            </div>
+            <div style="text-align: center; padding: 20px; background: #f8fafc; border-radius: 8px;">
+              <div style="font-size: 36px; font-weight: 700; color: #D4AF37;" id="usage-feature2">--</div>
+              <div style="color: #64748b; margin-top: 8px;">水泥预测</div>
+            </div>
+            <div style="text-align: center; padding: 20px; background: #f8fafc; border-radius: 8px;">
+              <div style="font-size: 36px; font-weight: 700; color: #E8C97D;" id="usage-feature3">--</div>
+              <div style="color: #64748b; margin-top: 8px;">混凝土预测</div>
+            </div>
+            <div style="text-align: center; padding: 20px; background: #f8fafc; border-radius: 8px;">
+              <div style="font-size: 36px; font-weight: 700; color: #A69374;" id="usage-feature4">--</div>
+              <div style="color: #64748b; margin-top: 8px;">配比推荐</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 图表分析区域 -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;">
+          <div style="background: white; padding: 20px; border-radius: 12px;">
+            <h3 style="margin: 0 0 16px 0; font-size: 15px; color: #1e293b; font-weight: 600;">平台活跃度趋势</h3>
+            <div id="chart-activity-trend" style="width: 100%; height: 280px;"></div>
+          </div>
+          <div style="background: white; padding: 20px; border-radius: 12px;">
+            <h3 style="margin: 0 0 16px 0; font-size: 15px; color: #1e293b; font-weight: 600;">各功能使用分析</h3>
+            <div id="chart-feature-usage" style="width: 100%; height: 280px;"></div>
+          </div>
+          <div style="background: white; padding: 20px; border-radius: 12px;">
+            <h3 style="margin: 0 0 16px 0; font-size: 15px; color: #1e293b; font-weight: 600;">各功能下载量分析</h3>
+            <div id="chart-feature-downloads" style="width: 100%; height: 280px;"></div>
+          </div>
+        </div>
+        
+        <!-- 用户活跃列表 -->
+        <div style="background: white; padding: 24px; border-radius: 12px;">
+          <h3 style="margin: 0 0 20px 0;">用户活跃列表</h3>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>用户名</th>
+                  <th>编号</th>
+                  <th>显示名称</th>
+                  <th>角色</th>
+                  <th>状态</th>
+                  <th>使用次数</th>
+                  <th>下载次数</th>
+                  <th>当日活跃</th>
+                  <th>本周活跃</th>
+                  <th>本月活跃</th>
+                  <th>活跃等级</th>
+                </tr>
+              </thead>
+              <tbody id="user-activity-list">
+                <tr><td colspan="11" style="text-align: center; color: #94a3b8;">加载中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 创建用户模态框 -->
+  <div class="modal" id="createUserModal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>创建用户</h3>
+        <button class="modal-close" onclick="closeCreateUserModal()">&times;</button>
+      </div>
+      <form id="createUserForm">
+        <div class="form-group">
+          <label class="form-label">用户名</label>
+          <input type="text" class="form-input" id="newUsername" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">密码</label>
+          <input type="password" class="form-input" id="newPassword" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">角色</label>
+          <select class="form-input" id="newRole">
+            <option value="user">普通用户</option>
+            <option value="admin">管理员</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeCreateUserModal()">取消</button>
+          <button type="submit" class="btn btn-primary">创建</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- 编辑用户模态框 -->
+  <div class="modal" id="editUserModal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>编辑用户</h3>
+        <button class="modal-close" onclick="closeEditUserModal()">&times;</button>
+      </div>
+      <form id="editUserForm">
+        <input type="hidden" id="editOriginalUsername">
+        <div class="form-group">
+          <label class="form-label">用户名</label>
+          <input type="text" class="form-input" id="editNewUsername" placeholder="修改用户名（留空不修改）">
+        </div>
+        <div class="form-group">
+          <label class="form-label">密码</label>
+          <input type="password" class="form-input" id="editPassword" placeholder="留空表示不修改">
+        </div>
+        <div class="form-group">
+          <label class="form-label">角色</label>
+          <select class="form-input" id="editRole">
+            <option value="user">普通用户</option>
+            <option value="admin">管理员</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">状态</label>
+          <select class="form-input" id="editStatus">
+            <option value="active">活跃</option>
+            <option value="banned">已封禁</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeEditUserModal()">取消</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <script>
+    async function refreshUsers() {
+      console.log('[DEBUG] refreshUsers() 开始执行');
+      try {
+        const response = await fetch('/api/admin/users');
+        const result = await response.json();
+        console.log('[DEBUG] /api/admin/users 返回:', result);
+        if (result.ok) {
+          const tbody = document.getElementById('users-tbody');
+          if (!tbody) {
+            console.error('[DEBUG] 找不到 users-tbody!');
+            return;
+          }
+          tbody.innerHTML = '';
+          let userCount = 0;
+          for (const [username, info] of Object.entries(result.users)) {
+            if (username === 'admin') continue;
+            userCount++;
+            console.log(`[DEBUG] 添加用户行: ${username}`);
+            const tr = document.createElement('tr');
+            tr.dataset.username = username;
+            tr.innerHTML = `
+              <td class="username-cell">${username}</td>
+              <td>${info.role}</td>
+              <td>${info.status}</td>
+              <td>${info.created_at || '-'}</td>
+              <td>
+                <button class="btn btn-secondary" style="font-size: 11px;" onclick="openEditUserModal('${username}')">编辑</button>
+                <button class="btn btn-danger" style="font-size: 11px; margin-left: 4px;" onclick="deleteUser('${username}')">删除</button>
+              </td>`;
+            tbody.appendChild(tr);
+          }
+          console.log(`[DEBUG] 共添加 ${userCount} 个用户到表格`);
+        }
+      } catch (error) { 
+        console.error('[DEBUG] 刷新用户列表失败:', error); 
+      }
+    }
+
+    // 标签切换
+    document.querySelectorAll('.tab[data-tab]').forEach(tab => {
+      tab.addEventListener('click', function() {
+        // 移除所有标签的活跃状态
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        // 添加当前标签的活跃状态
+        this.classList.add('active');
+        // 隐藏所有内容
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        // 显示对应内容
+        const tabId = this.getAttribute('data-tab');
+        document.getElementById(tabId).classList.add('active');
+        
+        // 如果切换到用户管理，刷新用户列表
+        if (tabId === 'users') {
+          console.log('[DEBUG] 切换到用户管理标签，刷新列表');
+          refreshUsers();
+        }
+      });
+    });
+    
+    // 打开创建用户模态框
+    function openCreateUserModal() {
+      document.getElementById('createUserModal').style.display = 'flex';
+    }
+    
+    // 关闭创建用户模态框
+    function closeCreateUserModal() {
+      document.getElementById('createUserModal').style.display = 'none';
+      document.getElementById('createUserForm').reset();
+    }
+    
+    // 打开编辑用户模态框
+    function openEditUserModal(username) {
+      if (username === 'admin') {
+        alert('不能编辑超级管理员');
+        return;
+      }
+      document.getElementById('editOriginalUsername').value = username;
+      document.getElementById('editNewUsername').value = username;
+      document.getElementById('editUserModal').style.display = 'flex';
+    }
+    
+    function closeEditUserModal() {
+      document.getElementById('editUserModal').style.display = 'none';
+      document.getElementById('editUserForm').reset();
+    }
+    
+    // 创建用户表单提交
+    document.getElementById('createUserForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const username = document.getElementById('newUsername').value;
+      const password = document.getElementById('newPassword').value;
+      const role = document.getElementById('newRole').value;
+      
+      try {
+        const response = await fetch('/api/admin/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, role })
+        });
+        
+        const result = await response.json();
+        if (result.ok) {
+          alert('用户创建成功');
+          closeCreateUserModal();
+          refreshUsers();
+        } else {
+          alert('创建失败：' + result.error);
+        }
+      } catch (error) {
+        alert('创建失败：' + error.message);
+      }
+    });
+    
+    // 编辑用户表单提交
+    document.getElementById('editUserForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const originalUsername = document.getElementById('editOriginalUsername').value;
+      const newUsername = document.getElementById('editNewUsername').value.trim();
+      const password = document.getElementById('editPassword').value;
+      const role = document.getElementById('editRole').value;
+      const status = document.getElementById('editStatus').value;
+
+      const data = {};
+      if (newUsername && newUsername !== originalUsername) data.new_username = newUsername;
+      if (password) data.password = password;
+      data.role = role;
+      data.status = status;
+      
+      console.log('[DEBUG] 编辑提交:', {originalUsername, data});
+
+      try {
+        const response = await fetch(`/api/admin/users/${originalUsername}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        console.log('[DEBUG] PUT 接口返回:', result);
+        if (result.ok) {
+          alert('用户更新成功');
+          closeEditUserModal();
+          refreshUsers();
+        } else {
+          alert('更新失败：' + result.error);
+        }
+      } catch (error) {
+        console.error('[DEBUG] 编辑提交失败:', error);
+        alert('更新失败：' + error.message);
+      }
+    });
+    
+    // 删除用户
+    function deleteUser(username) {
+      // 前端检查：不能删除超级管理员
+      if (username === 'admin') {
+        alert('不能删除超级管理员');
+        return;
+      }
+      
+      if (confirm('确定要删除用户 ' + username + ' 吗？')) {
+        fetch(`/api/admin/users/${username}`, {
+          method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(result => {
+          if (result.ok) {
+            alert('用户删除成功');
+            refreshUsers();
+          } else {
+            alert('删除失败：' + result.error);
+          }
+        })
+        .catch(error => {
+          alert('删除失败：' + error.message);
+        });
+      }
+    }
+  
+  // 返回主页（不注销）
+  function goBack() {
+    window.location.href = '/';
+  }
+  
+  // 注销并退出登录
+  function logout() {
+    localStorage.clear();
+    document.cookie = "session_id=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    window.location.replace('/');
+  }
+  
+  // 加载日志列表
+  let allLogs = [];
+  let uniqueUsers = [];
+  
+  async function loadLogs() {
+    try {
+      const response = await fetch('/api/admin/logs');
+      const result = await response.json();
+      
+      if (result.ok) {
+        allLogs = result.logs;
+        
+        renderLogs(allLogs);
+      }
+    } catch (error) {
+      console.error('加载日志失败:', error);
+      document.getElementById('logsContainer').innerHTML = '<div class="empty-state">加载失败</div>';
+    }
+  }
+  
+  function filterLogsByUser() {
+    const searchText = document.getElementById('logSearchInput').value.trim().toLowerCase();
+    if (searchText) {
+      renderLogs(allLogs.filter(log => {
+        // 只搜索日志中的用户编号
+        return log.user_code && log.user_code.toLowerCase().includes(searchText);
+      }));
+    } else {
+      renderLogs(allLogs);
+    }
+  }
+  
+  function renderLogs(logs) {
+    const container = document.getElementById('logsContainer');
+    
+    if (!logs || logs.length === 0) {
+      container.innerHTML = '<div class="empty-state">暂无日志记录</div>';
+      return;
+    }
+    
+    const html = logs.map(log => {
+      const userCode = log.user_code || '';
+      return `
+      <div class="log-item" style="cursor: pointer; padding: 16px; border-radius: 8px; margin-bottom: 10px; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" onclick="showLogDetails('${log.username}')">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="font-weight: 700; font-size: 15px; color: #1e293b;">${log.username}</div>
+            ${userCode ? `<div style="font-size: 12px; color: #C9A86C; background: #FEF9E7; padding: 2px 8px; border-radius: 10px; font-weight: 600;">${userCode}</div>` : ''}
+          </div>
+          <div style="font-size: 12px; color: #94a3b8;">${log.timestamp}</div>
+        </div>
+        <div style="font-size: 14px; color: #475569;">${log.action}</div>
+        ${log.details ? `<div style="margin-top: 6px; font-size: 12px; color: #64748b; background: #f8fafc; padding: 8px; border-radius: 6px;">
+          ${typeof log.details === 'object' ? JSON.stringify(log.details) : log.details}
+        </div>` : ''}
+      </div>
+    `}).join('');
+    
+    container.innerHTML = html;
+  }
+  
+  function showLogDetails(username) {
+    const userLogs = allLogs.filter(log => log.username === username);
+    const totalCount = userLogs.length;
+    
+    const firstLog = userLogs.length > 0 ? userLogs[0] : null;
+    let userCode = '';
+    if (firstLog && firstLog.user_code) {
+      userCode = firstLog.user_code;
+    } else if (username in users) {
+      userCode = users[username].user_code || '';
+    }
+    
+    let detailsHtml = `<div style="padding: 20px;">
+      <div style="margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <h3 style="margin: 0; font-size: 18px; font-weight: 700;">${username}</h3>
+          ${userCode ? `<span style="font-size: 13px; color: #C9A86C; background: #FEF9E7; padding: 4px 10px; border-radius: 12px; font-weight: 600;">${userCode}</span>` : ''}
+        </div>
+        <div style="margin-top: 6px; color: #94a3b8; font-size: 14px;">共${totalCount}条操作记录</div>
+      </div>
+      <div style="max-height: 400px; overflow-y: auto;">
+        ${userLogs.map(log => `
+          <div style="padding: 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; border-radius: 8px; margin-bottom: 10px;">
+            <div style="font-size: 12px; color: #94a3b8; margin-bottom: 6px;">${log.timestamp}</div>
+            <div style="font-size: 15px; font-weight: 600; color: #1e293b;">${log.action}</div>
+            ${log.details ? `<div style="margin-top: 8px; font-size: 13px; color: #64748b; background: white; padding: 10px; border-radius: 6px;">
+              ${typeof log.details === 'object' ? JSON.stringify(log.details) : log.details}
+            </div>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+    
+    const modalHtml = `
+      <div id="logDetailsModal" class="modal" style="display: flex;">
+        <div class="modal-content" style="max-width: 600px; max-height: 80vh; overflow-y: auto;">
+          <div class="modal-header">
+            <h3>操作详情</h3>
+            <button class="modal-close" onclick="closeLogDetailsModal()">&times;</button>
+          </div>
+          ${detailsHtml}
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+  }
+  
+  function closeLogDetailsModal() {
+    const modal = document.getElementById('logDetailsModal');
+    if (modal) modal.remove();
+  }
+  
+  // 建议管理相关变量
+  let allSuggestions = [];
+  let selectedSuggestion = null;
+  
+  // 加载建议列表
+  async function loadSuggestions() {
+    try {
+      const response = await fetch('/api/admin/suggestions');
+      const result = await response.json();
+      
+      if (result.ok) {
+        allSuggestions = result.suggestions;
+        renderSuggestionList(allSuggestions);
+      }
+    } catch (error) {
+      console.error('加载建议失败:', error);
+      document.getElementById('suggestionsListContainer').innerHTML = '<div class="empty-state">加载失败</div>';
+    }
+  }
+  
+  // 渲染建议列表
+  function renderSuggestionList(suggestions) {
+    const container = document.getElementById('suggestionsListContainer');
+    
+    if (!suggestions || suggestions.length === 0) {
+      container.innerHTML = '<div class="empty-state">暂无建议</div>';
+      return;
+    }
+    
+    const html = suggestions.map((sug, index) => `
+      <div class="suggestion-item ${selectedSuggestion && selectedSuggestion.id === sug.id ? 'selected' : ''}" onclick="selectSuggestion(${index})">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 6px;">
+          <div style="font-size: 14px; font-weight: 600; color: #1e293b;">
+            ${sug.display_name || sug.username}
+          </div>
+          <div>
+            <span style="font-size: 11px; color: #94a3b8;">${sug.timestamp.split(' ')[0]}</span>
+            ${sug.status === 'pending' ? '<span style="margin-left: 4px; width: 6px; height: 6px; background: #f59e0b; border-radius: 50%; display: inline-block;"></span>' : ''}
+          </div>
+        </div>
+        <div style="font-size: 12px; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+          ${sug.content.length > 40 ? sug.content.substring(0, 40) + '...' : sug.content}
+        </div>
+      </div>
+    `).join('');
+    
+    container.innerHTML = html;
+  }
+  
+  // 选择建议查看详情
+  function selectSuggestion(index) {
+    const sug = allSuggestions[index];
+    selectedSuggestion = sug;
+    renderSuggestionList(allSuggestions);
+    renderSuggestionDetail(sug);
+  }
+  
+  // 渲染建议详情
+  function renderSuggestionDetail(sug) {
+    const container = document.getElementById('suggestionsDetailContainer');
+    
+    let repliesHtml = '';
+    if (sug.replies && sug.replies.length > 0) {
+      repliesHtml = `
+        <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #e2e8f0;">
+          <h4 style="font-size: 16px; font-weight: 600; color: #1e293b; margin-bottom: 16px;">回复记录</h4>
+          ${sug.replies.map(reply => `
+            <div style="background: #f1f5f9; padding: 16px; border-radius: 8px; margin-bottom: 12px;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                <span style="font-weight: 600; color: #C9A86C;">管理员 ${reply.admin_display_name || reply.admin_username}</span>
+                <span style="font-size: 12px; color: #94a3b8;">${reply.timestamp}</span>
+              </div>
+              <p style="color: #1e293b;">${reply.content}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    
+    container.innerHTML = `
+      <div>
+        <h3 style="font-size: 18px; font-weight: 700; color: #1e293b; margin-bottom: 16px;">建议详情</h3>
+        
+        <div style="background: #f8fafc; padding: 16px; border-radius: 8px; margin-bottom: 16px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+            <div>
+              <span style="font-weight: 600; color: #1e293b;">${sug.display_name || sug.username}</span>
+              <span style="margin-left: 8px; font-size: 12px; color: #94a3b8;">(${sug.user_code || ''})</span>
+              ${sug.role === 'admin' ? '<span style="margin-left: 8px; font-size: 12px; color: #FFD700;">👑</span>' : '<span style="margin-left: 8px; font-size: 12px; color: #64748b;">普通用户</span>'}
+            </div>
+            <div>
+              <span style="font-size: 12px; color: #94a3b8;">${sug.timestamp}</span>
+              ${sug.status === 'pending' ? '<span style="margin-left: 8px; padding: 2px 8px; background: #fef3c7; color: #d97706; border-radius: 12px; font-size: 11px;">待回复</span>' : '<span style="margin-left: 8px; padding: 2px 8px; background: #dcfce7; color: #16a34a; border-radius: 12px; font-size: 11px;">已回复</span>'}
+            </div>
+          </div>
+          
+          <div style="margin-top: 12px;">
+            <h4 style="font-size: 14px; font-weight: 600; color: #1e293b; margin-bottom: 8px;">建议内容</h4>
+            <p style="color: #1e293b; line-height: 1.6;">${sug.content}</p>
+          </div>
+        </div>
+        
+        <button class="btn btn-primary" onclick="openReplyModal('${sug.id}')" style="width: 100%;">回复建议</button>
+        
+        ${repliesHtml}
+      </div>
+    `;
+  }
+  
+  function openReplyModal(suggestionId) {
+    const modalHtml = `
+      <div id="replyModal" class="modal" style="display: flex;">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3>回复建议</h3>
+            <button class="modal-close" onclick="closeReplyModal()">&times;</button>
+          </div>
+          <form onsubmit="submitReply(event, '${suggestionId}')">
+            <div class="form-group">
+              <label class="form-label">回复内容</label>
+              <textarea class="form-input" id="replyContent" rows="5" placeholder="请输入回复内容..." required style="resize: vertical;"></textarea>
+            </div>
+            <div class="modal-footer" style="justify-content: flex-end;">
+              <button type="button" class="btn btn-secondary" onclick="closeReplyModal()">取消</button>
+              <button type="submit" class="btn btn-primary">发送回复</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+  }
+  
+  function closeReplyModal() {
+    const modal = document.getElementById('replyModal');
+    if (modal) modal.remove();
+  }
+  
+  async function submitReply(event, suggestionId) {
+    event.preventDefault();
+    const content = document.getElementById('replyContent').value.trim();
+    
+    if (!content) {
+      alert('请输入回复内容');
+      return;
+    }
+    
+    try {
+      const response = await fetch(`/api/admin/suggestions/${suggestionId}/reply`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content })
+      });
+      
+      const result = await response.json();
+      
+      if (result.ok) {
+        alert('回复成功');
+        closeReplyModal();
+        // 重新加载建议列表并保持选中状态
+        await loadSuggestions();
+        if (selectedSuggestion) {
+          const index = allSuggestions.findIndex(s => s.id === suggestionId);
+          if (index !== -1) {
+            selectSuggestion(index);
+          }
+        }
+      } else {
+        alert('回复失败：' + result.error);
+      }
+    } catch (error) {
+      alert('回复失败：' + error.message);
+    }
+  }
+  
+  // 标签切换时加载对应内容
+  document.querySelectorAll('.tab[data-tab]').forEach(tab => {
+    tab.addEventListener('click', function() {
+      const tabId = this.getAttribute('data-tab');
+      if (tabId === 'ai-api') {
+        loadAiApiConfig();
+      } else if (tabId === 'models') {
+        loadModels();
+      } else if (tabId === 'stats') {
+        refreshStats();
+      }
+    });
+  });
+  
+  // 页面加载时获取日志和建议
+  loadLogs();
+  loadSuggestions();
+  refreshUsers();
+  
+  // 每30秒自动刷新用户列表，保证数据最新
+  setInterval(() => {
+    console.log('[DEBUG] 定时刷新用户列表');
+    refreshUsers();
+  }, 30000);
+  
+  // ==================== AI API配置相关 ====================
+  let currentModels = null;
+  let selectedModelFeature = 'feature1';
+  
+  async function loadAiApiConfig() {
+    try {
+      const response = await fetch('/api/admin/ai-api/config');
+      const result = await response.json();
+      if (result.ok) {
+        const config = result.config;
+        // 加载默认配置
+        const defaultConfig = config.default || config;
+        document.getElementById('ai-provider').value = defaultConfig.provider;
+        document.getElementById('ai-base-url').value = defaultConfig.base_url;
+        document.getElementById('ai-model').value = defaultConfig.model;
+        document.getElementById('ai-temperature').value = defaultConfig.temperature;
+        document.getElementById('ai-max-tokens').value = defaultConfig.max_tokens;
+        document.getElementById('api-key-display').textContent = defaultConfig.api_key_masked || '未设置';
+        
+        // 加载API配置列表
+        renderApiConfigsList(config.configs || []);
+      }
+    } catch (error) {
+      console.error('加载AI API配置失败:', error);
+    }
+  }
+  
+  async function saveAiApiConfig() {
+    try {
+      const defaultConfig = {
+        provider: 'custom',
+        name: document.getElementById('ai-model-name').value,
+        base_url: document.getElementById('ai-base-url').value,
+        model: document.getElementById('ai-model').value,
+        temperature: 0.7,
+        max_tokens: 2000
+      };
+      
+      const apiKey = document.getElementById('ai-api-key').value;
+      if (apiKey) {
+        defaultConfig.api_key = apiKey;
+      }
+      
+      // 先获取当前配置列表
+      const configResponse = await fetch('/api/admin/ai-api/config');
+      const configResult = await configResponse.json();
+      
+      if (configResult.ok) {
+        const currentConfigs = configResult.config.configs || [];
+        
+        // 检查默认配置是否已在列表中
+        const existingConfigIndex = currentConfigs.findIndex(cfg => cfg.name === defaultConfig.name);
+        
+        if (existingConfigIndex === -1) {
+          // 如果不在列表中，添加到列表
+          const newConfig = {
+            ...defaultConfig,
+            id: `config_${Date.now()}`
+          };
+          currentConfigs.push(newConfig);
+        } else {
+          // 如果已在列表中，更新它
+          currentConfigs[existingConfigIndex] = {
+            ...currentConfigs[existingConfigIndex],
+            ...defaultConfig
+          };
+        }
+        
+        const data = {
+          default: defaultConfig,
+          configs: currentConfigs
+        };
+        
+        const response = await fetch('/api/admin/ai-api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        if (result.ok) {
+          alert('配置保存成功！');
+          loadAiApiConfig();
+        } else {
+          alert('保存失败: ' + result.error);
+        }
+      } else {
+        alert('获取配置失败: ' + configResult.error);
+      }
+    } catch (error) {
+      alert('保存失败: ' + error.message);
+    }
+  }
+  
+  function renderApiConfigsList(configs) {
+    const container = document.getElementById('api-configs-list');
+    
+    if (configs.length === 0) {
+      container.innerHTML = '<div class="empty-state">暂无API配置</div>';
+      return;
+    }
+    
+    const html = configs.map(config => `
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h4 style="margin: 0 0 8px 0; font-size: 14px; font-weight: 600;">${config.name}</h4>
+          <p style="margin: 0; font-size: 12px; color: #64748b;">${config.provider} - ${config.model}</p>
+          <p style="margin: 4px 0 0 0; font-size: 12px; color: #94a3b8;">API Key: ${config.api_key_masked || '未设置'}</p>
+        </div>
+        <button class="btn btn-danger" onclick="deleteApiConfig('${config.id}')" style="padding: 4px 12px; font-size: 12px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;">
+            <path d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    `).join('');
+    
+    container.innerHTML = html;
+  }
+  
+  function openAddApiConfigModal() {
+    document.getElementById('addApiConfigModal').style.display = 'flex';
+  }
+  
+  function closeAddApiConfigModal() {
+    document.getElementById('addApiConfigModal').style.display = 'none';
+  }
+  
+  async function addApiConfig() {
+    try {
+      const data = {
+        name: document.getElementById('new-api-config-name').value || `配置 ${new Date().getTime()}`,
+        provider: 'custom',
+        api_key: document.getElementById('new-api-key').value,
+        base_url: document.getElementById('new-api-base-url').value,
+        model: document.getElementById('new-api-model').value,
+        temperature: 0.7,
+        max_tokens: 2000
+      };
+      
+      const response = await fetch('/api/admin/ai-api/config/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      
+      const result = await response.json();
+      if (result.ok) {
+        alert('配置添加成功！');
+        closeAddApiConfigModal();
+        loadAiApiConfig();
+      } else {
+        alert('添加失败: ' + result.error);
+      }
+    } catch (error) {
+      alert('添加失败: ' + error.message);
+    }
+  }
+  
+  async function deleteApiConfig(configId) {
+    if (!confirm('确定要删除此API配置吗？')) return;
+    
+    try {
+      const response = await fetch(`/api/admin/ai-api/config/${configId}`, {
+        method: 'DELETE'
+      });
+      
+      const result = await response.json();
+      if (result.ok) {
+        alert('配置删除成功！');
+        loadAiApiConfig();
+      } else {
+        alert('删除失败: ' + result.error);
+      }
+    } catch (error) {
+      alert('删除失败: ' + error.message);
+    }
+  }
+  
+  // ==================== 模型管理相关 ====================
+  async function loadModels() {
+    try {
+      const response = await fetch('/api/admin/models');
+      const result = await response.json();
+      if (result.ok) {
+        currentModels = result.data;
+        selectModelFeature('feature1');
+      }
+    } catch (error) {
+      console.error('加载模型失败:', error);
+    }
+  }
+  
+  function selectModelFeature(feature) {
+    selectedModelFeature = feature;
+    
+    // 更新标签样式
+    ['feature1', 'feature2', 'feature3_strength', 'feature3_recommend'].forEach(f => {
+      const el = document.getElementById('model-' + f);
+      if (el) {
+        if (f === feature) {
+          el.style.background = 'linear-gradient(135deg, #C9A86C, #D4AF37)';
+          el.style.color = 'white';
+        } else {
+          el.style.background = '#e5e7eb';
+          el.style.color = '#374151';
+        }
+      }
+    });
+    
+    renderModelsList();
+  }
+  
+  function renderModelsList() {
+    const models = currentModels?.default_models?.[selectedModelFeature] || [];
+    const container = document.getElementById('models-list');
+    
+    if (models.length === 0) {
+      container.innerHTML = `
+        <div style="text-align: center; padding: 60px 20px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 80px; height: 80px; margin: 0 auto 20px; color: #cbd5e1;">
+            <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
+          <h3 style="margin: 0 0 8px 0; font-size: 18px; color: #64748b;">暂无模型</h3>
+          <p style="margin: 0; color: #94a3b8;">点击上方按钮添加新模型</p>
+        </div>
+      `;
+      return;
+    }
+    
+    container.innerHTML = `
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+        ${models.map(model => `
+          <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; transition: all 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+            <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+              <div style="width: 44px; height: 44px; background: linear-gradient(135deg, #C9A86C 0%, #D4AF37 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 22px; height: 22px; color: white;">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                  <path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+              </div>
+              <div style="flex: 1;">
+                <h3 style="margin: 0 0 6px 0; font-size: 16px; color: #1e293b; font-weight: 600;">${model.name}</h3>
+                <p style="margin: 0; font-size: 13px; color: #64748b; word-break: break-all; line-height: 1.5;">
+                  ${model.path}
+                </p>
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-secondary" style="flex: 1; padding: 8px 14px; font-size: 13px;" onclick="openEditModel('${model.id}', '${model.name}', '${model.path}')">编辑</button>
+              <button class="btn btn-danger" style="flex: 1; padding: 8px 14px; font-size: 13px;" onclick="deleteModel('${model.id}')">删除</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+  
+  // 文件浏览相关函数
+  let fileBrowserMode = 'add'; // 'add' 或 'edit'
+  let currentPath = '.';
+  
+  async function openFileBrowser() {
+    fileBrowserMode = 'add';
+    document.getElementById('fileBrowserModal').style.display = 'flex';
+    await browseToPath('.');
+  }
+  
+  async function openFileBrowserForEdit() {
+    fileBrowserMode = 'edit';
+    document.getElementById('fileBrowserModal').style.display = 'flex';
+    await browseToPath('.');
+  }
+  
+  function closeFileBrowser() {
+    document.getElementById('fileBrowserModal').style.display = 'none';
+  }
+  
+  async function browseToPath(path) {
+    try {
+      const res = await fetch(`/api/admin/browse-files?path=${encodeURIComponent(path)}`);
+      const data = await res.json();
+      
+      if (data.ok) {
+        currentPath = data.current_path;
+        renderFileList(data);
+      } else {
+        alert(data.error || '加载文件列表失败');
+      }
+    } catch (e) {
+      console.error(e);
+      alert('加载文件列表失败');
+    }
+  }
+  
+  function renderFileList(data) {
+    const breadcrumb = document.getElementById('breadcrumb');
+    const fileList = document.getElementById('fileList');
+    
+    breadcrumb.innerHTML = `
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <span style="cursor: pointer; color: #C9A86C;" onclick="browseToPath('.')">根目录</span>
+        ${data.current_path !== '.' ? `<span>›</span> <span>${data.current_path}</span>` : ''}
+      </div>
+    `;
+    
+    let html = '';
+    
+    if (data.parent_path) {
+      html += `
+        <div style="padding: 12px 16px; border-bottom: 1px solid #f1f5f9; cursor: pointer; display: flex; align-items: center; gap: 12px;" onclick="browseToPath('${data.parent_path}')">
+          <span>📁</span>
+          <span style="font-weight: 600;">.. (返回上级)</span>
+        </div>
+      `;
+    }
+    
+    data.directories.forEach(dir => {
+      html += `
+        <div style="padding: 12px 16px; border-bottom: 1px solid #f1f5f9; cursor: pointer; display: flex; align-items: center; gap: 12px;" onclick="browseToPath('${dir.path}')">
+          <span>📁</span>
+          <span>${dir.name}</span>
+        </div>
+      `;
+    });
+    
+    data.files.forEach(file => {
+      const size = (file.size / 1024).toFixed(2) + ' KB';
+      html += `
+        <div style="padding: 12px 16px; border-bottom: 1px solid #f1f5f9; cursor: pointer; display: flex; align-items: center; gap: 12px;" onclick="selectFile('${file.path}')">
+          <span>📄</span>
+          <div style="flex: 1;">
+            <div style="font-weight: 600;">${file.name}</div>
+            <div style="font-size: 12px; color: #64748b;">${size}</div>
+          </div>
+        </div>
+      `;
+    });
+    
+    if (!data.parent_path && data.directories.length === 0 && data.files.length === 0) {
+      html = '<div class="empty-state">无模型文件</div>';
+    }
+    
+    fileList.innerHTML = html;
+  }
+  
+  function selectFile(path) {
+    if (fileBrowserMode === 'add') {
+      document.getElementById('new-model-path').value = path;
+    } else {
+      document.getElementById('edit-model-path').value = path;
+    }
+    closeFileBrowser();
+  }
+  
+  // 编辑模型相关函数
+  function openEditModel(id, name, path) {
+    document.getElementById('edit-model-id').value = id;
+    document.getElementById('edit-model-name').value = name;
+    document.getElementById('edit-model-path').value = path;
+    document.getElementById('editModelModal').style.display = 'flex';
+  }
+  
+  function closeEditModel() {
+    document.getElementById('editModelModal').style.display = 'none';
+  }
+  
+  async function updateModel() {
+    const id = document.getElementById('edit-model-id').value;
+    const name = document.getElementById('edit-model-name').value.trim();
+    const path = document.getElementById('edit-model-path').value.trim();
+    
+    if (!name || !path) {
+      alert('请填写模型名称和路径');
+      return;
+    }
+    
+    try {
+      const res = await fetch(`/api/admin/models/default/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, path })
+      });
+      const data = await res.json();
+      
+      if (data.ok) {
+        alert('模型已更新');
+        closeEditModel();
+        await loadModels();
+      } else {
+        alert(data.error || '更新失败');
+      }
+    } catch (e) {
+      console.error(e);
+      alert('更新失败');
+    }
+  }
+  
+  async function addDefaultModel() {
+    const name = document.getElementById('new-model-name').value.trim();
+    const path = document.getElementById('new-model-path').value.trim();
+    
+    if (!name || !path) {
+      alert('请填写模型名称和路径');
+      return;
+    }
+    
+    try {
+      const response = await fetch('/api/admin/models/default', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          feature: selectedModelFeature,
+          name: name,
+          path: path
+        })
+      });
+      
+      const result = await response.json();
+      if (result.ok) {
+        alert('模型添加成功！');
+        document.getElementById('new-model-name').value = '';
+        document.getElementById('new-model-path').value = '';
+        loadModels();
+      } else {
+        alert('添加失败: ' + result.error);
+      }
+    } catch (error) {
+      alert('添加失败: ' + error.message);
+    }
+  }
+  
+  async function deleteModel(modelId) {
+    if (!confirm('确定要删除此模型吗？')) return;
+    
+    try {
+      const response = await fetch('/api/admin/models/default/' + modelId, {
+        method: 'DELETE'
+      });
+      
+      const result = await response.json();
+      if (result.ok) {
+        alert('模型删除成功！');
+        loadModels();
+      } else {
+        alert('删除失败: ' + result.error);
+      }
+    } catch (error) {
+      alert('删除失败: ' + error.message);
+    }
+  }
+  
+  async function setDefaultModel(modelId) {
+    try {
+      const response = await fetch('/api/admin/models/default/' + modelId + '/set-default', {
+        method: 'PUT'
+      });
+      
+      const result = await response.json();
+      if (result.ok) {
+        alert('设置成功！');
+        loadModels();
+      } else {
+        alert('设置失败: ' + result.error);
+      }
+    } catch (error) {
+      alert('设置失败: ' + error.message);
+    }
+  }
+  
+  // ==================== 统计分析相关 ====================
+  async function refreshStats() {
+    try {
+      const response = await fetch('/api/admin/stats/detailed');
+      const result = await response.json();
+      if (result.ok) {
+        document.getElementById('stat-total-users').textContent = result.overview.total_users;
+        document.getElementById('stat-admin-count').textContent = result.overview.admin_count;
+        document.getElementById('stat-active-count').textContent = result.overview.active_count;
+        document.getElementById('stat-banned-count').textContent = result.overview.banned_count;
+        
+        document.getElementById('usage-feature1').textContent = result.feature_usage.feature1;
+        document.getElementById('usage-feature2').textContent = result.feature_usage.feature2;
+        document.getElementById('usage-feature3').textContent = result.feature_usage.feature3;
+        document.getElementById('usage-feature4').textContent = result.feature_usage.feature4 || 0;
+        
+        renderUserActivity(result.user_activity);
+        renderActivityTrendChart(result.activity_trend);
+        renderFeatureUsageChart(result.feature_usage);
+        renderFeatureDownloadChart(result.feature_downloads);
+      }
+    } catch (error) {
+      console.error('刷新统计失败:', error);
+    }
+  }
+  
+  function renderUserActivity(users) {
+    const container = document.getElementById('user-activity-list');
+    
+    if (!users || users.length === 0) {
+      container.innerHTML = '<tr><td colspan="11" style="text-align: center; color: #94a3b8;">暂无数据</td></tr>';
+      return;
+    }
+    
+    container.innerHTML = users.map(user => {
+      const levelStyle = user.level_bg ? `background:${user.level_bg};color:${user.level_text};` : '';
+      const dotColor = user.level_dot || '#94a3b8';
+      
+      return `
+      <tr>
+        <td><strong>${user.username}</strong></td>
+        <td>${user.user_code}</td>
+        <td>${user.display_name}</td>
+        <td><span style="background: ${user.role === 'admin' ? '#fef3c7' : '#e0e7ff'}; color: ${user.role === 'admin' ? '#92400e' : '#3730a3'}; padding: 2px 8px; border-radius: 12px; font-size: 12px;">${user.role === 'admin' ? '管理员' : '用户'}</span></td>
+        <td><span style="color: ${user.status === 'active' ? '#10b981' : '#ef4444'};">${user.status === 'active' ? '活跃' : '已封禁'}</span></td>
+        <td>${user.usage_count}</td>
+        <td>${user.download_count}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-weight:600;color:#1e293b;">${user.day_score}</span>
+            <span style="font-size:11px;padding:1px 8px;border-radius:10px;background:${levelForColor(user.day_level)};color:${levelTextColor(user.day_level)};">${user.day_level}</span>
+          </div>
+        </td>
+        <td>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-weight:600;color:#1e293b;">${user.week_score}</span>
+            <span style="font-size:11px;padding:1px 8px;border-radius:10px;background:${levelForColor(user.week_level)};color:${levelTextColor(user.week_level)};">${user.week_level}</span>
+          </div>
+        </td>
+        <td>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-weight:600;color:#1e293b;">${user.month_score}</span>
+            <span style="font-size:11px;padding:1px 8px;border-radius:10px;background:${levelForColor(user.month_level)};color:${levelTextColor(user.month_level)};">${user.month_level}</span>
+          </div>
+        </td>
+        <td>
+          <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:13px;font-weight:600;${levelStyle}">
+            <span style="width:8px;height:8px;border-radius:50%;background:${dotColor};"></span>
+            ${user.overall_level}
+          </span>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+  
+  function levelForColor(level) {
+    return { '高活跃':'#dcfce7', '中活跃':'#fef9c3', '低活跃':'#ffedd5', '不活跃':'#f1f5f9' }[level] || '#f1f5f9';
+  }
+  function levelTextColor(level) {
+    return { '高活跃':'#166534', '中活跃':'#854d0e', '低活跃':'#9a3412', '不活跃':'#475569' }[level] || '#475569';
+  }
+  
+  // 图表实例缓存
+  const chartInstances = {};
+  
+  function getOrInitChart(domId) {
+    const dom = document.getElementById(domId);
+    if (!dom) return null;
+    if (chartInstances[domId]) chartInstances[domId].dispose();
+    chartInstances[domId] = echarts.init(dom);
+    return chartInstances[domId];
+  }
+  
+  function renderActivityTrendChart(data) {
+    const chart = getOrInitChart('chart-activity-trend');
+    if (!chart || !data) return;
+    
+    const maxVal = Math.max(...data.counts, 1);
+    chart.setOption({
+      tooltip: { trigger: 'axis', backgroundColor: '#fff', borderColor: '#e2e8f0', textStyle: { color: '#334155' } },
+      grid: { top: 30, right: 16, bottom: 28, left: 40 },
+      xAxis: {
+        type: 'category', data: data.dates, axisLabel: { fontSize: 11, color: '#94a3b8' },
+        axisLine: { lineStyle: { color: '#e2e8f0' } }, axisTick: { show: false }
+      },
+      yAxis: {
+        type: 'value', max: Math.ceil(maxVal * 1.2),
+        axisLabel: { fontSize: 11, color: '#94a3b8' },
+        splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } }
+      },
+      series: [{
+        type: 'line',
+        data: data.counts,
+        smooth: true,
+        symbol: 'circle', symbolSize: 6,
+        lineStyle: { width: 3, color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: '#C9A86C' }, { offset: 1, color: '#D4AF37' }]) },
+        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(201,168,108,0.25)' }, { offset: 1, color: 'rgba(201,168,108,0.02)' }]) },
+        itemStyle: { color: '#D4AF37', borderColor: '#fff', borderWidth: 2 }
+      }]
+    });
+  }
+  
+  function renderFeatureUsageChart(data) {
+    const chart = getOrInitChart('chart-feature-usage');
+    if (!chart || !data) return;
+    
+    const names = ['砂石识别', '水泥预测', '混凝土预测', '配比推荐'];
+    const values = [data.feature1, data.feature2, data.feature3, data.feature4 || 0];
+    const colors = ['#C9A86C', '#D4AF37', '#E8C97D', '#A69374'];
+    const total = Math.max(values.reduce((a,b)=>a+b, 1), 1);
+    
+    chart.setOption({
+      tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)', backgroundColor: '#fff', borderColor: '#e2e8f0', textStyle: { color: '#334155' } },
+      legend: { bottom: 0, itemWidth: 12, itemHeight: 12, textStyle: { fontSize: 12, color: '#64748b' } },
+      series: [{
+        type: 'pie', radius: ['42%', '68%'], center: ['50%', '46%'],
+        avoidLabelOverlap: true,
+        label: { show: true, formatter: '{b}\n{c}次', fontSize: 12, color: '#475569' },
+        labelLine: { length: 12, length2: 8, lineStyle: { color: '#cbd5e1' } },
+        emphasis: { label: { fontSize: 14, fontWeight: 'bold' } },
+        data: names.map((n,i)=>({ name:n, value:values[i], itemStyle:{ color:colors[i] } }))
+      }]
+    });
+  }
+  
+  function renderFeatureDownloadChart(data) {
+    const chart = getOrInitChart('chart-feature-downloads');
+    if (!chart || !data) return;
+    
+    const categories = ['砂石识别', '水泥预测', '混凝土预测', '配比推荐'];
+    const values = [data.feature1, data.feature2, data.feature3, data.feature4 || 0];
+    const barColors = ['#C9A86C', '#D4AF37', '#E8C97D', '#A69374'];
+    const maxVal = Math.max(...values, 1);
+    
+    chart.setOption({
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: '#fff', borderColor: '#e2e8f0', textStyle: { color: '#334155' } },
+      grid: { top: 20, right: 16, bottom: 36, left: 40 },
+      xAxis: {
+        type: 'category', data: categories, axisLabel: { fontSize: 12, color: '#64748b' },
+        axisLine: { lineStyle: { color: '#e2e8f0' } }, axisTick: { show: false }
+      },
+      yAxis: {
+        type: 'value', max: Math.ceil(maxVal * 1.3),
+        axisLabel: { fontSize: 11, color: '#94a3b8' },
+        splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } }
+      },
+      series: [{
+        type: 'bar',
+        data: values.map((v,i) => ({
+          value: v,
+          itemStyle: {
+            borderRadius: [6, 6, 0, 0],
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: barColors[i] },
+              { offset: 1, color: barColors[i] + '99' }
+            ])
+          }
+        })),
+        barWidth: '45%',
+        label: { show: true, position: 'top', fontSize: 13, fontWeight: 600, color: '#334155', formatter: '{c}' }
+      }]
+    });
+  }
+  </script>
+</body>
+</html>

@@ -1,0 +1,567 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div style="text-align: center; margin-bottom: 24px;">
+  <h1 style="font-size: 20px; font-weight: 700; color: #3D3329; margin-bottom: 4px;">砂石种类识别</h1>
+  <p style="font-size: 13px; color: #A69374;">基于MobileNetV2深度学习模型</p>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A86C" stroke-width="2">
+      <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+      <path d="M2 17l10 5 10-5"/>
+    </svg>
+    选择模型
+  </div>
+  <select id="model-select" class="form-input" style="cursor: pointer;">
+    <option value="">加载中...</option>
+  </select>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A86C" stroke-width="2">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <circle cx="8.5" cy="8.5" r="1.5"/>
+      <path d="M21 15l-5-5L5 21"/>
+    </svg>
+    上传图片
+  </div>
+
+  <label for="file" id="upload-box" class="upload-zone" style="position: relative; min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+    <div id="upload-placeholder" style="text-align: center;">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#C9A86C" stroke-width="1.5" style="margin-bottom: 12px;">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      <div style="font-size: 15px; color: #A69374; margin-bottom: 4px;">点击上传或拖拽图片</div>
+      <div style="font-size: 12px; color: #C9A86C;">支持 jpg、jpeg、png</div>
+    </div>
+    <img id="image-preview" style="max-width: 100%; max-height: 280px; object-fit: contain; display: none; border-radius: 8px;" />
+    <input id="file" type="file" accept="image/*" style="display: none;" />
+  </label>
+</div>
+
+<div style="display: flex; gap: 12px; margin-bottom: 16px;">
+  <button id="btn-detect" class="btn btn-primary" style="flex: 1;" onclick="startDetect()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="8"/>
+      <path d="M21 21l-4.35-4.35"/>
+    </svg>
+    开始识别
+  </button>
+  <button class="btn btn-secondary" onclick="clearAll()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M3 6h18"/>
+      <path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+    </svg>
+    清空
+  </button>
+</div>
+
+<div class="card" id="result-card" style="display: none;">
+  <div class="card-title">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A86C" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+      <polyline points="22 4 12 14.01 9 11.01"/>
+    </svg>
+    识别结果
+  </div>
+  <div id="result-content" class="result-box"></div>
+  <div style="margin-top: 12px; display: flex; gap: 8px; justify-content: flex-end;">
+    <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px;" onclick="copyResult()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="9" width="13" height="13" rx="2"/>
+        <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+      </svg>
+      复制结果
+    </button>
+  </div>
+</div>
+
+<div id="loading-card" class="card" style="display: none; text-align: center; padding: 40px 20px;">
+  <div style="font-size: 48px; margin-bottom: 16px; animation: bounce 1s infinite;">🔍</div>
+  <div style="font-size: 15px; color: #64748b;">正在识别中...</div>
+  <div style="font-size: 12px; color: #94a3b8; margin-top: 8px;">请稍候</div>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A86C" stroke-width="2">
+      <rect x="3" y="3" width="7" height="7"/>
+      <rect x="14" y="3" width="7" height="7"/>
+      <rect x="14" y="14" width="7" height="7"/>
+      <rect x="3" y="14" width="7" height="7"/>
+    </svg>
+    批量识别
+  </div>
+  
+  <div id="batch-upload-zone" class="upload-zone" style="min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 12px;">
+    <div id="batch-placeholder" style="text-align: center;">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C9A86C" stroke-width="1.5" style="margin-bottom: 8px;">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      <div style="font-size: 14px; color: #A69374; margin-bottom: 4px;">点击选择文件夹</div>
+      <div style="font-size: 12px; color: #C9A86C;">选择文件夹后自动加载其中的图片</div>
+    </div>
+    <div id="batch-file-list" style="width: 100%; max-height: 200px; overflow-y: auto;"></div>
+  </div>
+  <input id="folder-input" type="file" webkitdirectory directory style="display: none;" />
+  
+  <div style="display: flex; gap: 10px;">
+    <button id="btn-batch-detect" class="btn btn-primary" style="flex: 1;" onclick="startBatchDetect()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7"/>
+        <rect x="14" y="3" width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/>
+        <rect x="3" y="14" width="7" height="7"/>
+      </svg>
+      批量识别
+    </button>
+    <button class="btn btn-secondary" onclick="clearBatchFiles()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 6h18"/>
+        <path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+      </svg>
+      清空
+    </button>
+  </div>
+</div>
+
+<div class="card" id="batch-result-card" style="display: none;">
+  <div class="card-title">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A86C" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+      <polyline points="22 4 12 14.01 9 11.01"/>
+    </svg>
+    批量识别结果
+    <span id="batch-count" style="font-size: 12px; font-weight: normal; color: #A69374; margin-left: 8px;"></span>
+  </div>
+  <div id="batch-result-content" style="max-height: 400px; overflow-y: auto;"></div>
+  <div style="margin-top: 12px; display: flex; gap: 8px; justify-content: flex-end;">
+    <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px;" onclick="exportBatchResults()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      导出Excel
+    </button>
+  </div>
+</div>
+
+<div id="batch-loading-card" class="card" style="display: none; text-align: center; padding: 40px 20px;">
+  <div style="font-size: 48px; margin-bottom: 16px; animation: bounce 1s infinite;">📸</div>
+  <div style="font-size: 15px; color: #64748b;">正在批量识别中...</div>
+  <div id="batch-progress" style="font-size: 12px; color: #94a3b8; margin-top: 8px;">0 / 0</div>
+</div>
+
+<style>
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    60% { transform: translateY(-5px); }
+  }
+</style>
+
+<script>
+  let currentFile = null;
+
+  // 页面加载时获取模型列表
+  async function loadModelList() {
+    try {
+      const response = await fetch('/api/models/config');
+      const data = await response.json();
+      
+      if (data.ok) {
+        const models = data.config['feature1'] || [];
+        const select = document.getElementById('model-select');
+        
+        // 清空
+        select.innerHTML = '';
+        
+        // 添加选项
+        models.forEach((model, index) => {
+          const option = document.createElement('option');
+          option.value = model.path;
+          option.textContent = model.name;
+          if (index === 0) {
+            option.selected = true;
+          }
+          select.appendChild(option);
+        });
+        
+        // 如果没有模型，显示暂无模型选项
+        if (models.length === 0) {
+          select.innerHTML = '<option value="">暂无模型</option>';
+        }
+      }
+    } catch (error) {
+      console.error('加载模型列表失败:', error);
+      // 加载失败时显示暂无模型选项
+      const select = document.getElementById('model-select');
+      select.innerHTML = '<option value="">暂无模型</option>';
+    }
+  }
+  
+  // 初始化
+  loadModelList();
+
+  const box = document.getElementById('upload-box');
+  const placeholder = document.getElementById('upload-placeholder');
+  const preview = document.getElementById('image-preview');
+  const fileInput = document.getElementById('file');
+
+  fileInput.addEventListener('change', function(e) {
+    if (!this.files?.length) return;
+    currentFile = this.files[0];
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      placeholder.style.display = 'none';
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+    };
+    reader.readAsDataURL(currentFile);
+  });
+
+  box.addEventListener('dragover', e => { e.preventDefault(); box.classList.add('dragover'); });
+  box.addEventListener('dragleave', e => { e.preventDefault(); box.classList.remove('dragover'); });
+  box.addEventListener('drop', e => {
+    e.preventDefault();
+    box.classList.remove('dragover');
+    if (e.dataTransfer.files.length) {
+      fileInput.files = e.dataTransfer.files;
+      fileInput.dispatchEvent(new Event('change'));
+    }
+  });
+
+  box.addEventListener('paste', e => {
+    const items = e.clipboardData?.items;
+    if (items) {
+      for (let item of items) {
+        if (item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          fileInput.files = dt.files;
+          fileInput.dispatchEvent(new Event('change'));
+          break;
+        }
+      }
+    }
+  });
+
+  function startDetect() {
+    if (!currentFile) {
+      showToast('请先选择图片');
+      return;
+    }
+
+    document.getElementById('result-card').style.display = 'none';
+    document.getElementById('loading-card').style.display = 'block';
+    document.getElementById('btn-detect').disabled = true;
+
+    const fd = new FormData();
+    fd.append('file', currentFile);
+    fd.append('model', document.getElementById('model-select').value);
+
+    fetch('/api/feature1/infer', { method: 'POST', body: fd })
+      .then(async res => {
+        const text = await res.text();
+        try {
+          return JSON.parse(text);
+        } catch (e) {
+          throw new Error(text || '服务器返回了无效的响应');
+        }
+      })
+      .then(data => {
+        document.getElementById('loading-card').style.display = 'none';
+        document.getElementById('btn-detect').disabled = false;
+        showResult(data);
+      })
+      .catch(err => {
+        document.getElementById('loading-card').style.display = 'none';
+        document.getElementById('btn-detect').disabled = false;
+        const errorMsg = err.message || err.toString() || '识别失败';
+        showToast(errorMsg.length > 100 ? errorMsg.substring(0, 100) + '...' : errorMsg);
+        console.error(err);
+      });
+  }
+
+  function showResult(data) {
+    const card = document.getElementById('result-card');
+    const content = document.getElementById('result-content');
+
+    if (data.ok) {
+      const confidence = (data.置信度 * 100).toFixed(1);
+      content.innerHTML = `<div style="text-align: center; padding: 20px 0;">
+        <div style="font-size: 48px; margin-bottom: 16px;">🪨</div>
+        <div style="font-size: 24px; font-weight: 700; color: #3D3329; margin-bottom: 8px;">${data.预测类别}</div>
+        <div style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: linear-gradient(135deg, #FEF9E7, #F5E6C8); border: 1px solid #E8C97D; border-radius: 20px;">
+          <span style="font-size: 13px; color: #C9A86C;">置信度</span>
+          <span style="font-size: 15px; font-weight: 700; color: #C9A86C;">${confidence}%</span>
+        </div>
+      </div>`;
+    } else {
+      content.innerHTML = `<div style="text-align: center; padding: 20px 0;">
+        <div style="font-size: 48px; margin-bottom: 16px;">❌</div>
+        <div style="font-size: 15px; color: #C9A86C; margin-bottom: 8px;">识别失败</div>
+        <div style="font-size: 13px; color: #A69374;">${data.原因 || data.error || '未知错误'}</div>
+      </div>`;
+    }
+
+    card.style.display = 'block';
+  }
+
+  function copyResult() {
+    const content = document.getElementById('result-content');
+    const jsonMatch = content.textContent.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      copyToClipboard(jsonMatch[0]);
+    }
+  }
+
+  function clearAll() {
+    fileInput.value = '';
+    currentFile = null;
+    placeholder.style.display = 'block';
+    preview.style.display = 'none';
+    preview.src = '';
+    document.getElementById('result-card').style.display = 'none';
+    document.getElementById('loading-card').style.display = 'none';
+    document.getElementById('btn-detect').disabled = false;
+  }
+
+  // 批量识别相关
+  let batchFiles = [];
+  let batchResults = [];
+
+  const folderInput = document.getElementById('folder-input');
+  const batchPlaceholder = document.getElementById('batch-placeholder');
+  const batchFileList = document.getElementById('batch-file-list');
+
+  folderInput.addEventListener('change', function(e) {
+    if (!this.files?.length) return;
+    batchFiles = Array.from(this.files).filter(f => f.type.startsWith('image/'));
+    renderBatchFileList();
+  });
+
+  document.getElementById('batch-upload-zone').addEventListener('click', () => {
+    // 只显示文件夹选择对话框
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.webkitdirectory = true;
+    input.directory = true;
+    input.onchange = function(e) {
+      if (this.files?.length) {
+        // 文件大小限制：每个文件不超过10MB
+        const maxFileSize = 10 * 1024 * 1024; // 10MB
+        batchFiles = Array.from(this.files)
+          .filter(f => f.type.startsWith('image/'))
+          .filter(f => f.size <= maxFileSize);
+        
+        if (batchFiles.length < this.files.length) {
+          showToast('部分文件超过10MB大小限制，已过滤');
+        }
+        
+        renderBatchFileList();
+      }
+    };
+    input.click();
+  });
+
+  document.getElementById('batch-upload-zone').addEventListener('dragover', e => {
+    e.preventDefault();
+    document.getElementById('batch-upload-zone').classList.add('dragover');
+  });
+
+  document.getElementById('batch-upload-zone').addEventListener('dragleave', e => {
+    e.preventDefault();
+    document.getElementById('batch-upload-zone').classList.remove('dragover');
+  });
+
+  document.getElementById('batch-upload-zone').addEventListener('drop', e => {
+    e.preventDefault();
+    document.getElementById('batch-upload-zone').classList.remove('dragover');
+    if (e.dataTransfer.files.length) {
+      batchFiles = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+      batchInput.files = e.dataTransfer.files;
+      batchInput.dispatchEvent(new Event('change'));
+    }
+  });
+
+  function renderBatchFileList() {
+    if (batchFiles.length === 0) {
+      batchPlaceholder.style.display = 'block';
+      batchFileList.innerHTML = '';
+      return;
+    }
+    batchPlaceholder.style.display = 'none';
+    batchFileList.innerHTML = batchFiles.map((f, i) => {
+      const sizeKB = (f.size / 1024).toFixed(1);
+      return `
+        <div style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: #f8fafc; border-radius: 6px; margin-bottom: 4px;">
+          <span style="flex: 1; font-size: 12px; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${f.name}</span>
+          <span style="font-size: 11px; color: #94a3b8;">${sizeKB}KB</span>
+          <button onclick="removeBatchFile(${i})" style="width: 20px; height: 20px; border: none; background: #fee2e2; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function removeBatchFile(index) {
+    batchFiles.splice(index, 1);
+    const dt = new DataTransfer();
+    batchFiles.forEach(f => dt.items.add(f));
+    batchInput.files = dt.files;
+    batchInput.dispatchEvent(new Event('change'));
+  }
+
+  function clearBatchFiles() {
+    batchInput.value = '';
+    batchFiles = [];
+    batchResults = [];
+    renderBatchFileList();
+    document.getElementById('batch-result-card').style.display = 'none';
+    document.getElementById('batch-loading-card').style.display = 'none';
+  }
+
+  async function startBatchDetect() {
+    if (batchFiles.length === 0) {
+      showToast('请先选择图片');
+      return;
+    }
+
+    document.getElementById('batch-result-card').style.display = 'none';
+    document.getElementById('batch-loading-card').style.display = 'block';
+    document.getElementById('btn-batch-detect').disabled = true;
+    batchResults = [];
+
+    const model = document.getElementById('model-select').value;
+    const total = batchFiles.length;
+
+    for (let i = 0; i < total; i++) {
+      document.getElementById('batch-progress').textContent = `${i + 1} / ${total}`;
+      
+      try {
+        const fd = new FormData();
+        fd.append('file', batchFiles[i]);
+        fd.append('model', model);
+        
+        const res = await fetch('/api/feature1/infer', { method: 'POST', body: fd });
+        
+        if (!res.ok) {
+          throw new Error('服务器返回错误: ' + res.statusText);
+        }
+        
+        const data = await res.json();
+        
+        batchResults.push({
+          filename: batchFiles[i].name,
+          category: data.ok ? data.预测类别 : '识别失败',
+          confidence: data.ok ? (data.置信度 * 100).toFixed(1) + '%' : '-',
+          status: data.ok ? '成功' : '失败'
+        });
+      } catch (err) {
+        console.error('识别失败:', err);
+        batchResults.push({
+          filename: batchFiles[i].name,
+          category: '识别失败',
+          confidence: '-',
+          status: '失败',
+          error: err.message
+        });
+      }
+    }
+
+    document.getElementById('batch-loading-card').style.display = 'none';
+    document.getElementById('btn-batch-detect').disabled = false;
+    showBatchResults();
+  }
+
+  function showBatchResults() {
+    const card = document.getElementById('batch-result-card');
+    const content = document.getElementById('batch-result-content');
+    const count = document.getElementById('batch-count');
+    
+    const successCount = batchResults.filter(r => r.status === '成功').length;
+    count.textContent = `成功 ${successCount}/${batchResults.length}`;
+    
+    content.innerHTML = `
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+        <thead>
+          <tr style="background: #f8fafc;">
+            <th style="padding: 10px 8px; text-align: left; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0;">序号</th>
+            <th style="padding: 10px 8px; text-align: left; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0;">文件名</th>
+            <th style="padding: 10px 8px; text-align: center; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0;">预测结果</th>
+            <th style="padding: 10px 8px; text-align: center; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0;">置信度</th>
+            <th style="padding: 10px 8px; text-align: center; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0;">状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${batchResults.map((r, i) => `
+            <tr>
+              <td style="padding: 10px 8px; color: #94a3b8; border-bottom: 1px solid #f1f5f9;">${i + 1}</td>
+              <td style="padding: 10px 8px; color: #1e293b; border-bottom: 1px solid #f1f5f9; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${r.filename}</td>
+              <td style="padding: 10px 8px; text-align: center; font-weight: 600; color: ${r.status === '成功' ? '#10b981' : '#ef4444'}; border-bottom: 1px solid #f1f5f9;">${r.category}</td>
+              <td style="padding: 10px 8px; text-align: center; color: #64748b; border-bottom: 1px solid #f1f5f9;">${r.confidence}</td>
+              <td style="padding: 10px 8px; text-align: center; color: ${r.status === '成功' ? '#10b981' : '#ef4444'}; border-bottom: 1px solid #f1f5f9;">${r.status}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    
+    card.style.display = 'block';
+  }
+
+  function exportBatchResults() {
+    if (batchResults.length === 0) {
+      showToast('没有可导出的结果');
+      return;
+    }
+    
+    // 调用后端API生成Excel
+    fetch('/api/feature1/download', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        '数据': batchResults.map((r, i) => ({
+          '序号': i + 1,
+          '文件名': r.filename,
+          '预测结果': r.category,
+          '置信度': r.confidence,
+          '状态': r.status
+        }))
+      })
+    })
+    .then(res => {
+      if (!res.ok) throw new Error('导出失败');
+      return res.blob();
+    })
+    .then(b => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = '砂石识别批量结果.xlsx';
+      a.click();
+      showToast('导出成功');
+    })
+    .catch(() => {
+      showToast('导出失败');
+    });
+  }
+</script>
+
+{% endblock %}

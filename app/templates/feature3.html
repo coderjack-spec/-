@@ -1,0 +1,777 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div style="text-align: center; margin-bottom: 24px;">
+  <h1 style="font-size: 20px; font-weight: 700; color: #3D3329; margin-bottom: 4px;">混凝土强度预测</h1>
+  <p style="font-size: 13px; color: #A69374;">基于XGBoost机器学习模型</p>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A86C" stroke-width="2">
+      <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+      <path d="M2 17l10 5 10-5"/>
+    </svg>
+    模型选择
+  </div>
+  <div style="display: grid; gap: 12px;">
+    <div>
+      <label class="form-label">强度预测模型</label>
+      <select id="strength-model" class="form-input" style="cursor: pointer;">
+        <option value="">加载中...</option>
+      </select>
+    </div>
+    <div>
+      <label class="form-label">配比推荐模型</label>
+      <select id="recommend-model" class="form-input" style="cursor: pointer;">
+        <option value="">加载中...</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A86C" stroke-width="2">
+      <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+      <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+    </svg>
+    单组配合比预测
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+    <div>
+      <label class="form-label">水泥 (kg/m³)</label>
+      <input type="number" id="cement" class="form-input" placeholder="例: 350">
+    </div>
+    <div>
+      <label class="form-label">矿渣 (kg/m³)</label>
+      <input type="number" id="slag" class="form-input" placeholder="例: 50">
+    </div>
+    <div>
+      <label class="form-label">粉煤灰 (kg/m³)</label>
+      <input type="number" id="flyash" class="form-input" placeholder="例: 40">
+    </div>
+    <div>
+      <label class="form-label">水 (kg/m³)</label>
+      <input type="number" id="water" class="form-input" placeholder="例: 180">
+    </div>
+    <div>
+      <label class="form-label">减水剂 (kg/m³)</label>
+      <input type="number" id="waterreducer" class="form-input" placeholder="例: 5">
+    </div>
+    <div>
+      <label class="form-label">粗骨料 (kg/m³)</label>
+      <input type="number" id="coarseagg" class="form-input" placeholder="例: 1050">
+    </div>
+    <div>
+      <label class="form-label">细骨料 (kg/m³)</label>
+      <input type="number" id="fineagg" class="form-input" placeholder="例: 700">
+    </div>
+    <div>
+      <label class="form-label">龄期 (天)</label>
+      <input type="number" id="age" class="form-input" placeholder="例: 28">
+    </div>
+  </div>
+  
+  <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #E8C97D;">
+    <div style="font-size: 13px; font-weight: 600; color: #C9A86C; margin-bottom: 12px;">📋 参数指标说明</div>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
+      <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: #FEF9E7; border-radius: 8px;">
+        <span style="font-size: 16px;">🏗️</span>
+        <div>
+          <div style="font-size: 11px; color: #A69374;">水泥</div>
+          <div style="font-size: 12px; color: #3D3329; font-weight: 500;">300-550 kg/m³</div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: #FEF9E7; border-radius: 8px;">
+        <span style="font-size: 16px;">⚙️</span>
+        <div>
+          <div style="font-size: 11px; color: #A69374;">矿渣</div>
+          <div style="font-size: 12px; color: #3D3329; font-weight: 500;">30-150 kg/m³</div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: #FEF9E7; border-radius: 8px;">
+        <span style="font-size: 16px;">🌾</span>
+        <div>
+          <div style="font-size: 11px; color: #A69374;">粉煤灰</div>
+          <div style="font-size: 12px; color: #3D3329; font-weight: 500;">30-120 kg/m³</div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: #FEF9E7; border-radius: 8px;">
+        <span style="font-size: 16px;">💧</span>
+        <div>
+          <div style="font-size: 11px; color: #A69374;">水</div>
+          <div style="font-size: 12px; color: #3D3329; font-weight: 500;">140-200 kg/m³</div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: #FEF9E7; border-radius: 8px;">
+        <span style="font-size: 16px;">🔬</span>
+        <div>
+          <div style="font-size: 11px; color: #A69374;">减水剂</div>
+          <div style="font-size: 12px; color: #3D3329; font-weight: 500;">3-10 kg/m³</div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: #FEF9E7; border-radius: 8px;">
+        <span style="font-size: 16px;">🪨</span>
+        <div>
+          <div style="font-size: 11px; color: #A69374;">粗骨料</div>
+          <div style="font-size: 12px; color: #3D3329; font-weight: 500;">900-1200 kg/m³</div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: #FEF9E7; border-radius: 8px;">
+        <span style="font-size: 16px;">🏖️</span>
+        <div>
+          <div style="font-size: 11px; color: #A69374;">细骨料</div>
+          <div style="font-size: 12px; color: #3D3329; font-weight: 500;">600-800 kg/m³</div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: #FEF9E7; border-radius: 8px;">
+        <span style="font-size: 16px;">📅</span>
+        <div>
+          <div style="font-size: 11px; color: #A69374;">龄期</div>
+          <div style="font-size: 12px; color: #3D3329; font-weight: 500;">3-90 天</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <button id="btn-predict-single" class="btn btn-primary" style="width: 100%; margin-top: 16px;" onclick="predictSingle()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+      <polyline points="22 4 12 14.01 9 11.01"/>
+    </svg>
+    预测强度
+  </button>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A86C" stroke-width="2">
+      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+      <polyline points="14 2 14 8 20 8"/>
+    </svg>
+    Excel批量预测
+  </div>
+  <div style="padding: 16px; background: linear-gradient(180deg, #FEF9E7, #FAF0DC); border-radius: 16px; text-align: center; cursor: pointer; transition: all 0.3s; border: 2px dashed #E8C97D;" onclick="document.getElementById('excel-file').click()">
+    <div id="excel-placeholder">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#C9A86C" stroke-width="1.5" style="margin-bottom: 12px;">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+      <div style="font-size: 15px; color: #A69374; margin-bottom: 4px;">点击或拖拽上传Excel文件</div>
+      <div style="font-size: 12px; color: #C9A86C;">支持 .xlsx、.xls 格式</div>
+    </div>
+    <div id="excel-filename" style="display: none; font-size: 14px; color: #10b981; font-weight: 500;"></div>
+    <input id="excel-file" type="file" accept=".xlsx,.xls" style="display: none;">
+  </div>
+  <div style="margin-top: 12px; padding: 12px; background: #f1f5f9; border-radius: 10px;">
+    <div style="font-size: 12px; color: #64748b; margin-bottom: 4px;">📋 列顺序要求：</div>
+    <div style="font-size: 11px; color: #94a3b8; font-family: monospace;">水泥, 矿渣, 粉煤灰, 水, 减水剂, 粗骨料, 细骨料, 龄期</div>
+  </div>
+  <button id="btn-predict-batch" class="btn btn-primary" style="width: 100%; margin-top: 12px;" onclick="predictBatch()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+      <polyline points="22 4 12 14.01 9 11.01"/>
+    </svg>
+    批量预测
+  </button>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A86C" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M12 6v6l4 2"/>
+    </svg>
+    智能配比推荐
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
+    <div style="grid-column: 1 / -1;">
+      <label class="form-label">目标强度 (MPa)</label>
+      <input type="number" id="target-strength" class="form-input" placeholder="例: 40">
+    </div>
+  </div>
+  
+  <div style="margin-bottom: 12px;">
+    <div style="font-size: 13px; font-weight: 600; color: #1e293b; margin-bottom: 8px;">材料价格调整 (元/吨)</div>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
+      <div>
+        <label class="form-label">水泥</label>
+        <input type="number" id="price-cement" class="form-input" value="450" placeholder="450">
+      </div>
+      <div>
+        <label class="form-label">水</label>
+        <input type="number" id="price-water" class="form-input" value="2" placeholder="2">
+      </div>
+      <div>
+        <label class="form-label">粉煤灰</label>
+        <input type="number" id="price-flyash" class="form-input" value="280" placeholder="280">
+      </div>
+      <div>
+        <label class="form-label">矿渣</label>
+        <input type="number" id="price-slag" class="form-input" value="320" placeholder="320">
+      </div>
+      <div>
+        <label class="form-label">细骨料</label>
+        <input type="number" id="price-sand" class="form-input" value="80" placeholder="80">
+      </div>
+      <div>
+        <label class="form-label">粗骨料</label>
+        <input type="number" id="price-coarse" class="form-input" value="75" placeholder="75">
+      </div>
+      <div>
+        <label class="form-label">减水剂</label>
+        <input type="number" id="price-water-reducer" class="form-input" value="5500" placeholder="5500">
+      </div>
+    </div>
+  </div>
+  
+  <button id="btn-recommend" class="btn btn-success" style="width: 100%;" onclick="getRecommendation()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+    </svg>
+    推荐最优配比
+  </button>
+  <div id="recommendation-result" style="display: none; margin-top: 16px;"></div>
+</div>
+
+
+
+<div id="loading-card" class="card" style="display: none; text-align: center; padding: 40px 20px;">
+  <div style="font-size: 48px; margin-bottom: 16px; animation: bounce 1s infinite;">🏗️</div>
+  <div style="font-size: 15px; color: #64748b;">预测中...</div>
+</div>
+
+<div class="card" id="result-card" style="display: none;">
+  <div class="card-title">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9A86C" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+      <polyline points="22 4 12 14.01 9 11.01"/>
+    </svg>
+    预测结果
+  </div>
+  <div id="result-content" class="result-box"></div>
+  <div style="margin-top: 12px; display: flex; gap: 8px; justify-content: flex-end;">
+    <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px;" onclick="copyResult()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="9" width="13" height="13" rx="2"/>
+        <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+      </svg>
+      复制结果
+    </button>
+    <button id="btn-download" class="btn btn-success" style="padding: 8px 16px; font-size: 13px; display: none;" onclick="downloadResult()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      下载Excel
+    </button>
+  </div>
+</div>
+
+<style>
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    60% { transform: translateY(-5px); }
+  }
+</style>
+
+<script>
+  let currentExcelFile = null;
+  let batchData = null;
+
+  // 页面加载时获取模型列表
+  async function loadModelList() {
+    try {
+      const response = await fetch('/api/models/config');
+      const data = await response.json();
+      
+      if (data.ok) {
+        const strengthModels = data.config['feature3_strength'] || [];
+        const recommendModels = data.config['feature3_recommend'] || [];
+        
+        const strengthSelect = document.getElementById('strength-model');
+        const recommendSelect = document.getElementById('recommend-model');
+        
+        // 清空
+        strengthSelect.innerHTML = '<option value="">请选择模型</option>';
+        recommendSelect.innerHTML = '<option value="">请选择模型</option>';
+        
+        // 添加选项
+        strengthModels.forEach(model => {
+          const option = document.createElement('option');
+          option.value = model.path;
+          option.textContent = model.name;
+          strengthSelect.appendChild(option);
+        });
+        
+        recommendModels.forEach(model => {
+          const option = document.createElement('option');
+          option.value = model.path;
+          option.textContent = model.name;
+          recommendSelect.appendChild(option);
+        });
+        
+        // 如果没有模型，显示暂无模型选项
+        if (strengthModels.length === 0) {
+          strengthSelect.innerHTML = '<option value="">暂无模型</option>';
+        }
+        
+        if (recommendModels.length === 0) {
+          recommendSelect.innerHTML = '<option value="">暂无模型</option>';
+        }
+      }
+    } catch (error) {
+      console.error('加载模型列表失败:', error);
+      // 加载失败时显示暂无模型选项
+      const strengthSelect = document.getElementById('strength-model');
+      const recommendSelect = document.getElementById('recommend-model');
+      strengthSelect.innerHTML = '<option value="">暂无模型</option>';
+      recommendSelect.innerHTML = '<option value="">暂无模型</option>';
+    }
+  }
+  
+  // 初始化
+  loadModelList();
+
+  document.getElementById('excel-file').addEventListener('change', function(e) {
+    if (!this.files?.length) return;
+    const f = this.files[0];
+    if (!f.name.endsWith('.xlsx') && !f.name.endsWith('.xls')) {
+      showToast('请上传 .xlsx 或 .xls 文件');
+      this.value = '';
+      return;
+    }
+    currentExcelFile = f;
+    document.getElementById('excel-placeholder').style.display = 'none';
+    document.getElementById('excel-filename').style.display = 'block';
+    document.getElementById('excel-filename').textContent = '✓ ' + f.name;
+  });
+
+  function predictSingle() {
+    const data = {
+      水泥: parseFloat(document.getElementById('cement').value) || 0,
+      矿渣: parseFloat(document.getElementById('slag').value) || 0,
+      粉煤灰: parseFloat(document.getElementById('flyash').value) || 0,
+      水: parseFloat(document.getElementById('water').value) || 0,
+      减水剂: parseFloat(document.getElementById('waterreducer').value) || 0,
+      粗骨料: parseFloat(document.getElementById('coarseagg').value) || 0,
+      细骨料: parseFloat(document.getElementById('fineagg').value) || 0,
+      龄期: parseFloat(document.getElementById('age').value) || 28,
+    };
+
+    if (data.水泥 === 0 || data.水 === 0 || data.粗骨料 === 0 || data.细骨料 === 0) {
+      showToast('请输入基本配合比参数（水泥、水、粗骨料、细骨料）');
+      return;
+    }
+
+    document.getElementById('loading-card').style.display = 'block';
+    document.getElementById('result-card').style.display = 'none';
+
+    fetch('/api/concrete/predict_single', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+    .then(async res => {
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        alert('服务器返回了非 JSON 响应:\n\n' + text.substring(0, 500));
+        throw new Error(text || '服务器返回了无效的响应');
+      }
+    })
+    .then(d => {
+      document.getElementById('loading-card').style.display = 'none';
+      showSingleResult(d);
+    })
+    .catch(e => {
+      document.getElementById('loading-card').style.display = 'none';
+      const errorMsg = e.message || e.toString() || '预测失败';
+      alert('预测失败：\n\n' + errorMsg);
+      showToast(errorMsg.length > 200 ? errorMsg.substring(0, 200) + '...' : errorMsg);
+    });
+  }
+
+  function showSingleResult(data) {
+    const card = document.getElementById('result-card');
+    const content = document.getElementById('result-content');
+    document.getElementById('btn-download').style.display = 'none';
+
+    if (data.ok) {
+      const params = data.输入参数 || {};
+      const indicators = [
+        { label: '水泥', value: params.水泥 || '-', unit: 'kg/m³' },
+        { label: '矿渣', value: params.矿渣 || '-', unit: 'kg/m³' },
+        { label: '粉煤灰', value: params.粉煤灰 || '-', unit: 'kg/m³' },
+        { label: '水', value: params.水 || '-', unit: 'kg/m³' },
+        { label: '减水剂', value: params.减水剂 || '-', unit: 'kg/m³' },
+        { label: '粗骨料', value: params.粗骨料 || '-', unit: 'kg/m³' },
+        { label: '细骨料', value: params.细骨料 || '-', unit: 'kg/m³' },
+        { label: '龄期', value: params.龄期 || '-', unit: '天' }
+      ];
+
+      content.innerHTML = `
+        <div style="text-align: center; padding: 16px 0;">
+          <div style="font-size: 48px; margin-bottom: 16px;">🏗️</div>
+          <div style="font-size: 18px; font-weight: 600; color: #3D3329; margin-bottom: 8px;">预测强度</div>
+          <div style="font-size: 36px; font-weight: 700; background: linear-gradient(135deg, #C9A86C, #D4AF37); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px;">${data['预测抗压强度(MPa)']} MPa</div>
+          <div style="font-size: 13px; color: #A69374;">基于XGBoost机器学习模型</div>
+        </div>
+        <div class="line-divider"></div>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+          ${indicators.map(item => `
+            <div style="background: linear-gradient(180deg, #FEF9E7, #FAF0DC); border: 1px solid #E8C97D; border-radius: 12px; padding: 16px; text-align: center;">
+              <div style="font-size: 12px; color: #A69374; margin-bottom: 4px;">${item.label}</div>
+              <div style="font-size: 18px; font-weight: 700; color: #C9A86C;">${item.value}${item.unit}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else {
+      content.innerHTML = `
+        <div style="text-align: center; padding: 20px 0;">
+          <div style="font-size: 48px; margin-bottom: 16px;">❌</div>
+          <div style="font-size: 15px; color: #ef4444;">预测失败</div>
+          <div style="font-size: 13px; color: #64748b; margin-top: 8px;">${data.error || '未知错误'}</div>
+        </div>
+      `;
+    }
+    card.style.display = 'block';
+  }
+
+  function predictBatch() {
+    if (!currentExcelFile) {
+      showToast('请先上传Excel文件');
+      return;
+    }
+
+    const fd = new FormData();
+    fd.append('file', currentExcelFile);
+    document.getElementById('loading-card').style.display = 'block';
+    document.getElementById('result-card').style.display = 'none';
+
+    fetch('/api/concrete/predict_batch', { method: 'POST', body: fd })
+    .then(async res => {
+      const data = await res.json();
+      document.getElementById('loading-card').style.display = 'none';
+      if (!data.ok) {
+        showToast(data.error || '批量预测失败');
+        return;
+      }
+      batchData = data;
+      showBatchResult(data);
+    })
+    .catch(err => {
+      document.getElementById('loading-card').style.display = 'none';
+      showToast('批量预测失败');
+    });
+  }
+
+  function showBatchResult(data) {
+    const card = document.getElementById('result-card');
+    const content = document.getElementById('result-content');
+    const list = data.数据 || [];
+    document.getElementById('btn-download').style.display = 'inline-flex';
+
+    content.innerHTML = `
+      <div style="text-align: center; padding: 16px 0;">
+        <div style="font-size: 48px; margin-bottom: 12px;">✅</div>
+        <div style="font-size: 16px; font-weight: 600; color: #3D3329; margin-bottom: 4px;">批量预测完成</div>
+        <div style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: linear-gradient(135deg, #FEF9E7, #F5E6C8); border: 1px solid #E8C97D; border-radius: 20px;">
+          <span style="font-size: 13px; color: #C9A86C;">总样本数</span>
+          <span style="font-size: 15px; font-weight: 700; color: #C9A86C;">${list.length}</span>
+        </div>
+      </div>
+      <div class="line-divider"></div>
+      <div style="font-size: 13px; color: #A69374; margin-bottom: 12px;">前5条预测结果：</div>
+      ${list.slice(0, 5).map((item, i) => `
+        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #F0E6D3;">
+          <span style="color: #A69374;">#${i + 1}</span>
+          <span style="font-weight: 600; background: linear-gradient(135deg, #C9A86C, #D4AF37); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">${item['预测强度(MPa)']} MPa</span>
+        </div>
+      `).join('')}
+      ${list.length > 5 ? `<div style="text-align: center; padding: 12px 0; color: #A69374; font-size: 13px;">... 还有 ${list.length - 5} 条结果</div>` : ''}
+      <div class="line-divider"></div>
+      <div style="font-size: 12px; color: #A69374;">完整结果请下载Excel查看</div>
+    `;
+    card.style.display = 'block';
+  }
+
+  function downloadResult() {
+    if (!batchData) {
+      showToast('暂无数据可下载');
+      return;
+    }
+
+    fetch('/api/concrete/download', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(batchData)
+    })
+    .then(res => {
+      if (!res.ok) throw new Error('下载失败');
+      return res.blob();
+    })
+    .then(b => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = '混凝土强度预测结果.xlsx';
+      a.click();
+      showToast('下载成功');
+    })
+    .catch(() => {
+      showToast('下载失败');
+    });
+  }
+
+  function getRecommendation() {
+    const targetStrength = parseFloat(document.getElementById('target-strength').value);
+    const targetAge = 28; // 推荐默认28天
+
+    if (!targetStrength) {
+      showToast('请输入目标强度');
+      return;
+    }
+
+    // 收集价格调整信息
+    const prices = {
+      "水泥": parseFloat(document.getElementById('price-cement').value) || 450,
+      "水": parseFloat(document.getElementById('price-water').value) || 2,
+      "粉煤灰": parseFloat(document.getElementById('price-flyash').value) || 280,
+      "矿渣": parseFloat(document.getElementById('price-slag').value) || 320,
+      "细骨料": parseFloat(document.getElementById('price-sand').value) || 80,
+      "粗骨料": parseFloat(document.getElementById('price-coarse').value) || 75,
+      "减水剂": parseFloat(document.getElementById('price-water-reducer').value) || 5500
+    };
+
+    const btn = document.getElementById('btn-recommend');
+    const loadingCard = document.getElementById('loading-card');
+    
+    btn.disabled = true;
+    loadingCard.style.display = 'block';
+    document.getElementById('recommendation-result').style.display = 'none';
+
+    fetch('/api/concrete/recommend', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ 
+        target_strength: targetStrength, 
+        age_days: targetAge,
+        prices: prices
+      })
+    })
+    .then(async res => {
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error(text || '服务器返回了无效的响应');
+      }
+    })
+    .then(d => {
+      btn.disabled = false;
+      loadingCard.style.display = 'none';
+      if (d.ok) {
+        showRecommendation(d.recommendation);
+      } else {
+        showToast(d.error || '推荐失败');
+      }
+    })
+    .catch(e => {
+      btn.disabled = false;
+      loadingCard.style.display = 'none';
+      const errorMsg = e.message || e.toString() || '推荐失败';
+      showToast(errorMsg.length > 100 ? errorMsg.substring(0, 100) + '...' : errorMsg);
+    });
+  }
+
+  function showRecommendation(rec) {
+    const div = document.getElementById('recommendation-result');
+    div.style.display = 'block';
+    
+    // 存储当前推荐结果和备选方案
+    window.currentRecommendation = rec;
+    
+    renderRecommendationDisplay(rec, 1);
+  }
+
+  function renderRecommendationDisplay(rec, selectedIndex) {
+    const div = document.getElementById('recommendation-result');
+    
+    // 显示替代方案
+    let alternativesHtml = '';
+    if (rec.alternatives && rec.alternatives.length > 0) {
+      alternativesHtml = `
+        <div style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed #e2e8f0;">
+          <div style="font-size: 12px; font-weight: 600; color: #A69374; margin-bottom: 8px;">📋 备选方案（点击查看详情）</div>
+          <div style="display: grid; gap: 8px;">
+            ${rec.alternatives.map((alt, i) => `
+              <div onclick="showAltRecommendation(${i})" 
+                   style="padding: 10px; background: #fff; border-radius: 10px; cursor: pointer; border: 1px solid ${selectedIndex === (i + 2) ? '#C9A86C' : '#E8C97D'}; transition: all 0.2s; ${selectedIndex === (i + 2) ? 'background: #FEF9E7;' : ''}"
+                   id="alt-option-${i}">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <span style="font-size: 13px; font-weight: 600; color: #3D3329;">方案${i + 2}</span>
+                  <div style="display: flex; gap: 8px;">
+                    <span style="font-size: 12px; padding: 2px 8px; background: #dcfce7; color: #16a34a; border-radius: 10px;">${alt.predicted_strength} MPa</span>
+                    <span style="font-size: 12px; padding: 2px 8px; background: #fef3c7; color: #d97706; border-radius: 10px;">${alt.cost}元</span>
+                  </div>
+                </div>
+                <div style="font-size: 11px; color: #A69374;">
+                  水泥:${alt.cement} 矿渣:${alt.slag} 粉煤灰:${alt.fly_ash} 水:${alt.water}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    
+    // 获取当前显示的配比数据
+    let displayData = rec;
+    if (selectedIndex > 1 && rec.alternatives && rec.alternatives[selectedIndex - 2]) {
+      displayData = rec.alternatives[selectedIndex - 2];
+    }
+    
+    // 生成推荐理由
+    function getReasons(data, isOptimal) {
+      const reasons = [];
+      const wbr = data.water_binder_ratio || (data.water / (data.cement + data.slag + data.fly_ash)).toFixed(3);
+      
+      if (isOptimal) {
+        reasons.push('🎯 综合性能与成本最优，适合企业规模化生产');
+      } else {
+        if (data.cost < rec.cost) {
+          reasons.push('💰 成本更低，适合预算控制');
+        }
+        if (data.predicted_strength > rec.predicted_strength) {
+          reasons.push('🏗️ 预测强度更高，适合高要求工程');
+        }
+      }
+      
+      if (wbr >= 0.4 && wbr <= 0.6) {
+        reasons.push('📐 水胶比合理，强度与耐久性平衡');
+      }
+      
+      if (data.slag > 0 || data.fly_ash > 0) {
+        reasons.push('🌱 使用矿物掺合料，环保且降低成本');
+      }
+      
+      return reasons;
+    }
+    
+    const reasons = getReasons(displayData, selectedIndex === 1);
+    
+    div.innerHTML = `
+      <div style="background: linear-gradient(180deg, #FEF9E7, #FAF0DC); border: 1px solid #E8C97D; border-radius: 16px; padding: 16px;">
+        <div style="font-size: 14px; font-weight: 600; color: #3D3329; margin-bottom: 12px;">
+          ${selectedIndex === 1 ? '🏢 企业最优配比方案（28天）' : '📋 备选配比方案 ' + selectedIndex}
+          <span style="float: right; font-size: 11px; font-weight: normal; color: #A69374;">方案${selectedIndex}</span>
+        </div>
+        
+        <!-- 推荐理由 -->
+        <div style="background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 12px;">
+          <div style="font-size: 12px; font-weight: 600; color: #C9A86C; margin-bottom: 8px;">✨ 推荐理由</div>
+          <div style="font-size: 12px; color: #A69374;">
+            ${reasons.map(r => `<div style="margin-bottom: 4px;">${r}</div>`).join('')}
+          </div>
+        </div>
+        
+        <!-- 具体配比 -->
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 13px;" id="main-ratio-display">
+          <div style="padding: 8px; background: #fff; border-radius: 8px;">
+            <div style="color: #A69374; font-size: 11px;">水泥</div>
+            <div style="font-weight: 600; color: #3D3329;" id="disp-cement">${displayData.cement} kg/m³</div>
+          </div>
+          <div style="padding: 8px; background: #fff; border-radius: 8px;">
+            <div style="color: #A69374; font-size: 11px;">矿渣</div>
+            <div style="font-weight: 600; color: #3D3329;" id="disp-slag">${displayData.slag} kg/m³</div>
+          </div>
+          <div style="padding: 8px; background: #fff; border-radius: 8px;">
+            <div style="color: #A69374; font-size: 11px;">粉煤灰</div>
+            <div style="font-weight: 600; color: #3D3329;" id="disp-flyash">${displayData.fly_ash} kg/m³</div>
+          </div>
+          <div style="padding: 8px; background: #fff; border-radius: 8px;">
+            <div style="color: #A69374; font-size: 11px;">水</div>
+            <div style="font-weight: 600; color: #3D3329;" id="disp-water">${displayData.water} kg/m³</div>
+          </div>
+          <div style="padding: 8px; background: #fff; border-radius: 8px;">
+            <div style="color: #A69374; font-size: 11px;">减水剂</div>
+            <div style="font-weight: 600; color: #3D3329;" id="disp-waterreducer">${displayData.water_reducer} kg/m³</div>
+          </div>
+          <div style="padding: 8px; background: #fff; border-radius: 8px;">
+            <div style="color: #A69374; font-size: 11px;">粗骨料</div>
+            <div style="font-weight: 600; color: #3D3329;" id="disp-coarseagg">${displayData.coarse_aggregate} kg/m³</div>
+          </div>
+          <div style="padding: 8px; background: #fff; border-radius: 8px;">
+            <div style="color: #A69374; font-size: 11px;">细骨料</div>
+            <div style="font-weight: 600; color: #3D3329;" id="disp-fineagg">${displayData.sand} kg/m³</div>
+          </div>
+          <div style="padding: 8px; background: #fff; border-radius: 8px;">
+            <div style="color: #A69374; font-size: 11px;">预测强度</div>
+            <div style="font-weight: 600; color: #3D3329;" id="disp-strength">${displayData.predicted_strength} MPa</div>
+          </div>
+        </div>
+        
+        <!-- 性能指标 -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;">
+          <div style="padding: 8px; background: #dcfce7; border-radius: 8px; text-align: center;">
+            <div style="font-size: 10px; color: #166534;">水胶比</div>
+            <div style="font-size: 14px; font-weight: 700; color: #16a34a;" id="disp-wbr">${displayData.water_binder_ratio || (displayData.water / (displayData.cement + displayData.slag + displayData.fly_ash)).toFixed(3)}</div>
+          </div>
+          <div style="padding: 8px; background: #dbeafe; border-radius: 8px; text-align: center;">
+            <div style="font-size: 10px; color: #1e40af;">水泥占比</div>
+            <div style="font-size: 14px; font-weight: 700; color: #2563eb;" id="disp-cementratio">${displayData.cement_ratio || (displayData.cement / (displayData.cement + displayData.slag + displayData.fly_ash) * 100).toFixed(1)}%</div>
+          </div>
+          <div style="padding: 8px; background: #fef3c7; border-radius: 8px; text-align: center;">
+            <div style="font-size: 10px; color: #92400e;">成本</div>
+            <div style="font-size: 14px; font-weight: 700; color: #d97706;" id="disp-cost">${displayData.cost}元</div>
+          </div>
+        </div>
+        
+        ${alternativesHtml}
+        
+        <button class="btn btn-primary" style="width: 100%; margin-top: 12px; font-size: 13px;" onclick="applyRecommendation(${displayData.cement}, ${displayData.slag}, ${displayData.fly_ash}, ${displayData.water}, ${displayData.water_reducer}, ${displayData.coarse_aggregate}, ${displayData.sand})">
+          应用此配比
+        </button>
+      </div>
+    `;
+  }
+  
+  // 显示备选方案详情
+  window.showAltRecommendation = function(index) {
+    const rec = window.currentRecommendation;
+    if (!rec || !rec.alternatives || !rec.alternatives[index]) return;
+    
+    renderRecommendationDisplay(rec, index + 2);
+    showToast('已切换到方案' + (index + 2));
+  }
+
+  function applyRecommendation(cement, slag, fly_ash, water, water_reducer, coarse_agg, fine_agg) {
+    document.getElementById('cement').value = cement;
+    document.getElementById('slag').value = slag;
+    document.getElementById('flyash').value = fly_ash;
+    document.getElementById('water').value = water;
+    document.getElementById('waterreducer').value = water_reducer;
+    document.getElementById('coarseagg').value = coarse_agg;
+    document.getElementById('fineagg').value = fine_agg;
+    document.getElementById('age').value = 28;
+    showToast('配比已应用');
+  }
+
+  function copyResult() {
+    const content = document.getElementById('result-content');
+    const jsonMatch = content.textContent.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      copyToClipboard(jsonMatch[0]);
+    }
+  }
+</script>
+
+{% endblock %}

@@ -1,0 +1,283 @@
+{% extends "base_pc.html" %}
+
+{% block content %}
+  <div class="card">
+    <div class="card-title">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+      </svg>
+      优化中心
+    </div>
+    <div class="card-body">
+      <p>查看预测准确率统计和优化建议，帮助持续改进预测模型精度。</p>
+    </div>
+  </div>
+
+  <!-- 左右布局 -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" style="margin-top: 24px;">
+    <!-- 左侧：统计卡片 -->
+    <div>
+      <div class="grid grid-cols-2 gap-4" style="margin-bottom: 24px;">
+        <div class="card" style="background: linear-gradient(135deg, #D4A853 0%, #B8860B 100%); color: white; border: none;">
+          <div style="font-size: 12px; opacity: 0.9; margin-bottom: 4px;">总批次</div>
+          <div id="stat-total" style="font-size: 28px; font-weight: 700;">0</div>
+        </div>
+        <div class="card">
+          <div style="font-size: 12px; color: #6B5D47; margin-bottom: 4px;">已实测</div>
+          <div id="stat-measured" style="font-size: 28px; font-weight: 700; color: #2D2518;">0</div>
+        </div>
+        <div class="card">
+          <div style="font-size: 12px; color: #6B5D47; margin-bottom: 4px;">平均误差</div>
+          <div id="stat-error" style="font-size: 28px; font-weight: 700; color: #2D2518;">-</div>
+        </div>
+        <div class="card">
+          <div style="font-size: 12px; color: #6B5D47; margin-bottom: 4px;">准确率</div>
+          <div id="stat-accuracy" style="font-size: 28px; font-weight: 700; color: #2D2518;">-</div>
+        </div>
+      </div>
+      
+      <!-- 图表1 -->
+      <div class="card">
+        <div class="card-title">预测 vs 实测 对比</div>
+        <div class="card-body">
+          <div id="compare-chart" style="width: 100%; height: 280px;"></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 右侧：图表2和建议 -->
+    <div>
+      <!-- 图表2 -->
+      <div class="card">
+        <div class="card-title">误差分布</div>
+        <div class="card-body">
+          <div id="error-chart" style="width: 100%; height: 280px;"></div>
+        </div>
+      </div>
+      
+      <!-- 优化建议 -->
+      <div class="card" style="margin-top: 24px;">
+        <div class="card-title">优化建议</div>
+        <div class="card-body" id="suggestion-container">
+          <p style="color: #94a3b8;">请先添加批次和实测数据，系统会自动生成优化建议</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <script>
+    let batches = [];
+    let compareChart = null;
+    let errorChart = null;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      loadBatches();
+    });
+
+    async function loadBatches() {
+      try {
+        const res = await fetch('/api/batches');
+        const data = await res.json();
+        if (data.ok) {
+          batches = data.batches;
+          updateStats();
+          renderCharts();
+        }
+      } catch (error) {
+        console.error('加载失败:', error);
+      }
+    }
+
+    function updateStats() {
+      const total = batches.length;
+      const measured = batches.filter(b => b.actual_test && b.actual_test.strength_28).length;
+      
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-measured').textContent = measured;
+      
+      if (measured > 0) {
+        const valid = batches.filter(b => 
+          b.prediction && b.prediction.strength_pred && 
+          b.actual_test && b.actual_test.strength_28
+        );
+        
+        if (valid.length > 0) {
+          let totalError = 0;
+          let accurateCount = 0;
+          
+          valid.forEach(b => {
+            const pred = b.prediction.strength_pred;
+            const actual = b.actual_test.strength_28;
+            const error = Math.abs(pred - actual);
+            totalError += error;
+            
+            if (error <= 3) {
+              accurateCount++;
+            }
+          });
+          
+          const avgError = totalError / valid.length;
+          const accuracy = (accurateCount / valid.length) * 100;
+          
+          document.getElementById('stat-error').textContent = avgError.toFixed(1) + ' MPa';
+          document.getElementById('stat-accuracy').textContent = accuracy.toFixed(0) + '%';
+          
+          renderSuggestions(valid, avgError, accuracy);
+        }
+      }
+    }
+
+    function renderCharts() {
+      const valid = batches.filter(b => 
+        b.prediction && b.prediction.strength_pred && 
+        b.actual_test && b.actual_test.strength_28
+      );
+      
+      const compareDom = document.getElementById('compare-chart');
+      compareChart = echarts.init(compareDom);
+      
+      if (valid.length > 0) {
+        const xData = valid.map((_, i) => `批次${i+1}`);
+        const predData = valid.map(b => b.prediction.strength_pred);
+        const actualData = valid.map(b => b.actual_test.strength_28);
+        
+        compareChart.setOption({
+          tooltip: { trigger: 'axis' },
+          legend: { data: ['预测值', '实测值'] },
+          grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+          xAxis: { type: 'category', data: xData },
+          yAxis: { type: 'value', name: '强度 (MPa)' },
+          series: [
+            {
+              name: '预测值',
+              type: 'line',
+              smooth: true,
+              data: predData,
+              itemStyle: { color: '#D4A853' },
+              lineStyle: { color: '#D4A853', width: 3 }
+            },
+            {
+              name: '实测值',
+              type: 'line',
+              smooth: true,
+              data: actualData,
+              itemStyle: { color: '#8B7355' },
+              lineStyle: { color: '#8B7355', width: 3 }
+            }
+          ]
+        });
+      } else {
+        compareChart.setOption({
+          title: { text: '暂无数据', left: 'center', top: 'center', textStyle: { color: '#94a3b8' } }
+        });
+      }
+      
+      const errorDom = document.getElementById('error-chart');
+      errorChart = echarts.init(errorDom);
+      
+      if (valid.length > 0) {
+        const errors = valid.map(b => 
+          Math.abs(b.prediction.strength_pred - b.actual_test.strength_28)
+        );
+        
+        const bins = [0, 0, 0, 0, 0];
+        errors.forEach(err => {
+          if (err <= 2) bins[0]++;
+          else if (err <= 5) bins[1]++;
+          else if (err <= 8) bins[2]++;
+          else if (err <= 12) bins[3]++;
+          else bins[4]++;
+        });
+        
+        errorChart.setOption({
+          tooltip: { trigger: 'item' },
+          xAxis: {
+            type: 'category',
+            data: ['0-2 MPa', '2-5 MPa', '5-8 MPa', '8-12 MPa', '>12 MPa']
+          },
+          yAxis: { type: 'value', name: '数量' },
+          series: [{
+            type: 'bar',
+            data: bins,
+            itemStyle: {
+              color: function(params) {
+                const colors = ['#10B981', '#34D399', '#F59E0B', '#F97316', '#EF4444'];
+                return colors[params.dataIndex];
+              },
+              borderRadius: [8, 8, 0, 0]
+            }
+          }]
+        });
+      } else {
+        errorChart.setOption({
+          title: { text: '暂无数据', left: 'center', top: 'center', textStyle: { color: '#94a3b8' } }
+        });
+      }
+      
+      window.addEventListener('resize', function() {
+        compareChart.resize();
+        errorChart.resize();
+      });
+    }
+
+    function renderSuggestions(valid, avgError, accuracy) {
+      const container = document.getElementById('suggestion-container');
+      
+      const suggestions = [];
+      
+      if (avgError > 5) {
+        suggestions.push({
+          icon: '⚠️',
+          title: '预测误差较大',
+          content: '建议收集更多实测数据，尤其是不同原材料配比的数据，帮助模型更好地学习。',
+          type: 'warning'
+        });
+      }
+      
+      if (accuracy < 70) {
+        suggestions.push({
+          icon: '📊',
+          title: '准确率偏低',
+          content: '建议检查数据质量，确保实测强度数据准确无误。同时，可考虑扩充训练数据集。',
+          type: 'info'
+        });
+      }
+      
+      if (valid.length < 10) {
+        suggestions.push({
+          icon: '📈',
+          title: '数据量不足',
+          content: `当前只有${valid.length}组对比数据，建议继续添加更多批次和实测数据，以便获得更可靠的分析和优化建议。`,
+          type: 'info'
+        });
+      }
+      
+      if (suggestions.length === 0 && valid.length > 0) {
+        suggestions.push({
+          icon: '✅',
+          title: '表现良好',
+          content: `当前模型表现良好，平均误差${avgError.toFixed(1)}MPa，准确率${accuracy.toFixed(0)}%。建议继续保持数据记录，持续优化。`,
+          type: 'success'
+        });
+      } else if (suggestions.length === 0) {
+        suggestions.push({
+          icon: '💡',
+          title: '开始使用',
+          content: '请先在"生产录入"中添加批次，并在预测后录入实测强度数据，系统会自动生成优化建议。',
+          type: 'info'
+        });
+      }
+      
+      container.innerHTML = suggestions.map(s => `
+        <div style="padding: 16px; background: ${s.type === 'warning' ? '#FEF3C7' : s.type === 'success' ? '#D1FAE5' : '#F8F7FA'}; border-radius: 12px; margin-bottom: 12px; border: 1px solid ${s.type === 'warning' ? '#FCD34D' : s.type === 'success' ? '#6EE7B7' : '#E9E3D5'}">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+            <span style="font-size: 20px;">${s.icon}</span>
+            <h5 style="color: #2D2518; font-weight: 600; margin: 0;">${s.title}</h5>
+          </div>
+          <p style="color: #6B5D47; margin: 0; font-size: 14px; line-height: 1.6;">${s.content}</p>
+        </div>
+      `).join('');
+    }
+  </script>
+{% endblock %}
