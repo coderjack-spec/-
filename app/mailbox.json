@@ -1,0 +1,30 @@
+[
+  {
+    "id": "mail_1776918014_admin",
+    "recipient_username": "admin",
+    "sender_username": "admin",
+    "sender_display_name": "超级管理",
+    "title": "您的建议已收到回复",
+    "content": {
+      "user_suggestion": "提供模型",
+      "admin_reply": "好的"
+    },
+    "mail_type": "suggestion_reply",
+    "timestamp": "2026-04-23 12:20:14",
+    "is_read": true
+  },
+  {
+    "id": "mail_1776799534_1",
+    "recipient_username": "1",
+    "sender_username": "admin",
+    "sender_display_name": "管理员00001",
+    "title": "您的建议已收到回复",
+    "content": {
+      "user_suggestion": "1111",
+      "admin_reply": "2222"
+    },
+    "mail_type": "suggestion_reply",
+    "timestamp": "2026-04-22 03:25:34",
+    "is_read": true
+  }
+]

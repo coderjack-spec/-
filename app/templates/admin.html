@@ -284,7 +284,8 @@
         <table>
           <thead>
             <tr>
-              <th>用户名</th>
+              <th>账号</th>
+              <th>昵称</th>
               <th>角色</th>
               <th>状态</th>
               <th>创建时间</th>
@@ -293,15 +294,16 @@
           </thead>
           <tbody id="users-tbody">
             {% for user in users %}
-            <tr data-username="{{ user }}">
+            <tr data-username="{{ user }}" data-nickname="{{ users[user].get('nickname', '') }}">
               <td class="username-cell">{{ user }}</td>
-              <td>{{ users[user].role }}</td>
-              <td>{{ users[user].status }}</td>
+              <td>{{ users[user].get('nickname', users[user].get('display_name', '-')) }}</td>
+              <td>{{ '管理员' if users[user].role == 'admin' else '用户' }}</td>
+              <td>{{ '活跃' if users[user].status == 'active' else ('封禁' if users[user].status == 'banned' else users[user].status) }}</td>
               <td>{{ users[user].created_at }}</td>
               <td>
                 {% if user not in ['admin'] %}
-                <button class="btn btn-primary" onclick="openEditUserModal('{{ user }}')">编辑</button>
-                <button class="btn btn-danger" onclick="deleteUser('{{ user }}')">删除</button>
+                <button class="btn btn-primary btn-edit-user" data-username="{{ user }}">编辑</button>
+                <button class="btn btn-danger btn-delete-user" data-username="{{ user }}">删除</button>
                 {% else %}
                 <span style="color: #666;">超级管理员</span>
                 {% endif %}
@@ -314,70 +316,60 @@
       
       <!-- AI API配置标签页 -->
       <div class="tab-content" id="ai-api">
-        <h2>AI API配置（默认配置）</h2>
-        <p style="color: #666; margin-bottom: 20px;">配置系统默认的AI API参数，用户可选择使用此配置或自定义</p>
-        
-        <div style="max-width: 600px; margin-bottom: 30px;">
-          <div class="form-group">
-            <label class="form-label">模型名称</label>
-            <input type="text" class="form-input" id="ai-model-name" placeholder="如：DeepSeek">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div>
+            <h2 style="margin: 0;">AI API 配置管理</h2>
+            <p style="color: #666; margin: 4px 0 0 0; font-size: 14px;">配置多个API，选择一个作为默认，所有用户共享使用</p>
           </div>
-          
-          <div class="form-group">
-            <label class="form-label">API地址</label>
-            <input type="text" class="form-input" id="ai-base-url" placeholder="https://api.deepseek.com/chat/completions">
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label">模型名称（如deepseek-chat）</label>
-            <input type="text" class="form-input" id="ai-model" placeholder="deepseek-chat">
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label">API密钥</label>
-            <input type="password" class="form-input" id="ai-api-key" placeholder="sk-...">
-            <p style="font-size: 12px; color: #666; margin-top: 4px;">当前: <span id="api-key-display">未设置</span></p>
-          </div>
-          
-          <button class="btn btn-primary" onclick="saveAiApiConfig()">添加模型</button>
+          <button class="btn btn-primary" onclick="openApiConfigModal()" style="padding: 10px 24px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px; margin-right: 6px;"><path d="M12 5v14M5 12h14"/></svg>
+            添加配置
+          </button>
         </div>
-        
-        <!-- API配置列表 -->
-        <div style="margin-top: 30px;">
-          <h3 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600;">已添加的模型</h3>
-          <div id="api-configs-list"></div>
-          <button class="btn btn-secondary" onclick="openAddApiConfigModal()" style="margin-top: 16px;">添加新配置</button>
-        </div>
-      </div>
-      
-      <!-- 添加API配置模态框 -->
-      <div class="modal" id="addApiConfigModal" style="display: none;">
-        <div class="modal-content" style="width: 500px;">
-          <div class="modal-header">
-            <h3>添加新API配置</h3>
-            <button class="modal-close" onclick="closeAddApiConfigModal()">&times;</button>
-          </div>
-          <div style="padding: 20px;">
-            <div class="form-group">
-              <label class="form-label">模型名称</label>
-              <input type="text" class="form-input" id="new-api-config-name" placeholder="如：DeepSeek">
+
+        <div id="api-configs-list"></div>
+
+        <!-- 添加/编辑API配置弹窗 -->
+        <div class="modal" id="apiConfigModal" style="display: none;">
+          <div class="modal-content" style="width: 520px;">
+            <div class="modal-header">
+              <h3 id="apiConfigModalTitle">添加API配置</h3>
+              <button class="modal-close" onclick="closeApiConfigModal()">&times;</button>
             </div>
-            <div class="form-group">
-              <label class="form-label">API地址</label>
-              <input type="text" class="form-input" id="new-api-base-url" placeholder="https://api.deepseek.com/chat/completions">
+            <div style="padding: 24px;">
+              <input type="hidden" id="edit-config-id">
+              <div class="form-group">
+                <label class="form-label">配置名称 <span style="color: #C9A86C;">*</span></label>
+                <input type="text" class="form-input" id="cfg-name" placeholder="如：DeepSeek、OpenAI备用">
+              </div>
+              <div class="form-group">
+                <label class="form-label">API地址 <span style="color: #C9A86C;">*</span></label>
+                <input type="text" class="form-input" id="cfg-base-url" placeholder="https://api.deepseek.com/v1">
+              </div>
+              <div class="form-group">
+                <label class="form-label">模型名称 <span style="color: #C9A86C;">*</span></label>
+                <input type="text" class="form-input" id="cfg-model" placeholder="如：deepseek-chat、gpt-4o">
+              </div>
+              <div class="form-group">
+                <label class="form-label">API密钥 <span style="color: #C9A86C;">*</span><span id="cfg-key-hint" style="font-size: 12px; color: #94a3b8; font-weight: normal; margin-left: 8px;"></span></label>
+                <input type="password" class="form-input" id="cfg-api-key" placeholder="sk-...">
+              </div>
+              <div style="display: flex; gap: 16px;">
+                <div class="form-group" style="flex: 1;">
+                  <label class="form-label">Temperature</label>
+                  <input type="number" class="form-input" id="cfg-temperature" value="0.7" step="0.1" min="0" max="2">
+                </div>
+                <div class="form-group" style="flex: 1;">
+                  <label class="form-label">Max Tokens</label>
+                  <input type="number" class="form-input" id="cfg-max-tokens" value="2000" step="100" min="1">
+                </div>
+              </div>
             </div>
-            <div class="form-group">
-              <label class="form-label">模型名称（如deepseek-chat）</label>
-              <input type="text" class="form-input" id="new-api-model" placeholder="deepseek-chat">
+            <div class="modal-footer">
+              <button class="btn btn-secondary" onclick="closeApiConfigModal()">取消</button>
+              <button class="btn btn-secondary" onclick="testCurrentConfig()" id="btn-test-config" style="border-color: #0ea5e9; color: #0ea5e9;">🔗 测试连接</button>
+              <button class="btn btn-primary" onclick="saveApiConfig()">保存</button>
             </div>
-            <div class="form-group">
-              <label class="form-label">API密钥</label>
-              <input type="password" class="form-input" id="new-api-key" placeholder="sk-...">
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closeAddApiConfigModal()">取消</button>
-            <button class="btn btn-primary" onclick="addApiConfig()">添加</button>
           </div>
         </div>
       </div>
@@ -566,9 +558,9 @@
             <table>
               <thead>
                 <tr>
-                  <th>用户名</th>
+                  <th>账号</th>
                   <th>编号</th>
-                  <th>显示名称</th>
+                  <th>昵称</th>
                   <th>角色</th>
                   <th>状态</th>
                   <th>使用次数</th>
@@ -598,12 +590,16 @@
       </div>
       <form id="createUserForm">
         <div class="form-group">
-          <label class="form-label">用户名</label>
-          <input type="text" class="form-input" id="newUsername" required>
+          <label class="form-label">账号 <span style="color: #C9A86C;">*</span></label>
+          <input type="text" class="form-input" id="newUsername" required minlength="3" maxlength="20" placeholder="3-20个字符，用于登录">
         </div>
         <div class="form-group">
-          <label class="form-label">密码</label>
-          <input type="password" class="form-input" id="newPassword" required>
+          <label class="form-label">昵称 <span style="color: #C9A86C;">*</span></label>
+          <input type="text" class="form-input" id="newNickname" required placeholder="显示在系统中的名称">
+        </div>
+        <div class="form-group">
+          <label class="form-label">密码 <span style="color: #C9A86C;">*</span></label>
+          <input type="password" class="form-input" id="newPassword" required minlength="6">
         </div>
         <div class="form-group">
           <label class="form-label">角色</label>
@@ -630,8 +626,12 @@
       <form id="editUserForm">
         <input type="hidden" id="editOriginalUsername">
         <div class="form-group">
-          <label class="form-label">用户名</label>
-          <input type="text" class="form-input" id="editNewUsername" placeholder="修改用户名（留空不修改）">
+          <label class="form-label">账号</label>
+          <input type="text" class="form-input" id="editNewUsername" placeholder="修改账号（留空不修改）">
+        </div>
+        <div class="form-group">
+          <label class="form-label">昵称</label>
+          <input type="text" class="form-input" id="editNickname" placeholder="修改昵称（留空不修改）">
         </div>
         <div class="form-group">
           <label class="form-label">密码</label>
@@ -680,14 +680,16 @@
             console.log(`[DEBUG] 添加用户行: ${username}`);
             const tr = document.createElement('tr');
             tr.dataset.username = username;
+            tr.dataset.nickname = info.nickname || info.display_name || '';
             tr.innerHTML = `
               <td class="username-cell">${username}</td>
-              <td>${info.role}</td>
-              <td>${info.status}</td>
-              <td>${info.created_at || '-'}</td>
+              <td>${info.nickname || info.display_name || '-'}</td>
+              <td>${info.role === 'admin' ? '管理员' : '用户'}</td>
+              <td>${info.status === 'active' ? '活跃' : (info.status === 'banned' ? '封禁' : info.status)}</td>
+              <td>${info.created_at ? new Date(info.created_at * 1000).toLocaleDateString('zh-CN') : '-'}</td>
               <td>
-                <button class="btn btn-secondary" style="font-size: 11px;" onclick="openEditUserModal('${username}')">编辑</button>
-                <button class="btn btn-danger" style="font-size: 11px; margin-left: 4px;" onclick="deleteUser('${username}')">删除</button>
+                <button class="btn btn-secondary btn-edit-user" style="font-size: 11px;" data-username="${username}">编辑</button>
+                <button class="btn btn-danger btn-delete-user" style="font-size: 11px; margin-left: 4px;" data-username="${username}">删除</button>
               </td>`;
             tbody.appendChild(tr);
           }
@@ -719,6 +721,13 @@
       });
     });
     
+    document.getElementById('users-tbody').addEventListener('click', function(e) {
+      const btn = e.target.closest('.btn-edit-user');
+      if (btn) { openEditUserModal(btn.dataset.username); return; }
+      const delBtn = e.target.closest('.btn-delete-user');
+      if (delBtn) { deleteUser(delBtn.dataset.username); return; }
+    });
+    
     // 打开创建用户模态框
     function openCreateUserModal() {
       document.getElementById('createUserModal').style.display = 'flex';
@@ -738,6 +747,26 @@
       }
       document.getElementById('editOriginalUsername').value = username;
       document.getElementById('editNewUsername').value = username;
+      
+      // 填充当前用户的昵称
+      const userRow = document.querySelector(`tr[data-username="${username}"]`);
+      if (userRow) {
+        const nickname = userRow.dataset.nickname || '';
+        document.getElementById('editNickname').value = nickname;
+        
+        // 填充角色和状态
+        const roleCell = userRow.querySelector('td:nth-child(3)');
+        const statusCell = userRow.querySelector('td:nth-child(4)');
+        if (roleCell) {
+          const roleText = roleCell.textContent.trim();
+          document.getElementById('editRole').value = roleText === '管理员' ? 'admin' : 'user';
+        }
+        if (statusCell) {
+          const statusText = statusCell.textContent.trim();
+          document.getElementById('editStatus').value = statusText === '活跃' ? 'active' : 'banned';
+        }
+      }
+      
       document.getElementById('editUserModal').style.display = 'flex';
     }
     
@@ -750,15 +779,29 @@
     document.getElementById('createUserForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       
-      const username = document.getElementById('newUsername').value;
+      const username = document.getElementById('newUsername').value.trim();
+      const nickname = document.getElementById('newNickname').value.trim();
       const password = document.getElementById('newPassword').value;
       const role = document.getElementById('newRole').value;
-      
+
+      if (username.length < 3 || username.length > 20) {
+        alert('账号长度需在3-20个字符之间');
+        return;
+      }
+      if (!nickname) {
+        alert('请填写昵称');
+        return;
+      }
+      if (password.length < 6) {
+        alert('密码长度至少6位');
+        return;
+      }
+
       try {
         const response = await fetch('/api/admin/users', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password, role })
+          body: JSON.stringify({ username, password, role, nickname })
         });
         
         const result = await response.json();
@@ -780,6 +823,7 @@
 
       const originalUsername = document.getElementById('editOriginalUsername').value;
       const newUsername = document.getElementById('editNewUsername').value.trim();
+      const nickname = document.getElementById('editNickname').value.trim();
       const password = document.getElementById('editPassword').value;
       const role = document.getElementById('editRole').value;
       const status = document.getElementById('editStatus').value;
@@ -787,6 +831,7 @@
       const data = {};
       if (newUsername && newUsername !== originalUsername) data.new_username = newUsername;
       if (password) data.password = password;
+      if (nickname) data.nickname = nickname;
       data.role = role;
       data.status = status;
       
@@ -1168,185 +1213,273 @@
   }, 30000);
   
   // ==================== AI API配置相关 ====================
-  let currentModels = null;
-  let selectedModelFeature = 'feature1';
-  
+  let apiConfigs = [];
+  let defaultConfigId = '';
+
   async function loadAiApiConfig() {
     try {
       const response = await fetch('/api/admin/ai-api/config');
       const result = await response.json();
       if (result.ok) {
-        const config = result.config;
-        // 加载默认配置
-        const defaultConfig = config.default || config;
-        document.getElementById('ai-provider').value = defaultConfig.provider;
-        document.getElementById('ai-base-url').value = defaultConfig.base_url;
-        document.getElementById('ai-model').value = defaultConfig.model;
-        document.getElementById('ai-temperature').value = defaultConfig.temperature;
-        document.getElementById('ai-max-tokens').value = defaultConfig.max_tokens;
-        document.getElementById('api-key-display').textContent = defaultConfig.api_key_masked || '未设置';
-        
-        // 加载API配置列表
-        renderApiConfigsList(config.configs || []);
+        apiConfigs = result.configs || [];
+        defaultConfigId = result.default_id || '';
+        renderApiConfigsList();
       }
     } catch (error) {
       console.error('加载AI API配置失败:', error);
     }
   }
-  
-  async function saveAiApiConfig() {
-    try {
-      const defaultConfig = {
-        provider: 'custom',
-        name: document.getElementById('ai-model-name').value,
-        base_url: document.getElementById('ai-base-url').value,
-        model: document.getElementById('ai-model').value,
-        temperature: 0.7,
-        max_tokens: 2000
-      };
-      
-      const apiKey = document.getElementById('ai-api-key').value;
-      if (apiKey) {
-        defaultConfig.api_key = apiKey;
-      }
-      
-      // 先获取当前配置列表
-      const configResponse = await fetch('/api/admin/ai-api/config');
-      const configResult = await configResponse.json();
-      
-      if (configResult.ok) {
-        const currentConfigs = configResult.config.configs || [];
-        
-        // 检查默认配置是否已在列表中
-        const existingConfigIndex = currentConfigs.findIndex(cfg => cfg.name === defaultConfig.name);
-        
-        if (existingConfigIndex === -1) {
-          // 如果不在列表中，添加到列表
-          const newConfig = {
-            ...defaultConfig,
-            id: `config_${Date.now()}`
-          };
-          currentConfigs.push(newConfig);
-        } else {
-          // 如果已在列表中，更新它
-          currentConfigs[existingConfigIndex] = {
-            ...currentConfigs[existingConfigIndex],
-            ...defaultConfig
-          };
-        }
-        
-        const data = {
-          default: defaultConfig,
-          configs: currentConfigs
-        };
-        
-        const response = await fetch('/api/admin/ai-api/config', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
-        });
-        
-        const result = await response.json();
-        if (result.ok) {
-          alert('配置保存成功！');
-          loadAiApiConfig();
-        } else {
-          alert('保存失败: ' + result.error);
-        }
-      } else {
-        alert('获取配置失败: ' + configResult.error);
-      }
-    } catch (error) {
-      alert('保存失败: ' + error.message);
-    }
-  }
-  
-  function renderApiConfigsList(configs) {
+
+  function renderApiConfigsList() {
     const container = document.getElementById('api-configs-list');
-    
-    if (configs.length === 0) {
-      container.innerHTML = '<div class="empty-state">暂无API配置</div>';
+
+    if (apiConfigs.length === 0) {
+      container.innerHTML = `
+        <div style="text-align: center; padding: 60px 20px; color: #94a3b8;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 48px; height: 48px; margin: 0 auto 16px; opacity: 0.4;">
+            <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/><path d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+          </svg>
+          <p style="font-size: 15px;">暂无API配置</p>
+          <p style="font-size: 13px; margin-top: 4px;">点击右上角「添加配置」按钮添加第一个API</p>
+        </div>`;
       return;
     }
-    
-    const html = configs.map(config => `
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
-        <div>
-          <h4 style="margin: 0 0 8px 0; font-size: 14px; font-weight: 600;">${config.name}</h4>
-          <p style="margin: 0; font-size: 12px; color: #64748b;">${config.provider} - ${config.model}</p>
-          <p style="margin: 4px 0 0 0; font-size: 12px; color: #94a3b8;">API Key: ${config.api_key_masked || '未设置'}</p>
-        </div>
-        <button class="btn btn-danger" onclick="deleteApiConfig('${config.id}')" style="padding: 4px 12px; font-size: 12px;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;">
-            <path d="M6 18L18 6M6 6l12 12"/>
-          </svg>
-        </button>
-      </div>
-    `).join('');
-    
+
+    const html = apiConfigs.map(config => {
+      const isDefault = config.id === defaultConfigId;
+      return `
+        <div style="background: ${isDefault ? '#f0fdf4' : '#ffffff'}; border: 2px solid ${isDefault ? '#22c55e' : '#e2e8f0'}; border-radius: 12px; padding: 20px; margin-bottom: 12px; transition: all 0.2s;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div style="flex: 1;">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                <span style="font-size: 17px; font-weight: 700; color: #1e293b;">${config.name}</span>
+                ${isDefault ? '<span style="background: #22c55e; color: #fff; font-size: 11px; padding: 2px 10px; border-radius: 20px; font-weight: 600;">默认</span>' : '<span style="background: #e2e8f0; color: #64748b; font-size: 11px; padding: 2px 10px; border-radius: 20px; font-weight: 500;">备用</span>'}
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: #64748b;">
+                <span>🔗 ${config.base_url || '-'}</span>
+                <span>🤖 ${config.model || '-'}</span>
+                <span>🔑 ${config.api_key_masked || '未设置'}</span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 6px; margin-left: 16px; flex-shrink: 0;">
+              ${!isDefault ? `<button onclick="setAsDefault('${config.id}')" title="设为默认" style="padding: 6px 12px; border: 1px solid #22c55e; background: #fff; color: #22c55e; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500; transition: all 0.2s;" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background='#fff'">设为默认</button>` : ''}
+              <button onclick="testSavedConfig('${config.id}')" title="测试连接" style="padding: 6px 12px; border: 1px solid #0ea5e9; background: #fff; color: #0ea5e9; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500; transition: all 0.2s;" onmouseover="this.style.background='#f0f9ff'" onmouseout="this.style.background='#fff'">测试</button>
+              <button onclick="editApiConfig('${config.id}')" title="编辑" style="padding: 6px 12px; border: 1px solid #2563eb; background: #fff; color: #2563eb; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500; transition: all 0.2s;" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#fff'">编辑</button>
+              <button onclick="deleteApiConfig('${config.id}')" title="删除" style="padding: 6px 12px; border: 1px solid #ef4444; background: #fff; color: #ef4444; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500; transition: all 0.2s;" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background='#fff'">删除</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+
     container.innerHTML = html;
   }
-  
-  function openAddApiConfigModal() {
-    document.getElementById('addApiConfigModal').style.display = 'flex';
-  }
-  
-  function closeAddApiConfigModal() {
-    document.getElementById('addApiConfigModal').style.display = 'none';
-  }
-  
-  async function addApiConfig() {
-    try {
-      const data = {
-        name: document.getElementById('new-api-config-name').value || `配置 ${new Date().getTime()}`,
-        provider: 'custom',
-        api_key: document.getElementById('new-api-key').value,
-        base_url: document.getElementById('new-api-base-url').value,
-        model: document.getElementById('new-api-model').value,
-        temperature: 0.7,
-        max_tokens: 2000
-      };
-      
-      const response = await fetch('/api/admin/ai-api/config/add', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-      
-      const result = await response.json();
-      if (result.ok) {
-        alert('配置添加成功！');
-        closeAddApiConfigModal();
-        loadAiApiConfig();
-      } else {
-        alert('添加失败: ' + result.error);
+
+  function openApiConfigModal(editId) {
+    document.getElementById('edit-config-id').value = '';
+    document.getElementById('apiConfigModalTitle').textContent = '添加API配置';
+    document.getElementById('cfg-name').value = '';
+    document.getElementById('cfg-base-url').value = '';
+    document.getElementById('cfg-model').value = '';
+    document.getElementById('cfg-api-key').value = '';
+    document.getElementById('cfg-key-hint').textContent = '';
+    document.getElementById('cfg-temperature').value = '0.7';
+    document.getElementById('cfg-max-tokens').value = '2000';
+    document.getElementById('apiConfigModal').style.display = 'flex';
+
+    if (editId) {
+      const config = apiConfigs.find(c => c.id === editId);
+      if (config) {
+        document.getElementById('edit-config-id').value = config.id;
+        document.getElementById('apiConfigModalTitle').textContent = '编辑API配置';
+        document.getElementById('cfg-name').value = config.name || '';
+        document.getElementById('cfg-base-url').value = config.base_url || '';
+        document.getElementById('cfg-model').value = config.model || '';
+        document.getElementById('cfg-api-key').value = '';
+        document.getElementById('cfg-key-hint').textContent = config.api_key_masked ? '(留空则不修改原密钥)' : '';
+        document.getElementById('cfg-temperature').value = config.temperature || 0.7;
+        document.getElementById('cfg-max-tokens').value = config.max_tokens || 2000;
       }
-    } catch (error) {
-      alert('添加失败: ' + error.message);
     }
   }
-  
-  async function deleteApiConfig(configId) {
-    if (!confirm('确定要删除此API配置吗？')) return;
-    
+
+  function closeApiConfigModal() {
+    document.getElementById('apiConfigModal').style.display = 'none';
+  }
+
+  async function saveApiConfig() {
+    const editId = document.getElementById('edit-config-id').value;
+    const name = document.getElementById('cfg-name').value.trim();
+    const base_url = document.getElementById('cfg-base-url').value.trim();
+    const model = document.getElementById('cfg-model').value.trim();
+    const api_key = document.getElementById('cfg-api-key').value.trim();
+
+    if (!name) { alert('请填写配置名称'); return; }
+    if (!base_url) { alert('请填写API地址'); return; }
+    if (!model) { alert('请填写模型名称'); return; }
+
     try {
-      const response = await fetch(`/api/admin/ai-api/config/${configId}`, {
-        method: 'DELETE'
-      });
-      
-      const result = await response.json();
+      let response, result;
+
+      if (editId) {
+        response = await fetch(`/api/admin/ai-api/config/${editId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, base_url, model, api_key,
+            temperature: parseFloat(document.getElementById('cfg-temperature').value),
+            max_tokens: parseInt(document.getElementById('cfg-max-tokens').value)
+          })
+        });
+      } else {
+        if (!api_key) { alert('请填写API密钥'); return; }
+        response = await fetch('/api/admin/ai-api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, base_url, model, api_key,
+            temperature: parseFloat(document.getElementById('cfg-temperature').value),
+            max_tokens: parseInt(document.getElementById('cfg-max-tokens').value)
+          })
+        });
+      }
+
+      result = await response.json();
       if (result.ok) {
-        alert('配置删除成功！');
+        closeApiConfigModal();
         loadAiApiConfig();
       } else {
-        alert('删除失败: ' + result.error);
+        alert((editId ? '编辑' : '添加') + '失败：' + result.error);
       }
     } catch (error) {
-      alert('删除失败: ' + error.message);
+      alert('操作失败：' + error.message);
+    }
+  }
+
+  function editApiConfig(configId) {
+    openApiConfigModal(configId);
+  }
+
+  async function testCurrentConfig() {
+    const btn = document.getElementById('btn-test-config');
+    const base_url = document.getElementById('cfg-base-url').value.trim();
+    const model = document.getElementById('cfg-model').value.trim();
+    const api_key = document.getElementById('cfg-api-key').value.trim();
+
+    if (!base_url) { alert('请先填写API地址'); return; }
+    if (!model) { alert('请先填写模型名称'); return; }
+    if (!api_key) { alert('请先填写API密钥'); return; }
+
+    btn.disabled = true;
+    btn.textContent = '⏳ 测试中...';
+
+    try {
+      const response = await fetch('/api/admin/ai-api/config/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ base_url, model, api_key })
+      });
+      const result = await response.json();
+
+      if (result.ok) {
+        showTestResult(true, result);
+      } else {
+        showTestResult(false, result);
+      }
+    } catch (error) {
+      showTestResult(false, { message: '测试请求失败：' + error.message });
+    }
+
+    btn.disabled = false;
+    btn.textContent = '🔗 测试连接';
+  }
+
+  async function testSavedConfig(configId) {
+    const config = apiConfigs.find(c => c.id === configId);
+    if (!config) return;
+
+    if (!config.api_key && !confirm('该配置未存储明文密钥，需要输入密钥才能测试。\n是否继续？')) return;
+
+    let api_key = config.api_key || '';
+    if (!api_key) {
+      api_key = prompt(`请输入「${config.name}」的API密钥：`);
+      if (!api_key) return;
+    }
+
+    const card = document.querySelector(`[onclick="testSavedConfig('${configId}')"]`);
+    if (card) { card.disabled = true; card.textContent = '⏳...'; }
+
+    try {
+      const response = await fetch('/api/admin/ai-api/config/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          base_url: config.base_url,
+          model: config.model,
+          api_key: api_key
+        })
+      });
+      const result = await response.json();
+
+      if (result.ok) {
+        showTestResult(true, result, config.name);
+      } else {
+        showTestResult(false, result, config.name);
+      }
+    } catch (error) {
+      showTestResult(false, { message: '测试请求失败：' + error.message }, config.name);
+    }
+
+    if (card) { card.disabled = false; card.textContent = '测试'; }
+  }
+
+  function showTestResult(success, data, configName) {
+    const title = success ? '✅ 连接成功' : '❌ 连接失败';
+    const name = configName ? `（${configName}）` : '';
+    let detail = '';
+
+    if (success) {
+      detail = `响应时间：${data.latency_ms}ms\n\n回复预览：\n${data.response_preview}`;
+    } else {
+      detail = data.error_detail ? `${data.message}\n\n详细信息：\n${data.error_detail}` : data.message;
+    }
+
+    alert(`${title}${name}\n\n${detail}`);
+  }
+
+  async function setAsDefault(configId) {
+    try {
+      const response = await fetch(`/api/admin/ai-api/config/${configId}/set-default`, { method: 'POST' });
+      const result = await response.json();
+      if (result.ok) {
+        loadAiApiConfig();
+      } else {
+        alert('操作失败：' + result.error);
+      }
+    } catch (error) {
+      alert('操作失败：' + error.message);
+    }
+  }
+
+  async function deleteApiConfig(configId) {
+    const config = apiConfigs.find(c => c.id === configId);
+    const name = config ? config.name : '此配置';
+    if (!confirm(`确定要删除「${name}」吗？`)) return;
+
+    try {
+      const response = await fetch(`/api/admin/ai-api/config/${configId}`, { method: 'DELETE' });
+      const result = await response.json();
+      if (result.ok) {
+        loadAiApiConfig();
+      } else {
+        alert('删除失败：' + result.error);
+      }
+    } catch (error) {
+      alert('删除失败：' + error.message);
     }
   }
   
   // ==================== 模型管理相关 ====================
+  let currentModels = null;
+  let selectedModelFeature = 'feature1';
+
   async function loadModels() {
     try {
       const response = await fetch('/api/admin/models');
@@ -1679,7 +1812,7 @@
       <tr>
         <td><strong>${user.username}</strong></td>
         <td>${user.user_code}</td>
-        <td>${user.display_name}</td>
+        <td>${user.nickname || user.display_name || '-'}</td>
         <td><span style="background: ${user.role === 'admin' ? '#fef3c7' : '#e0e7ff'}; color: ${user.role === 'admin' ? '#92400e' : '#3730a3'}; padding: 2px 8px; border-radius: 12px; font-size: 12px;">${user.role === 'admin' ? '管理员' : '用户'}</span></td>
         <td><span style="color: ${user.status === 'active' ? '#10b981' : '#ef4444'};">${user.status === 'active' ? '活跃' : '已封禁'}</span></td>
         <td>${user.usage_count}</td>

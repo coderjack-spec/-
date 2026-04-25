@@ -14,9 +14,10 @@
     </svg>
     选择模型
   </div>
-  <select id="model-select" class="form-input" style="cursor: pointer;">
-    <option value="">加载中...</option>
+  <select id="model-select" class="form-input" style="cursor: pointer;" onchange="onModelSelect('feature1', this.value)">
+    <option value="">请选择模型</option>
   </select>
+  <span id="model-status" style="font-size: 12px; color: #9B8F7A;"></span>
 </div>
 
 <div class="card">
@@ -179,37 +180,46 @@
     try {
       const response = await fetch('/api/models/config');
       const data = await response.json();
-      
+
       if (data.ok) {
         const models = data.config['feature1'] || [];
         const select = document.getElementById('model-select');
-        
-        // 清空
+
         select.innerHTML = '';
-        
-        // 添加选项
+
         models.forEach((model, index) => {
           const option = document.createElement('option');
           option.value = model.path;
           option.textContent = model.name;
-          if (index === 0) {
-            option.selected = true;
-          }
+          if (index === 0) { option.selected = true; }
           select.appendChild(option);
         });
-        
-        // 如果没有模型，显示暂无模型选项
+
         if (models.length === 0) {
           select.innerHTML = '<option value="">暂无模型</option>';
+        } else if (select.value) {
+          onModelSelect('feature1', select.value);
         }
       }
     } catch (error) {
       console.error('加载模型列表失败:', error);
-      // 加载失败时显示暂无模型选项
       const select = document.getElementById('model-select');
       select.innerHTML = '<option value="">暂无模型</option>';
     }
   }
+
+  async function onModelSelect(module, modelPath) {
+    const el = document.getElementById('model-status');
+    if (!modelPath) { if(el) el.textContent=''; return; }
+    if(el) el.textContent='⏳ 加载中...';
+    try {
+      const r=await fetch('/api/models/select',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({module,model_path:modelPath})});
+      const d=await r.json();
+      if(d.ok){if(el){el.textContent='✅ 已就绪';el.style.color='#22c55e';}}
+      else{if(el){el.textContent='❌ '+(d.error||'加载失败');el.style.color='#ef4444';}}
+    }catch(e){if(el){el.textContent='⚠️ 网络错误';el.style.color='#f59e0b';}}
+  }
+  
   
   // 初始化
   loadModelList();

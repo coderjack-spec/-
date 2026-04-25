@@ -89,11 +89,11 @@ async def login(data: dict = Body(...)):
     password = data.get("password")
     
     if not username or not password:
-        return {"ok": False, "error": "请填写用户名和密码"}
+        return {"ok": False, "error": "请填写账号和密码"}
     
     # 检查用户是否存在
     if username not in users:
-        return {"ok": False, "error": "用户名或密码错误"}
+        return {"ok": False, "error": "账号或密码错误"}
     
     # 检查用户状态
     if users[username].get("status") == "banned":
@@ -101,7 +101,7 @@ async def login(data: dict = Body(...)):
     
     # 检查密码是否正确
     if users[username]["password"] != password:
-        return {"ok": False, "error": "用户名或密码错误"}
+        return {"ok": False, "error": "账号或密码错误"}
     
     # 生成会话ID
     session_id = f"session_{int(time.time())}_{username}"
@@ -126,17 +126,17 @@ async def register(data: dict = Body(...)):
     password = data.get("password")
     
     if not username or not password:
-        return {"ok": False, "error": "请填写用户名和密码"}
+        return {"ok": False, "error": "请填写账号和密码"}
     
-    # 检查用户名是否已存在
+    # 检查账号是否已存在
     if username in users:
         # 记录注册失败
         try:
             with open(LOG_FILE, "a", encoding="utf-8") as f:
-                f.write(json.dumps({"timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "username": username, "action": "register_failed", "details": {"reason": "用户名已存在"}}, ensure_ascii=False) + "\n")
+                f.write(json.dumps({"timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "username": username, "action": "register_failed", "details": {"reason": "账号已存在"}}, ensure_ascii=False) + "\n")
         except:
             pass
-        return {"ok": False, "error": "用户名已存在"}
+        return {"ok": False, "error": "账号已存在"}
     
     # 保存用户信息
     users[username] = {
@@ -233,10 +233,10 @@ async def create_user(data: dict = Body(...), request: Request = None):
     role = data.get("role", "user")
     
     if not new_username or not new_password:
-        return {"ok": False, "error": "请填写用户名和密码"}
+        return {"ok": False, "error": "请填写账号和密码"}
     
     if new_username in users:
-        return {"ok": False, "error": "用户名已存在"}
+        return {"ok": False, "error": "账号已存在"}
     
     users[new_username] = {
         "password": new_password,
@@ -574,7 +574,7 @@ async def admin_template():
             <table>
               <thead>
                 <tr>
-                  <th>用户名</th>
+                  <th>账号</th>
                   <th>角色</th>
                   <th>状态</th>
                   <th>创建时间</th>
@@ -647,7 +647,7 @@ async def admin_template():
           </div>
           <form id="createUserForm">
             <div class="form-group">
-              <label class="form-label">用户名</label>
+              <label class="form-label">账号</label>
               <input type="text" class="form-input" id="newUsername" required>
             </div>
             <div class="form-group">

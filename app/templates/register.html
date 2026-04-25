@@ -168,15 +168,16 @@
       border-radius: 8px;
       cursor: pointer;
       transition: all 0.3s ease;
-      background: rgba(255, 255, 255, 0.1);
+      background: linear-gradient(135deg, #C9A86C, #D4AF37);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 20px;
       font-weight: bold;
-      color: white;
+      color: #fff;
       letter-spacing: 4px;
       user-select: none;
+      box-shadow: 0 2px 8px rgba(201, 168, 108, 0.3);
     }
     .captcha-image:hover {
       transform: scale(1.05);
@@ -218,15 +219,16 @@
       </div>
       <form id="register-form" onsubmit="handleRegister(event)">
         <div class="form-group">
-          <label class="form-label">用户名</label>
-          <input type="text" class="form-input" id="username" placeholder="请输入用户名" required>
+          <label class="form-label">账号 <span style="color: #C9A86C;">*</span></label>
+          <input type="text" class="form-input" id="username" placeholder="请输入账号（3-20个字符）" required minlength="3" maxlength="20">
+          <div style="font-size: 12px; color: #A69374; margin-top: 4px;">用于登录系统，不可修改</div>
         </div>
         <div class="form-group">
-          <label class="form-label">密码</label>
-          <input type="password" class="form-input" id="password" placeholder="请输入密码" required>
+          <label class="form-label">密码 <span style="color: #C9A86C;">*</span></label>
+          <input type="password" class="form-input" id="password" placeholder="请输入密码（至少6位）" required minlength="6">
         </div>
         <div class="form-group">
-          <label class="form-label">确认密码</label>
+          <label class="form-label">确认密码 <span style="color: #C9A86C;">*</span></label>
           <input type="password" class="form-input" id="confirm-password" placeholder="请确认密码" required>
         </div>
         <div class="form-group">
@@ -238,7 +240,7 @@
         </div>
         <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
           <input type="checkbox" id="agreement" required style="width: 16px; height: 16px; cursor: pointer;">
-          <label for="agreement" class="form-label" style="margin: 0; cursor: pointer;">我已阅读并同意 <a href="#" style="color: white; text-decoration: underline;">用户协议</a></label>
+          <label for="agreement" class="form-label" style="margin: 0; cursor: pointer;">我已阅读并同意 <a href="/terms" target="_blank" style="color: #C9A86C; text-decoration: underline; font-weight: 500;">用户协议</a></label>
         </div>
         <button type="submit" class="btn btn-primary">注册</button>
       </form>
@@ -276,13 +278,23 @@
     async function handleRegister(event) {
       event.preventDefault();
       
-      const username = document.getElementById('username').value;
+      const username = document.getElementById('username').value.trim();
       const password = document.getElementById('password').value;
       const confirmPassword = document.getElementById('confirm-password').value;
       const captcha = document.getElementById('captcha').value;
 
       if (!username || !password || !confirmPassword || !captcha) {
         showToast('请填写完整信息');
+        return;
+      }
+
+      if (username.length < 3 || username.length > 20) {
+        showToast('账号长度需在3-20个字符之间');
+        return;
+      }
+
+      if (password.length < 6) {
+        showToast('密码长度至少6位');
         return;
       }
 
@@ -307,10 +319,10 @@
         const result = await response.json();
 
         if (result.ok) {
-          showToast('注册成功');
+          showToast('注册成功，即将跳转到登录页面...');
           setTimeout(() => {
             window.location.replace('/login');
-          }, 1000);
+          }, 1500);
         } else {
           showToast('注册失败：' + result.error);
         }

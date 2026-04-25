@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>登录 - 砂石智能识别系统</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      background: linear-gradient(135deg, #5378A8 0%, #3A5F8E 50%, #2D4A70 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+    }
+    .login-container {
+      width: 100%;
+      max-width: 420px;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 20px 60px rgba(42, 95, 142, 0.4);
+      padding: 36px 28px;
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .login-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #2C3340;
+      margin-bottom: 6px;
+      letter-spacing: -0.3px;
+    }
+    .login-subtitle {
+      font-size: 14px;
+      color: #5A667D;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #5A667D;
+      margin-bottom: 8px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 14px 18px;
+      border: 1px solid rgba(210, 218, 230, 0.9);
+      border-radius: 16px;
+      font-size: 16px;
+      color: #2C3340;
+      background: rgba(248, 248, 255, 0.95);
+      transition: all 0.25s ease;
+      outline: none;
+    }
+    .form-input::placeholder {
+      color: #8A94A8;
+    }
+    .form-input:focus {
+      border-color: #5378A8;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(83, 120, 168, 0.12);
+    }
+    .btn {
+      width: 100%;
+      padding: 15px 24px;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #5378A8, #3A5F8E);
+      color: #FFFFFF;
+      box-shadow: 0 8px 24px rgba(58, 95, 142, 0.35);
+    }
+    .btn-primary:active {
+      transform: translateY(1px);
+      box-shadow: 0 4px 12px rgba(58, 95, 142, 0.4);
+    }
+    .login-footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 14px;
+      color: #5A667D;
+    }
+    .login-footer a {
+      color: #3A5F8E;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .remember-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      accent-color: #3A5F8E;
+    }
+    .remember-row label {
+      font-size: 14px;
+      color: #5A667D;
+      cursor: pointer;
+      margin: 0;
+      font-weight: 500;
+    }
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(44, 51, 64, 0.95);
+      color: #FFFFFF;
+      padding: 12px 24px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+      z-index: 1000;
+      box-shadow: 0 8px 24px rgba(44, 51, 64, 0.3);
+    }
+    .toast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="glass-card">
+      <div class="login-header">
+        <div class="login-title">欢迎回来</div>
+        <div class="login-subtitle">请登录您的账号</div>
+      </div>
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">账号</label>
+          <input type="text" class="form-input" id="username" placeholder="请输入账号" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label class="form-label">密码</label>
+          <input type="password" class="form-input" id="password" placeholder="请输入密码" autocomplete="current-password">
+        </div>
+        <div class="remember-row">
+          <input type="checkbox" id="remember">
+          <label for="remember">记住密码</label>
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top: 10px;">登录</button>
+      </form>
+      <div class="login-footer">
+        还没有账号？ <a href="/register">立即注册</a>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function showToast(msg, duration = 2000) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), duration);
+    }
+
+    window.onload = function() {
+      const savedUsername = localStorage.getItem('saved_username');
+      const savedPassword = localStorage.getItem('saved_password');
+      const rememberEnabled = localStorage.getItem('remember_enabled');
+      
+      if (rememberEnabled === 'true' && savedUsername && savedPassword) {
+        document.getElementById('username').value = savedUsername;
+        document.getElementById('password').value = savedPassword;
+        document.getElementById('remember').checked = true;
+      } else if (savedUsername) {
+        document.getElementById('username').value = savedUsername;
+        document.getElementById('remember').checked = false;
+      }
+    };
+
+    async function handleLogin(event) {
+      event.preventDefault();
+      
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const remember = document.getElementById('remember').checked;
+
+      if (!username || !password) {
+        showToast('请填写完整信息');
+        return;
+      }
+
+      if (remember) {
+        localStorage.setItem('saved_username', username);
+        localStorage.setItem('saved_password', password);
+        localStorage.setItem('remember_enabled', 'true');
+      } else {
+        localStorage.setItem('saved_username', username);
+        localStorage.removeItem('saved_password');
+        localStorage.removeItem('remember_enabled');
+      }
+
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+          localStorage.setItem('session_id', result.session_id);
+          localStorage.setItem('username', result.username);
+          localStorage.setItem('role', result.role);
+          localStorage.setItem('display_name', result.display_name || result.username);
+          document.cookie = `session_id=${result.session_id}; path=/; max-age=86400`;
+          
+          try {
+            const profileResponse = await fetch('/api/profile', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ 
+                username: result.username, 
+                session_id: result.session_id 
+              })
+            });
+            const profileResult = await profileResponse.json();
+            if (profileResult.ok && profileResult.user.avatar) {
+              localStorage.setItem('avatar', profileResult.user.avatar);
+            }
+          } catch (e) {
+            console.error('Failed to fetch user profile:', e);
+          }
+          
+          showToast('登录成功');
+          setTimeout(() => {
+            window.location.replace('/');
+          }, 1000);
+        } else {
+          showToast('登录失败：' + result.error);
+        }
+      } catch (error) {
+        showToast('登录失败：' + error.message);
+      }
+    }
+  </script>
+</body>
+</html>

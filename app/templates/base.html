@@ -293,6 +293,8 @@
         width: 100%;
       }
     }
+    .ai-quick-btn-m { padding: 5px 10px; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 14px; font-size: 11px; color: #2563eb; cursor: pointer; white-space: nowrap; }
+    .ai-quick-btn-m:active { background: #dbeafe; }
   </style>
   <script src="/static/js/models.js"></script>
   <script src="/static/js/ai_knowledge.js"></script>
@@ -433,6 +435,7 @@
       if (aiChatOpen) return;
       aiChatOpen = true;
       
+      updateAIModelSelect();
       const chatHtml = `
         <div id="ai-chat-modal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 20px;">
           <div style="background: white; width: 100%; max-width: 480px; height: 80vh; border-radius: 20px; display: flex; flex-direction: column; animation: slideUp 0.3s ease; overflow: hidden;">
@@ -464,23 +467,13 @@
               </div>
             </div>
             <div id="ai-chat-messages" style="flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px;">
-              <div style="display: flex; gap: 10px; align-items: flex-start;">
-                <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                  <span style="color: white; font-size: 14px; font-weight: bold;">灵</span>
-                </div>
-                <div style="background: #f1f5f9; padding: 12px 16px; border-radius: 12px 12px 12px 4px; max-width: 85%; font-size: 14px; color: #1e293b; line-height: 1.6;">
-                  你好！我是<span style="color: #667eea; font-weight: 600;">小灵</span>，你的智能助手！<br><br>我可以帮你了解系统的使用方法、模型参数、注意事项等。<br><br>当前模式：<span id="ai-mode-display" style="color: #64748b; font-weight: normal;">离线模式（本地知识库）</span><br><br>请选择或输入您的问题：
-                </div>
-              </div>
             </div>
-            <div style="padding: 12px 16px; border-top: 1px solid #e2e8f0;">
-              <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;">
-                <button onclick="sendAIQuestion('系统有哪些功能？')" style="padding: 5px 10px; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 14px; font-size: 11px; color: #2563eb; cursor: pointer;">系统功能</button>
-                <button onclick="sendAIQuestion('如何使用模块1？')" style="padding: 5px 10px; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 14px; font-size: 11px; color: #2563eb; cursor: pointer;">模块1使用</button>
-                <button onclick="sendAIQuestion('如何使用模块2？')" style="padding: 5px 10px; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 14px; font-size: 11px; color: #2563eb; cursor: pointer;">模块2使用</button>
-                <button onclick="sendAIQuestion('如何使用模块3？')" style="padding: 5px 10px; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 14px; font-size: 11px; color: #2563eb; cursor: pointer;">模块3使用</button>
-                <button onclick="sendAIQuestion('智能配比怎么用？')" style="padding: 5px 10px; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 14px; font-size: 11px; color: #2563eb; cursor: pointer;">智能配比</button>
-                <button onclick="sendAIQuestion('有哪些注意事项？')" style="padding: 5px 10px; background: #eff6ff; border: 1px solid #dbeafe; border-radius: 14px; font-size: 11px; color: #2563eb; cursor: pointer;">注意事项</button>
+            <div style="padding: 10px 16px; border-top: 1px solid #e2e8f0;">
+              <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
+                <button onclick="aiQuickAction('analyze')" class="ai-quick-btn-m">📊 分析</button>
+                <button onclick="aiQuickAction('fill')" class="ai-quick-btn-m">✏️ 填写</button>
+                <button onclick="aiQuickAction('suggest')" class="ai-quick-btn-m">💡 建议</button>
+                <button onclick="aiQuickAction('usage')" class="ai-quick-btn-m">📈 使用</button>
               </div>
               <div style="margin-bottom: 10px;">
                 <select id="ai-model-select" onchange="onAIModelChange()" style="width: 100%; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; background: #f8fafc; cursor: pointer;">
@@ -502,9 +495,9 @@
       `;
       document.body.insertAdjacentHTML('beforeend', chatHtml);
       
-      // 动态更新模型选择下拉框，确保显示最新配置
       setTimeout(() => {
         updateAIModelSelect();
+        showWelcomeMessage();
       }, 100);
     }
 
@@ -614,20 +607,39 @@
       const select = document.getElementById('ai-model-select');
       if (!select) return;
       
-      // 清除现有选项
       select.innerHTML = '<option value="local">本地知识库</option>';
       
       try {
-        // 从服务器获取API配置
         const response = await fetch('/api/user/ai-api/config');
         const result = await response.json();
         
         if (result.ok) {
           const availableConfigs = result.available_configs || [];
+          const serverDefaultConfig = result.config || null;
           
-          // 如果有可用配置，添加到下拉菜单
           if (availableConfigs.length > 0) {
-            // 添加服务器返回的AI模型
+            const syncedModels = availableConfigs.map((cfg, idx) => ({
+              name: cfg.name || '未命名模型',
+              url: cfg.base_url || '',
+              llm: cfg.model || '',
+              key: cfg.api_key || '',
+              id: cfg.id,
+              isServerConfig: true
+            }));
+            
+            if (serverDefaultConfig && !serverDefaultConfig.using_default === false) {
+              const defaultId = serverDefaultConfig.id;
+              const matchedIdx = syncedModels.findIndex(m => m.id === defaultId);
+              if (matchedIdx >= 0 && serverDefaultConfig.api_key) {
+                syncedModels[matchedIdx].key = serverDefaultConfig.api_key;
+              }
+            }
+            
+            if (aiModels.length === 0 || !aiModels.some(m => !m.isServerConfig)) {
+              aiModels = syncedModels;
+              localStorage.setItem('ai_models', JSON.stringify(aiModels));
+            }
+            
             availableConfigs.forEach((model, index) => {
               const option = document.createElement('option');
               option.value = 'api_' + index;
@@ -635,28 +647,29 @@
               select.appendChild(option);
             });
             
-            // 恢复之前选择的模型
+            if (currentAIModelIndex === 'local' && syncedModels.length > 0 && syncedModels[0].key) {
+              currentAIModelIndex = 'api_0';
+              localStorage.setItem('current_ai_model_index', currentAIModelIndex);
+            }
+            
             if (currentAIModelIndex !== 'local') {
               select.value = currentAIModelIndex;
             }
           } else {
-            // 如果没有可用配置，默认使用本地知识库
             currentAIModelIndex = 'local';
             localStorage.setItem('current_ai_model_index', currentAIModelIndex);
           }
           
-          // 更新顶部显示
           const display = document.getElementById('ai-model-display');
           if (display) {
             if (currentAIModelIndex === 'local') {
               display.textContent = '本地知识库';
             } else {
               const idx = parseInt(currentAIModelIndex.replace('api_', ''));
-              display.textContent = availableConfigs[idx]?.name || 'API模型';
+              display.textContent = (availableConfigs[idx] || {}).name || 'API模型';
             }
           }
           
-          // 更新当前模式显示
           const modeDisplay = document.getElementById('ai-mode-display');
           if (modeDisplay) {
             if (currentAIModelIndex === 'local') {
@@ -668,21 +681,14 @@
         }
       } catch (error) {
         console.error('加载AI模型配置失败:', error);
-        // 加载失败时默认使用本地知识库
         currentAIModelIndex = 'local';
         localStorage.setItem('current_ai_model_index', currentAIModelIndex);
         
-        // 更新顶部显示
         const display = document.getElementById('ai-model-display');
-        if (display) {
-          display.textContent = '本地知识库';
-        }
+        if (display) { display.textContent = '本地知识库'; }
         
-        // 更新当前模式显示
         const modeDisplay = document.getElementById('ai-mode-display');
-        if (modeDisplay) {
-          modeDisplay.textContent = '离线模式（本地知识库）';
-        }
+        if (modeDisplay) { modeDisplay.textContent = '离线模式（本地知识库）'; }
       }
     }
     
@@ -748,6 +754,7 @@
                 <input type="password" id="new-ai-model-key" placeholder="sk-..." style="width: 100%; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; box-sizing: border-box;">
               </div>
               <button onclick="addNewAIModel()" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; border-radius: 8px; font-size: 14px; font-weight: 600; color: white; cursor: pointer; box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);">添加模型</button>
+              <button onclick="testAIModelFromManager()" id="btn-test-ai-model" style="width: 100%; padding: 10px; margin-top: 8px; background: #fff; border: 1px solid #0ea5e9; border-radius: 8px; font-size: 13px; color: #0ea5e9; cursor: pointer;">🔗 测试当前配置</button>
             </div>
             
             <div style="margin-bottom: 16px;">
@@ -795,6 +802,38 @@
       closeAIModelManager();
       openAIModelManager();
       updateAIModelSelect();
+    }
+
+    async function testAIModelFromManager() {
+      const url = (document.getElementById('new-ai-model-url')?.value || '').trim();
+      const llm = (document.getElementById('new-ai-model-llm')?.value || '').trim();
+      const key = (document.getElementById('new-ai-model-key')?.value || '').trim();
+
+      if (!url) { alert('请先填写API地址'); return; }
+      if (!llm) { alert('请先填写模型名称'); return; }
+      if (!key) { alert('请先填写API密钥'); return; }
+
+      const btn = document.getElementById('btn-test-ai-model');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ 测试中...'; }
+
+      try {
+        const response = await fetch('/api/admin/ai-api/config/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ base_url: url, model: llm, api_key: key })
+        });
+        const result = await response.json();
+
+        if (result.ok) {
+          alert(`✅ 连接成功！\n\n响应时间：${result.latency_ms}ms\n\n回复预览：\n${result.response_preview}`);
+        } else {
+          alert(`❌ 连接失败\n\n${result.message}${result.error_detail ? '\n\n详细信息：' + result.error_detail : ''}`);
+        }
+      } catch (error) {
+        alert('❌ 测试请求失败：' + error.message);
+      }
+
+      if (btn) { btn.disabled = false; btn.textContent = '🔗 测试当前配置'; }
     }
     
     function openKnowledgeBaseEditor() {
@@ -1050,6 +1089,113 @@
 
     loadGlobalModelsConfig();
 
+    function detectCurrentPage() {
+      const path = window.location.pathname;
+      if (path.includes('feature1')) return { name: '砂石识别', hint: '上传砂石图片进行智能识别分类' };
+      if (path.includes('feature2')) return { name: '水泥指标预测', hint: '上传视频分析水泥各项指标' };
+      if (path.includes('feature3')) return { name: '混凝土强度预测', hint: '输入配合比参数，预测强度或推荐配比' };
+      if (path.includes('production')) return { name: '生产录入', hint: '记录生产数据' };
+      if (path.includes('optimize')) return { name: '优化中心', hint: '智能配比优化建议' };
+      if (path === '/' || path === '') return { name: '首页', hint: '' };
+      return { name: '未知页面', hint: '' };
+    }
+
+    function isMainFeaturePage() {
+      return /(feature|production|optimize)|^\/$/.test(location.pathname);
+    }
+
+    function collectPageFields() {
+      const fields = [];
+      const container = document.querySelector('.content-area') || document.querySelector('.card') || document.body;
+      container.querySelectorAll('input[type=text],input[type=number],input[type=hidden],select,textarea').forEach(el => {
+        if (!el.id && !el.name) return;
+        const labelEl = el.closest('.form-group, .form-item, [class*=field], .card > div')?.querySelector('label, [class*=label], .form-label');
+        const label = labelEl?.textContent?.trim() || el.placeholder || el.id || el.name || '';
+        fields.push({ id: el.id||'', name: el.name||'', type: el.tagName==='SELECT'?'select':el.type||'text', label, value: el.value||'' });
+      });
+      return fields;
+    }
+
+    function buildPageContextForAI() {
+      const pc = detectCurrentPage();
+      const fields = collectPageFields();
+      let ctx = '【当前页面】'+pc.name+(pc.hint?' - '+pc.hint:'')+'\n\n【表单字段】';
+      if (!fields.length) ctx += '\n(无表单字段)';
+      else fields.forEach((f,i)=>{ ctx += '\n'+(i+1)+'. '+f.label+' (id:'+f.id+', 当前值:"'+f.value+'")'; });
+      const rb = document.querySelector('.result-box,.prediction-result,[class*="result"]');
+      if (rb && rb.textContent.trim()) ctx += '\n\n【当前结果】\n'+rb.textContent.trim().slice(0,500);
+      return ctx;
+    }
+
+    function fillFieldsFromAI(data) {
+      if (!data || typeof data !== 'object') return 0;
+      let n = 0;
+      const coreName = s => s.replace(/\s*[\(（][^)）]*[\)）]\s*/g, '').replace(/[:：\s]+$/g, '').trim();
+      for (const [k,v] of Object.entries(data)) {
+        if (!v || typeof v !== 'string') continue;
+        let el = document.getElementById(k) || document.querySelector('[name="'+k+'"]');
+        if (!el) {
+          const kCore = coreName(k);
+          let bestEl = null, bestScore = 0;
+          document.querySelectorAll('input,select,textarea').forEach(e => {
+            const lb = e.closest('.form-group, [class*=field], .card > div')?.querySelector('label, .form-label')?.textContent?.trim()||'';
+            const idOrName = (e.id||'') + ' ' + (e.name||'');
+            const lbCore = coreName(lb);
+            let score = 0;
+            if (lb === k || e.id === k || e.name === k) score = 100;
+            else if (lbCore === kCore) score = 90;
+            else if (lb.includes(kCore) && kCore.length > 1) score = 70 + Math.min(20, kCore.length * 2);
+            else if (kCore.includes(lbCore) && lbCore.length > 1) score = 60 + Math.min(20, lbCore.length * 2);
+            else if (idOrName.includes(kCore)) score = 50;
+            if (score > bestScore) { bestScore = score; bestEl = e; }
+          });
+          el = bestEl;
+        }
+        if (el) {
+          if (el.tagName === 'SELECT') {
+            const o = Array.from(el.options).find(x=>x.textContent.includes(v)||x.value===v);
+            if (o) { el.value=o.value; n++; el.dispatchEvent(new Event('change',{bubbles:true})); }
+          } else {
+            Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set.call(el,v);
+            el.dispatchEvent(new Event('input',{bubbles:true}));
+            el.dispatchEvent(new Event('change',{bubbles:true})); n++;
+          }
+        }
+      }
+      return n;
+    }
+
+    function showWelcomeMessage() {
+      const div = document.getElementById('ai-chat-messages');
+      if (!div) return;
+      const pc = detectCurrentPage();
+      const fields = collectPageFields();
+      let fieldHint = fields.length > 0 ? '<br><br>📋 检测到 <strong>' + fields.length + '</strong> 个输入字段，我可以直接帮你填写。' : '';
+      div.innerHTML = '<div style="display:flex;gap:10px;align-items:flex-start"><div style="width:30px;height:30px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="color:white;font-size:13px;font-weight:bold">灵</span></div><div style="background:#f1f5f9;padding:12px 16px;border-radius:12px 12px 12px 4px;max-width:100%;font-size:13px;color:#1e293b;line-height:1.7">你好！我是<span style="color:#667eea;font-weight:600">小灵</span>，你的智能助手！<br><br>当前页面：<strong>' + pc.name + '</strong>' + (pc.hint ? '<br>' + pc.hint : '') + fieldHint + '<br><br>你可以让我：<br>• 📊 分析结果 &nbsp; ✏️ 帮你填写<br>• 💡 专业建议 &nbsp; 📈 使用情况</div></div>';
+    }
+
+    function aiQuickAction(action) {
+      const pc = detectCurrentPage();
+      const fields = collectPageFields();
+      const prompts = {
+        analyze: '请分析当前页面的' + pc.name + (fields.length ? '，当前输入参数：' + fields.map(f=>f.label+'='+f.value).join(', ') : '') + '。如果有预测结果也请一并分析。简洁回答。',
+        fill: '根据' + pc.name + '的专业知识，帮我填写以下参数（用JSON格式返回）：' + (fields.length ? fields.map(f=>f.label+(f.value?'(当前值:'+f.value+')':'')).join(', ') : '所有合理参数'),
+        suggest: '针对' + pc.name + (fields.length ? '，当前参数：' + fields.map(f=>f.label+'='+f.value).join(', ') : '') + '，给出专业建议。简洁回答关键要点。',
+        usage: '查询我的' + pc.name + '功能使用情况和统计数据'
+      };
+      sendAIQuestion(prompts[action] || action);
+    }
+
+    function showAIMessage(text, type) {
+      type = type || 'info';
+      const div = document.getElementById('ai-chat-messages');
+      if (!div) return;
+      const bg = type==='error'?'#fef3c7':'#f1f5f9';
+      const color = type==='error'?'#92400e':'#1e293b';
+      div.insertAdjacentHTML('beforeend','<div style="display:flex;gap:10px;align-items:flex-start"><div style="width:28px;height:28px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center"><span style="color:white;font-size:12px;font-weight:bold">灵</span></div><div style="background:'+bg+';padding:10px 14px;border-radius:12px 12px 12px 4px;max-width:80%;font-size:14px;color:'+color+';line-height:1.6;">'+text+'</div></div>');
+      div.scrollTop = div.scrollHeight;
+    }
+
     function sendAIChatMessage() {
       const input = document.getElementById('ai-chat-input');
       if (!input) return;
@@ -1090,21 +1236,20 @@
       messagesDiv.insertAdjacentHTML('beforeend', thinkingHtml);
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
 
-      // 根据选择的模型决定调用方式
+      const pageContext = buildPageContextForAI();
+      const enhancedQuestion = pageContext + '\n\n【用户问题】' + question + '\n\n【输出要求】回答简洁明了，重点突出。如果需要填写参数，用JSON格式返回{"字段名":"值"}，其他情况直接文字回答即可。';
       const modelSelect = document.getElementById('ai-model-select');
       const selectedMode = modelSelect ? modelSelect.value : 'local';
       
       if (selectedMode === 'local') {
-        // 本地知识库模式
-        callLocalAI(question);
+        callLocalAI(enhancedQuestion);
       } else {
-        // API模型模式
         const modelIndex = parseInt(selectedMode.replace('api_', ''));
         const model = aiModels[modelIndex];
         if (model) {
-          callExternalAI(question, model);
+          callExternalAI(enhancedQuestion, model);
         } else {
-          callLocalAI(question);
+          callLocalAI(enhancedQuestion);
         }
       }
     }
@@ -1112,6 +1257,20 @@
     function callExternalAI(question, model) {
       const messagesDiv = document.getElementById('ai-chat-messages');
       if (!messagesDiv) return;
+      
+      if (!model.key) {
+        const inputKey = prompt(`「${model.name}」需要API密钥才能调用，请输入：`);
+        if (!inputKey) {
+          showAIMessage('已取消调用');
+          return;
+        }
+        model.key = inputKey;
+        const idx = aiModels.findIndex(m => m.id === model.id);
+        if (idx >= 0) {
+          aiModels[idx].key = inputKey;
+          localStorage.setItem('ai_models', JSON.stringify(aiModels));
+        }
+      }
       
       console.log('API调用信息:', {
         url: model.url,
@@ -1159,7 +1318,40 @@
         } else if (data.error) {
           answer = 'API错误: ' + (data.error.message || JSON.stringify(data.error));
         }
-        
+
+        let fillResult = null;
+        const jsonCandidates = [];
+        const codeBlockMatch = answer.match(/```(?:json)?\s*\n?([\s\S]*?)\n?\s*```/g);
+        if (codeBlockMatch) {
+          codeBlockMatch.forEach(block => {
+            const code = block.replace(/```\w*\s*/g, '').trim();
+            if (code.startsWith('{')) jsonCandidates.push(code);
+          });
+        }
+        if (!jsonCandidates.length) {
+          const braceStart = answer.indexOf('{');
+          if (braceStart >= 0) {
+            let depth = 0, i = braceStart;
+            for (; i < answer.length; i++) {
+              if (answer[i] === '{') depth++;
+              else if (answer[i] === '}') depth--;
+              if (depth === 0) { jsonCandidates.push(answer.substring(braceStart, i + 1)); break; }
+            }
+          }
+        }
+        for (const candidate of jsonCandidates) {
+          try {
+            const fillData = JSON.parse(candidate);
+            if (typeof fillData === 'object' && !Array.isArray(fillData)) {
+              const filled = fillFieldsFromAI(fillData);
+              if (filled > 0) {
+                fillResult = '✅ 已自动填写 ' + filled + ' 个字段';
+                answer = answer.replace(candidate, '').replace(/```\w*\s*[\s\S]*?```\s*/g, '').replace(/\n{3,}/g, '\n\n').trim();
+              }
+            }
+          } catch(e) {}
+        }
+
         const aiMsgHtml = `
           <div style="display: flex; gap: 10px; align-items: flex-start;">
             <div style="width: 28px; height: 28px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
@@ -1167,6 +1359,7 @@
             </div>
             <div style="background: #f1f5f9; padding: 10px 14px; border-radius: 12px 12px 12px 4px; max-width: 80%; font-size: 14px; color: #1e293b; line-height: 1.6; white-space: pre-wrap;">
               ${escapeHtml(answer)}
+              ${fillResult ? '<div style="margin-top:6px;padding:5px 8px;background:#dbeafe;border-radius:6px;font-size:11px;color:#1d4ed8;font-weight:500">' + fillResult + '</div>' : ''}
             </div>
           </div>
         `;

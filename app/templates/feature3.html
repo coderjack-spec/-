@@ -17,15 +17,17 @@
   <div style="display: grid; gap: 12px;">
     <div>
       <label class="form-label">强度预测模型</label>
-      <select id="strength-model" class="form-input" style="cursor: pointer;">
+      <select id="strength-model" class="form-input" style="cursor: pointer;" onchange="onModelSelect('feature3_strength', this.value, 'strength-status')">
         <option value="">加载中...</option>
       </select>
+      <span id="strength-status" style="font-size: 12px; color: #9B8F7A;"></span>
     </div>
     <div>
       <label class="form-label">配比推荐模型</label>
-      <select id="recommend-model" class="form-input" style="cursor: pointer;">
+      <select id="recommend-model" class="form-input" style="cursor: pointer;" onchange="onModelSelect('feature3_recommend', this.value, 'recommend-status')">
         <option value="">加载中...</option>
       </select>
+      <span id="recommend-status" style="font-size: 12px; color: #9B8F7A;"></span>
     </div>
   </div>
 </div>
@@ -320,10 +322,14 @@
         // 如果没有模型，显示暂无模型选项
         if (strengthModels.length === 0) {
           strengthSelect.innerHTML = '<option value="">暂无模型</option>';
+        } else if (strengthSelect.value) {
+          onModelSelect('feature3_strength', strengthSelect.value, 'strength-status');
         }
         
         if (recommendModels.length === 0) {
           recommendSelect.innerHTML = '<option value="">暂无模型</option>';
+        } else if (recommendSelect.value) {
+          onModelSelect('feature3_recommend', recommendSelect.value, 'recommend-status');
         }
       }
     } catch (error) {
@@ -338,6 +344,18 @@
   
   // 初始化
   loadModelList();
+
+  async function onModelSelect(module, modelPath, statusId) {
+    const el = document.getElementById(statusId);
+    if (!modelPath) { if(el) el.textContent=''; return; }
+    if(el) el.textContent='⏳ 加载中...';
+    try {
+      const r=await fetch('/api/models/select',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({module,model_path:modelPath})});
+      const d=await r.json();
+      if(d.ok){if(el){el.textContent='✅ 已就绪';el.style.color='#22c55e';}}
+      else{if(el){el.textContent='❌ '+(d.error||'加载失败');el.style.color='#ef4444';}}
+    }catch(e){if(el){el.textContent='⚠️ 网络错误';el.style.color='#f59e0b';}}
+  }
 
   document.getElementById('excel-file').addEventListener('change', function(e) {
     if (!this.files?.length) return;

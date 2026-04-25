@@ -112,6 +112,53 @@ MODELS_CONFIG = {
     "feature3_recommend": [{"name": "混凝土配比推荐模型_XGBoost", "path": "模型存放/concrete_xgb_v1.json"}]
 }
 
+# 模型路径规范化：如果文件不存在，尝试加 "模型存放/" 前缀
+def normalize_model_path(path):
+    if not path:
+        return path
+    if os.path.exists(path):
+        return path
+    prefixed = os.path.join("模型存放", os.path.basename(path))
+    if os.path.exists(prefixed):
+        return prefixed
+    return path
+
+# 加载混凝土强度预测模型（XGBoost pkl）
+def load_concrete_strength_model(model_path):
+    try:
+        norm_path = normalize_model_path(model_path)
+        if not os.path.exists(norm_path):
+            print(f"[WARNING] 强度模型文件不存在: {model_path}")
+            return None, None
+        model = joblib.load(norm_path)
+        # 优先在同目录找标准化器
+        scaler_path = os.path.join(os.path.dirname(norm_path) or "模型存放", "标准化器.pkl")
+        if os.path.exists(scaler_path):
+            scaler = joblib.load(scaler_path)
+        else:
+            scaler = concrete_scaler  # 使用全局默认标准化器
+        print(f"  [OK] 强度模型加载成功: {norm_path}")
+        return model, scaler
+    except Exception as e:
+        print(f"[WARNING] 强度模型加载失败 {model_path}: {e}")
+        return None, None
+
+# 加载混凝土配比推荐模型（XGBoost json）
+def load_concrete_recommend_model(model_path):
+    try:
+        from xgboost import Booster
+        norm_path = normalize_model_path(model_path)
+        if not os.path.exists(norm_path):
+            print(f"[WARNING] 推荐模型文件不存在: {model_path}")
+            return None
+        model = Booster()
+        model.load_model(norm_path)
+        print(f"  [OK] 推荐模型加载成功: {norm_path}")
+        return model
+    except Exception as e:
+        print(f"[WARNING] 推荐模型加载失败 {model_path}: {e}")
+        return None
+
 # 用户选择的模型
 SELECTED_MODELS = {}
 
@@ -395,7 +442,7 @@ cement_transform = transforms.Compose([
 
 
 # 砂石模型
-def load_sand_model(model_path=None):
+def load_sand_model(model_path=None, arch=None):
     if model_path is None:
         model_path = SELECTED_MODELS.get("feature1", "模型存放/trained_mobilenetv2.pth")
     
@@ -409,24 +456,9 @@ def load_sand_model(model_path=None):
             state_dict = torch.load(model_path, map_location="cpu")
             print(f"  ✅ 原始state_dict: {len(state_dict)}个key")
         
-        # 根据文件名判断模型架构
-        if "shufflenetv2" in model_path.lower():
-            model = models.shufflenet_v2_x1_0(weights=models.ShuffleNet_V2_X1_0_Weights.DEFAULT)
-            num_ftrs = model.fc.in_features
-            model.fc = nn.Linear(num_ftrs, len(CLASS_NAMES))
-            arch_name = "ShuffleNetV2"
-        else:
-            # 默认是MobileNetV2
-            model = models.mobilenet_v2(weights=models.MobileNet_V2_Weights.DEFAULT)
-            for idx, param in enumerate(model.parameters()):
-                param.requires_grad = (idx >= 40)
-            num_ftrs = model.classifier[1].in_features
-            model.classifier[1] = nn.Linear(num_ftrs, len(CLASS_NAMES))
-            arch_name = "MobileNetV2"
-        
+        # 先清理前缀，再根据权重结构判断架构
+        cleaned_dict = {}
         if state_dict:
-            # 清理前缀（和水泥模型一样）
-            new_state_dict = {}
             for k, v in state_dict.items():
                 if k.startswith("model."):
                     new_key = k.replace("model.", "")
@@ -434,14 +466,77 @@ def load_sand_model(model_path=None):
                     new_key = k.replace("backbone.", "")
                 else:
                     new_key = k
-                new_state_dict[new_key] = v
-            print(f"  ✅ 清理前缀后: {len(new_state_dict)}个key")
-            
-            model.load_state_dict(new_state_dict, strict=True)
+                cleaned_dict[new_key] = v
+            print(f"  ✅ 清理前缀后: {len(cleaned_dict)}个key")
         
-        model.eval()
-        print(f"  ✅ {arch_name} 加载成功")
-        return model
+        # 优先使用明确指定的架构，否则通过权重结构判断（完全不依赖文件名）
+        if arch:
+            use_shufflenet = (arch == "shufflenetv2")
+            detected_by = f"显式指定 arch={arch}"
+        elif cleaned_dict:
+            # ShuffleNetV2 的 state_dict 包含 stage2./stage3./stage4. 前缀的层
+            use_shufflenet = any(
+                k.startswith("stage2.") or k.startswith("stage3.") or k.startswith("stage4.")
+                for k in cleaned_dict
+            )
+            detected_by = "state_dict结构自动识别"
+        else:
+            use_shufflenet = False
+            detected_by = "无法读取权重，默认MobileNetV2"
+        
+        def _make_shufflenet():
+            m = models.shufflenet_v2_x1_0(weights=models.ShuffleNet_V2_X1_0_Weights.DEFAULT)
+            m.fc = nn.Linear(m.fc.in_features, len(CLASS_NAMES))
+            return m
+
+        def _make_mobilenet():
+            m = models.mobilenet_v2(weights=models.MobileNet_V2_Weights.DEFAULT)
+            for idx, param in enumerate(m.parameters()):
+                param.requires_grad = (idx >= 40)
+            m.classifier[1] = nn.Linear(m.classifier[1].in_features, len(CLASS_NAMES))
+            return m
+
+        # 按自动检测的顺序排好要尝试的架构
+        if use_shufflenet:
+            candidates = [("ShuffleNetV2", _make_shufflenet), ("MobileNetV2", _make_mobilenet)]
+        else:
+            candidates = [("MobileNetV2", _make_mobilenet), ("ShuffleNetV2", _make_shufflenet)]
+
+        print(f"  📌 架构判断: {'ShuffleNetV2' if use_shufflenet else 'MobileNetV2'}（{detected_by}）")
+
+        loaded_model = None
+        if cleaned_dict:
+            # 依次用 strict=True 尝试每种架构
+            for arch_name, make_fn in candidates:
+                try:
+                    m = make_fn()
+                    m.load_state_dict(cleaned_dict, strict=True)
+                    m.eval()
+                    print(f"  ✅ {arch_name} strict=True 加载成功")
+                    loaded_model = m
+                    break
+                except Exception:
+                    print(f"  ⚠️ {arch_name} strict=True 失败，尝试下一个...")
+
+            if loaded_model is None:
+                # 所有已知架构 strict=True 均失败，用第一候选 strict=False 强制加载
+                arch_name, make_fn = candidates[0]
+                try:
+                    m = make_fn()
+                    missing, unexpected = m.load_state_dict(cleaned_dict, strict=False)
+                    m.eval()
+                    print(f"  ⚠️ {arch_name} strict=False 加载（missing={len(missing)}, unexpected={len(unexpected)}）")
+                    loaded_model = m
+                except Exception as e2:
+                    print(f"  ❌ strict=False 也失败: {e2}")
+        else:
+            # 没有权重文件，返回未初始化的第一候选
+            arch_name, make_fn = candidates[0]
+            loaded_model = make_fn()
+            loaded_model.eval()
+            print(f"  ⚠️ 无权重文件，使用预训练 {arch_name}")
+
+        return loaded_model
     except Exception as e:
         print(f"[WARNING] Sand/stone model loading failed: {str(e)}")
         import traceback
@@ -450,7 +545,7 @@ def load_sand_model(model_path=None):
 
 
 # ===================== 水泥模型加载 =====================
-def load_cement_model(model_path=None):
+def load_cement_model(model_path=None, arch=None):
     if model_path is None:
         model_path = SELECTED_MODELS.get("feature2", "模型存放/cement_model_gpu.pth")
     
@@ -502,8 +597,7 @@ def load_cement_model(model_path=None):
                 print(f"      {k}: {new_state_dict[k].shape}")
             print(f"    FC层数量(按weight计算): {num_fc_layers}")
             
-            # 先判断模型架构（靠state_dict里的层来判断，不靠文件名！）
-            # 判断ResNet34比ResNet18有更多layer blocks
+            # 通过 state_dict 结构自动识别架构
             has_layer_blocks = {}
             for k in new_state_dict.keys():
                 if k.startswith("layer"):
@@ -512,83 +606,98 @@ def load_cement_model(model_path=None):
                     if layer_name not in has_layer_blocks:
                         has_layer_blocks[layer_name] = set()
                     has_layer_blocks[layer_name].add(block_num)
-                    
-            is_resnet34 = False
-            # 如果layer1有>=3个block或者layer2有>=4个block →就是ResNet34!
-            if len(has_layer_blocks.get("layer1", set())) >= 3 or len(has_layer_blocks.get("layer2", set())) >= 4:
-                is_resnet34 = True
-                print(f"  📌 智能判断: 是 ResNet34 (layer blocks更多)")
+
+            is_resnet34 = (
+                len(has_layer_blocks.get("layer1", set())) >= 3 or
+                len(has_layer_blocks.get("layer2", set())) >= 4
+            )
+            is_efficientnet = "conv_stem.weight" in new_state_dict
+
+            print(f"  📌 自动识别: {'EfficientNet-B0' if is_efficientnet else ('ResNet34' if is_resnet34 else 'ResNet18')}")
+
+            import timm as _timm
+
+            # 每种架构生成多个 head 变体供尝试
+            def _make_efficientnet_variants():
+                variants = []
+                for head in [
+                    lambda in_d: nn.Sequential(nn.Linear(in_d, 128), nn.ReLU(), nn.Linear(128, 4)),
+                    lambda in_d: nn.Linear(in_d, 4),
+                ]:
+                    m = _timm.create_model('efficientnet_b0', pretrained=False)
+                    m.classifier = head(m.classifier.in_features)
+                    variants.append(("EfficientNet-B0", m))
+                return variants
+
+            def _make_resnet34_variants():
+                variants = []
+                for head in [
+                    lambda fc_in: nn.Sequential(nn.Linear(fc_in, 256), nn.ReLU(), nn.Linear(256, 4)),
+                    lambda fc_in: nn.Linear(fc_in, 4),
+                ]:
+                    m = models.resnet34(weights=models.ResNet34_Weights.DEFAULT)
+                    m.fc = head(m.fc.in_features)
+                    variants.append(("ResNet34", m))
+                return variants
+
+            def _make_resnet18_variants():
+                variants = []
+                for head in [
+                    lambda fc_in: nn.Sequential(nn.Linear(fc_in, 256), nn.ReLU(), nn.Linear(256, 4)),
+                    lambda fc_in: nn.Linear(fc_in, 4),
+                ]:
+                    m = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
+                    m.fc = head(m.fc.in_features)
+                    variants.append(("ResNet18", m))
+                return variants
+
+            # 根据显式 arch 或自动识别决定候选顺序
+            if arch == "efficientnet" or (not arch and is_efficientnet):
+                ordered_variants = (
+                    _make_efficientnet_variants() +
+                    _make_resnet18_variants() +
+                    _make_resnet34_variants()
+                )
+            elif arch == "resnet34" or (not arch and is_resnet34):
+                ordered_variants = (
+                    _make_resnet34_variants() +
+                    _make_resnet18_variants() +
+                    _make_efficientnet_variants()
+                )
             else:
-                print(f"  📌 智能判断: 是 ResNet18")
-            
-            if "efficientnet" in model_path.lower():
-                print(f"  加载 EfficientNet-B0...")
-                import timm
-                model = timm.create_model('efficientnet_b0', pretrained=False)
-                in_dim = model.classifier.in_features
-                
-                # 先尝试双层 128
-                model.classifier = nn.Sequential(
-                    nn.Linear(in_dim, 128),
-                    nn.ReLU(),
-                    nn.Linear(128, 4)
+                ordered_variants = (
+                    _make_resnet18_variants() +
+                    _make_resnet34_variants() +
+                    _make_efficientnet_variants()
                 )
+
+            loaded_model = None
+            # 第一轮：strict=True 依次尝试所有变体
+            for arch_name, m in ordered_variants:
                 try:
-                    model.load_state_dict(new_state_dict, strict=True)
-                    print(f"  ✅ EfficientNet-B0 (128中间层) 加载成功")
-                except:
-                    # 再试单层
-                    model = timm.create_model('efficientnet_b0', pretrained=False)
-                    in_dim = model.classifier.in_features
-                    model.classifier = nn.Linear(in_dim, 4)
-                    model.load_state_dict(new_state_dict, strict=True)
-                    print(f"  ✅ EfficientNet-B0 (单层) 加载成功")
-            
-            elif is_resnet34:
-                print(f"  加载 ResNet34...")
-                model = models.resnet34(weights=models.ResNet34_Weights.DEFAULT)
-                fc_in = model.fc.in_features
-                
-                # 先尝试双层 256
-                model.fc = nn.Sequential(
-                    nn.Linear(fc_in, 256),
-                    nn.ReLU(),
-                    nn.Linear(256, 4)
-                )
+                    m.load_state_dict(new_state_dict, strict=True)
+                    m.eval()
+                    print(f"  ✅ {arch_name} strict=True 加载成功")
+                    loaded_model = m
+                    break
+                except Exception:
+                    pass
+
+            if loaded_model is None:
+                # 第二轮：strict=False 用第一候选强制加载
+                arch_name, m = ordered_variants[0]
                 try:
-                    model.load_state_dict(new_state_dict, strict=True)
-                    print(f"  ✅ ResNet34 (256中间层) 加载成功")
-                except:
-                    # 再试单层
-                    model = models.resnet34(weights=models.ResNet34_Weights.DEFAULT)
-                    fc_in = model.fc.in_features
-                    model.fc = nn.Linear(fc_in, 4)
-                    model.load_state_dict(new_state_dict, strict=True)
-                    print(f"  ✅ ResNet34 (单层) 加载成功")
-            
-            else:
-                print(f"  加载 ResNet18...")
-                model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
-                fc_in = model.fc.in_features
-                
-                # 先尝试双层 256 (原来正确的方法)
-                model.fc = nn.Sequential(
-                    nn.Linear(fc_in, 256),
-                    nn.ReLU(),
-                    nn.Linear(256, 4)
-                )
-                try:
-                    model.load_state_dict(new_state_dict, strict=True)
-                    print(f"  ✅ ResNet18 (256中间层) 加载成功")
-                except:
-                    # 再试单层
-                    model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
-                    fc_in = model.fc.in_features
-                    model.fc = nn.Linear(fc_in, 4)
-                    model.load_state_dict(new_state_dict, strict=True)
-                    print(f"  ✅ ResNet18 (单层) 加载成功")
-            
-            return CementModelWrapper(model)
+                    missing, unexpected = m.load_state_dict(new_state_dict, strict=False)
+                    m.eval()
+                    print(f"  ⚠️ {arch_name} strict=False 加载（missing={len(missing)}, unexpected={len(unexpected)}）")
+                    loaded_model = m
+                except Exception as e2:
+                    print(f"  ❌ strict=False 也失败: {e2}")
+
+            if loaded_model is None:
+                return None
+
+            return CementModelWrapper(loaded_model)
         else:
             print(f"[WARNING] 模型文件不存在: {model_path}")
             return None
@@ -602,75 +711,90 @@ def load_cement_model(model_path=None):
 # 全局模型变量（存储所有模型）
 all_models = {
     "feature1": {},
-    "feature2": {}
+    "feature2": {},
+    "feature3_strength": {},    # {path: (model, scaler)}
+    "feature3_recommend": {}    # {path: model}
 }
 model_sand = None
 model_cement = None
 
 
-# 初始化加载所有模型
-def initialize_all_models():
-    print("[INFO] 开始加载所有模型...")
-    
-    # 加载feature1所有模型
-    for model_config in MODELS_CONFIG.get("feature1", []):
-        path = model_config["path"]
-        name = model_config["name"]
-        try:
-            model = load_sand_model(path)
-            if model:
-                all_models["feature1"][path] = model
-                print(f"  [OK] {name} 加载成功")
-        except Exception as e:
-            print(f"  [FAIL] {name} 加载失败: {str(e)}")
-    
-    # 加载feature2所有模型
-    for model_config in MODELS_CONFIG.get("feature2", []):
-        path = model_config["path"]
-        name = model_config["name"]
-        try:
-            model = load_cement_model(path)
-            if model:
-                all_models["feature2"][path] = model
-                print(f"  [OK] {name} 加载成功")
-        except Exception as e:
-            print(f"  [FAIL] {name} 加载失败: {str(e)}")
-    
-    # 加载feature3模型
-    global concrete_model, concrete_scaler, recommend_model
-    print("[INFO] 加载 feature3 模型...")
-    try:
-        concrete_model = joblib.load("模型存放/混凝土强度预测模型_XGBoost.pkl")
-        concrete_scaler = joblib.load("模型存放/标准化器.pkl")
-        print("[OK] Concrete strength prediction model loaded successfully!")
-    except Exception as e:
-        print(f"[WARNING] Concrete model loading failed: {str(e)}")
-        concrete_model = None
-        concrete_scaler = None
-    
-    try:
-        from xgboost import Booster
-        recommend_model = Booster()
-        recommend_model.load_model("模型存放/concrete_xgb_v1.json")
-        print("[OK] Concrete 28-day recommendation model loaded successfully!")
-    except Exception as e:
-        print(f"[WARNING] Recommendation model loading failed: {str(e)}")
-        recommend_model = None
-    
-    # 设置默认模型
-    global model_sand, model_cement
-    default_feature1_path = MODELS_CONFIG["feature1"][0]["path"]
-    if default_feature1_path in all_models["feature1"]:
-        model_sand = all_models["feature1"][default_feature1_path]
-    
-    default_feature2_path = MODELS_CONFIG["feature2"][0]["path"]
-    if default_feature2_path in all_models["feature2"]:
-        model_cement = all_models["feature2"][default_feature2_path]
-    
-    print("[INFO] 所有模型加载完成!")
+# 初始化模型管理器（启动时不加载任何模型）
+def initialize_models_manager():
+    print("[INFO] 初始化模型管理器...")
+    # 只清空全局变量，不加载任何模型
+    global model_sand, model_cement, concrete_model, concrete_scaler, recommend_model
+    model_sand = None
+    model_cement = None
+    concrete_model = None
+    concrete_scaler = None
+    recommend_model = None
+    print("[INFO] 模型管理器初始化完成（空壳模式，等待添加模型）")
 
 
-initialize_all_models()
+def get_model_arch(path, feature):
+    data = load_model_management()
+    for m in data.get("default_models", {}).get(feature, []):
+        if m.get("path") == path:
+            return m.get("arch", "")
+    return ""
+
+
+# 动态加载单个模型（添加模型或选择模型时调用）
+def load_single_model(feature, path, arch=""):
+    """动态加载单个模型到 all_models 缓存中"""
+    try:
+        norm_path = normalize_model_path(path)
+        if not os.path.exists(norm_path):
+            return False, "模型文件不存在"
+        
+        if feature == "feature1":
+            if path not in all_models.get("feature1", {}):
+                loaded = load_sand_model(norm_path, arch=arch)
+                if loaded:
+                    all_models.setdefault("feature1", {})[path] = loaded
+                    return True, ""
+                else:
+                    return False, "模型加载失败"
+            return True, ""
+        
+        elif feature == "feature2":
+            if path not in all_models.get("feature2", {}):
+                loaded = load_cement_model(norm_path, arch=arch)
+                if loaded:
+                    all_models.setdefault("feature2", {})[path] = loaded
+                    return True, ""
+                else:
+                    return False, "模型加载失败"
+            return True, ""
+        
+        elif feature == "feature3_strength":
+            if path not in all_models.get("feature3_strength", {}):
+                loaded, scaler = load_concrete_strength_model(norm_path)
+                if loaded:
+                    all_models.setdefault("feature3_strength", {})[path] = (loaded, scaler)
+                    return True, ""
+                else:
+                    return False, "模型加载失败"
+            return True, ""
+        
+        elif feature == "feature3_recommend":
+            if path not in all_models.get("feature3_recommend", {}):
+                loaded = load_concrete_recommend_model(norm_path)
+                if loaded:
+                    all_models.setdefault("feature3_recommend", {})[path] = loaded
+                    return True, ""
+                else:
+                    return False, "模型加载失败"
+            return True, ""
+        
+        return False, "未知的功能模块"
+    except Exception as e:
+        print(f"[WARNING] 加载模型失败 {path}: {e}")
+        return False, str(e)
+
+
+initialize_models_manager()
 
 # ======================================
 # 功能模块
@@ -685,32 +809,21 @@ FEATURES = {
 # ======================================
 # 首页
 # ======================================
+MODEL_CHANGE_TIMESTAMP = time.time()
+
 @app.get("/api/models/config")
 async def get_models_config(request: Request):
-    session_id = request.cookies.get("session_id")
-    username = active_sessions.get(session_id)
     model_data = load_model_management()
     config = {}
     
-    # 先加载MODELS_CONFIG里的默认模型
-    for feature in MODELS_CONFIG:
-        config[feature] = MODELS_CONFIG[feature].copy()
+    for feature in ["feature1", "feature2", "feature3_strength", "feature3_recommend"]:
+        config[feature] = model_data["default_models"].get(feature, [])
     
-    # 再加载model_management里的默认模型
-    for feature in model_data["default_models"]:
-        if feature not in config:
-            config[feature] = []
-        config[feature].extend(model_data["default_models"][feature])
-    
-    # 加载用户模型
-    if username and username in model_data["user_models"]:
-        user_models = model_data["user_models"][username]
-        for feature in user_models:
-            if feature not in config:
-                config[feature] = []
-            config[feature].extend(user_models[feature])
-    
-    return {"ok": True, "config": config, "selected": SELECTED_MODELS}
+    return {"ok": True, "config": config, "selected": SELECTED_MODELS, "last_updated": MODEL_CHANGE_TIMESTAMP}
+
+@app.get("/api/models/changes")
+async def check_model_changes(request: Request):
+    return {"ok": True, "last_updated": MODEL_CHANGE_TIMESTAMP}
 
 
 @app.post("/api/models/select")
@@ -719,54 +832,32 @@ async def select_model(request: Request, data: dict = Body(...)):
     username = active_sessions.get(session_id)
     module = data.get("module")
     model_path = data.get("model_path")
-    if module and model_path and username:
-        # 检查模型是否已加载
-        if module not in all_models or model_path not in all_models[module]:
-            return {"ok": False, "error": "模型未加载"}
-        
-        # 保存到用户模型选择中
-        model_data = load_model_management()
-        if username not in model_data["user_models"]:
-            model_data["user_models"][username] = {}
-        if module not in model_data["user_models"][username]:
-            model_data["user_models"][username][module] = []
-        # 清除该模块的默认标记
-        for model in model_data["user_models"][username][module]:
-            model["is_default"] = False
-        # 查找并标记选择的模型
-        found = False
-        # 先在用户模型中查找
-        for model in model_data["user_models"][username][module]:
-            if model["path"] == model_path:
-                model["is_default"] = True
-                found = True
-                break
-        # 如果在用户模型中没找到，在默认模型中查找
-        if not found:
-            for model in model_data["default_models"].get(module, []):
-                if model["path"] == model_path:
-                    # 创建用户模型记录
-                    new_model = model.copy()
-                    new_model["is_default"] = True
-                    new_model["id"] = f"user_{int(time.time())}"
-                    new_model["created_by"] = username
-                    new_model["created_at"] = time.time()
-                    model_data["user_models"][username][module].append(new_model)
-                    found = True
-                    break
-        save_model_management(model_data)
-        
-        # 更新SELECTED_MODELS并从已加载的模型中切换
-        SELECTED_MODELS[module] = model_path
-        
-        global model_sand, model_cement
-        if module == "feature1":
-            model_sand = all_models["feature1"][model_path]
-        elif module == "feature2":
-            model_cement = all_models["feature2"][model_path]
-        
-        return {"ok": True, "message": f"{module} 已切换模型: {model_path}"}
-    return {"ok": False, "error": "参数错误"}
+    if not module or not model_path:
+        return {"ok": False, "error": "缺少模块或模型路径参数"}
+    if not username:
+        return {"ok": False, "error": "请先登录后再选择模型"}
+    arch = get_model_arch(model_path, module)
+    
+    if module not in all_models or model_path not in all_models[module]:
+        print(f"[INFO] 模型未加载，尝试动态加载: {model_path}")
+        load_success, load_error = load_single_model(module, model_path, arch=arch)
+        if not load_success:
+            return {"ok": False, "error": f"模型加载失败: {load_error}"}
+    
+    SELECTED_MODELS[module] = model_path
+    save_model_config()
+    
+    global model_sand, model_cement, concrete_model, concrete_scaler, recommend_model
+    if module == "feature1":
+        model_sand = all_models["feature1"][model_path]
+    elif module == "feature2":
+        model_cement = all_models["feature2"][model_path]
+    elif module == "feature3_strength":
+        concrete_model, concrete_scaler = all_models["feature3_strength"][model_path]
+    elif module == "feature3_recommend":
+        recommend_model = all_models["feature3_recommend"][model_path]
+    
+    return {"ok": True, "message": f"{module} 已切换模型: {model_path}"}
 
 
 @app.post("/api/concrete/recommend")
@@ -775,8 +866,22 @@ async def recommend_concrete(request: Request, data: dict = Body(...)):
     
     session_id = request.cookies.get("session_id") if request else None
     username = active_sessions.get(session_id) if session_id else None
-    
-    if recommend_model is None:
+
+    # 根据传入的模型路径选择推荐模型
+    model_path = data.get("model_path", None)
+    active_recommend_model = recommend_model
+    if model_path and model_path in all_models.get("feature3_recommend", {}):
+        active_recommend_model = all_models["feature3_recommend"][model_path]
+    elif model_path:
+        try:
+            loaded = load_concrete_recommend_model(model_path)
+            if loaded:
+                all_models.setdefault("feature3_recommend", {})[model_path] = loaded
+                active_recommend_model = loaded
+        except Exception:
+            pass
+
+    if active_recommend_model is None:
         return {"ok": False, "error": "配比推荐模型未加载"}
     
     try:
@@ -836,7 +941,7 @@ async def recommend_concrete(request: Request, data: dict = Body(...)):
 
             df_pred = pd.DataFrame([ratio])
             dmat = DMatrix(df_pred)
-            pred = float(recommend_model.predict(dmat)[0])
+            pred = float(active_recommend_model.predict(dmat)[0])
 
             if target_low <= pred <= target_high:
                 # 计算成本
@@ -976,25 +1081,28 @@ def login_page(request: Request):
 def register_page(request: Request):
     return templates.TemplateResponse("register.html", {"request": request})
 
+@app.get("/terms", response_class=HTMLResponse)
+def terms_page(request: Request):
+    return templates.TemplateResponse("terms.html", {"request": request})
+
 @app.post("/api/login")
 async def login(data: dict = Body(...)):
     username = data.get("username")
     password = data.get("password")
     
     if not username or not password:
-        return {"ok": False, "error": "请填写用户名和密码"}
+        return {"ok": False, "error": "请填写账号和密码"}
     
     # 检查用户是否存在
     if username not in users:
-        return {"ok": False, "error": "用户名或密码错误"}
-    
+        return {"ok": False, "error": "账号或密码错误"}
     # 检查用户状态
     if users[username].get("status") == "banned":
         return {"ok": False, "error": "账号已被封禁"}
     
     # 检查密码是否正确
     if users[username]["password"] != password:
-        return {"ok": False, "error": "用户名或密码错误"}
+        return {"ok": False, "error": "账号或密码错误"}
     
     # 生成会话ID
     session_id = f"session_{int(time.time())}_{username}"
@@ -1013,22 +1121,26 @@ async def login(data: dict = Body(...)):
 async def register(data: dict = Body(...)):
     global user_registration_order
     
-    username = data.get("username")
-    password = data.get("password")
-    
+    username = data.get("username", "").strip()
+    password = data.get("password", "")
+
     if not username or not password:
-        return {"ok": False, "error": "请填写用户名和密码"}
-    
+        return {"ok": False, "error": "请填写账号和密码"}
+
+    if len(username) < 3 or len(username) > 20:
+        return {"ok": False, "error": "账号长度需在3-20个字符之间"}
+
     # 检查用户名是否已存在
     if username in users:
-        return {"ok": False, "error": "用户名已存在"}
-    
+        return {"ok": False, "error": "账号已存在"}
+
     # 生成5位数编码
     user_code = str(user_registration_order).zfill(5)
     user_registration_order += 1
-    
-    # 生成默认显示名称：用户 + 5位编码
-    display_name = f"{username}{user_code}"
+
+    # 自动生成昵称
+    nickname = f"用户{user_code}"
+    display_name = nickname
     
     # 保存用户信息
     users[username] = {
@@ -1039,18 +1151,17 @@ async def register(data: dict = Body(...)):
         "permissions": PERMISSIONS["user"],
         "user_code": user_code,
         "display_name": display_name,
+        "nickname": nickname,
         "avatar": "",
         "usage_records": [],
         "download_records": [],
-        "ai_api_config": None  # 用户自定义API配置
+        "ai_api_config": None
     }
     
-    # 保存用户数据
     save_users_data()
     
-    # 记录注册
     try:
-        log_activity(username, "register", {"user_code": user_code})
+        log_activity(username, "register", {"user_code": user_code, "nickname": nickname})
     except:
         pass
     
@@ -1125,22 +1236,28 @@ async def create_user(request: Request, data: dict = Body(...)):
     if not username or users.get(username, {}).get("role") != "admin":
         return {"ok": False, "error": "权限不足"}
     
-    new_username = data.get("username")
-    new_password = data.get("password")
+    new_username = data.get("username", "").strip()
+    new_password = data.get("password", "")
     role = data.get("role", "user")
-    
+    nickname = data.get("nickname", "").strip()
+
     if not new_username or not new_password:
-        return {"ok": False, "error": "请填写用户名和密码"}
-    
+        return {"ok": False, "error": "请填写账号和密码"}
+
+    if len(new_username) < 3 or len(new_username) > 20:
+        return {"ok": False, "error": "账号长度需在3-20个字符之间"}
+
+    if not nickname:
+        return {"ok": False, "error": "请填写昵称"}
+
     if new_username in users:
-        return {"ok": False, "error": "用户名已存在"}
+        return {"ok": False, "error": "账号已存在"}
     
     # 生成5位数编码
     user_code = str(user_registration_order).zfill(5)
     user_registration_order += 1
     
-    # 生成默认显示名称
-    display_name = f"{new_username}{user_code}"
+    display_name = nickname
     
     users[new_username] = {
         "password": new_password,
@@ -1150,17 +1267,18 @@ async def create_user(request: Request, data: dict = Body(...)):
         "permissions": PERMISSIONS.get(role, PERMISSIONS["user"]),
         "user_code": user_code,
         "display_name": display_name,
+        "nickname": nickname,
         "avatar": "",
         "usage_records": [],
         "download_records": [],
-        "ai_api_config": None  # 用户自定义API配置
+        "ai_api_config": None
     }
-    
+
     save_users_data()
-    
-    # 记录创建用户
+    print(f"[DEBUG] 管理员创建用户成功: {new_username}")
+
     try:
-        log_activity(username, "create_user", {"new_username": new_username, "role": role})
+        log_activity(username, "create_user", {"new_username": new_username, "nickname": nickname, "role": role})
     except:
         pass
     
@@ -1221,22 +1339,19 @@ async def update_user(request: Request, username: str, data: dict = Body(...)):
     
     # 更新用户信息
     new_username = data.get("new_username")
-    
+    nickname = data.get("nickname")
+
     if new_username and new_username != username:
         if new_username in users:
-            return {"ok": False, "error": "用户名已存在"}
+            return {"ok": False, "error": "账号已存在"}
         user_data = users.pop(username)
         username = new_username
-        # 同步更新显示名称，与新用户名保持一致
-        user_data["display_name"] = username
         users[username] = user_data
-        print(f"[DEBUG] 已重命名用户到: {username}, display_name已同步更新")
-        # 同步更新登录会话中的用户名 key
-        for session_id, session_username in list(active_sessions.items()):
-            if session_username == new_username or session_username == username:
-                active_sessions[session_id] = username
-                print(f"[DEBUG] 已更新会话 {session_id} 中的用户名为 {username}")
     
+    if nickname:
+        users[username]["display_name"] = nickname
+        users[username]["nickname"] = nickname
+
     if "password" in data and data["password"]:
         users[username]["password"] = data["password"]
         print(f"[DEBUG] 已更新密码")
@@ -1420,25 +1535,27 @@ async def update_profile(request: Request, data: dict = Body(...)):
         
         # 检查新的用户名是否重复
         if new_display_name in users and new_display_name != target_username:
-            return {"ok": False, "error": "该用户名已被使用"}
+            return {"ok": False, "error": "该账号已被使用"}
         
         # 如果新名称和旧用户名不一样，重命名整个用户 key
         if new_display_name != target_username:
             user_data = users.pop(target_username)
             user_data["display_name"] = new_display_name
+            user_data["nickname"] = new_display_name
             users[new_display_name] = user_data
-            
+
             # 同步更新会话
             for session_id, session_username in list(active_sessions.items()):
                 if session_username == target_username:
                     active_sessions[session_id] = new_display_name
-                    
+
             save_users_data()
             log_activity(session_username, "update_username_and_display_name", {"old": target_username, "new": new_display_name})
             return {"ok": True, "message": "名称修改成功", "new_username": new_display_name}
         else:
             # 只是名称没变，但还是要保存
             users[target_username]["display_name"] = new_display_name
+            users[target_username]["nickname"] = new_display_name
             save_users_data()
             log_activity(session_username, "update_display_name", {"target": target_username, "new_name": new_display_name})
             return {"ok": True, "message": "名称修改成功"}
@@ -1762,8 +1879,26 @@ async def concrete_single(request: Request, data: dict = Body(...)):
     try:
         session_id = request.cookies.get("session_id") if request else None
         username = active_sessions.get(session_id) if session_id else None
-        
-        if concrete_model is None or concrete_scaler is None:
+
+        # 从请求中提取模型路径，不传入 DataFrame
+        model_path = data.pop("model_path", None)
+
+        # 根据传入的模型路径选择模型
+        active_model = concrete_model
+        active_scaler = concrete_scaler
+        if model_path and model_path in all_models.get("feature3_strength", {}):
+            active_model, active_scaler = all_models["feature3_strength"][model_path]
+        elif model_path:
+            # 尝试动态加载
+            try:
+                loaded, scaler = load_concrete_strength_model(model_path)
+                if loaded:
+                    all_models.setdefault("feature3_strength", {})[model_path] = (loaded, scaler)
+                    active_model, active_scaler = loaded, scaler
+            except Exception:
+                pass  # 加载失败则使用默认模型
+
+        if active_model is None or active_scaler is None:
             return {"ok": False, "error": "混凝土模型未加载"}
         
         df = pd.DataFrame([data])
@@ -1771,9 +1906,9 @@ async def concrete_single(request: Request, data: dict = Body(...)):
         df["水胶比"] = df["水"] / (df["水泥"] + df["矿渣"] + df["粉煤灰"] + 1e-6)
         df["骨灰比"] = df["细骨料"] / (df["粗骨料"] + 1e-6)
         
-        x = concrete_scaler.transform(df)
+        x = active_scaler.transform(df)
         
-        pred = concrete_model.predict(x)[0]
+        pred = active_model.predict(x)[0]
         
         if username:
             log_activity(username, "混凝土单条预测", {"输入": data, "预测结果": round(float(pred), 2)}, "concrete")
@@ -1800,11 +1935,21 @@ async def feature1_batch(request: Request, files: list[UploadFile] = File(...), 
     username = active_sessions.get(session_id) if session_id else None
     
     # 根据 model 参数选择模型
-    if model != "default" and model in all_models.get("feature1", {}):
-        current_model = all_models["feature1"][model]
+    if model != "default":
+        if model in all_models.get("feature1", {}):
+            current_model = all_models["feature1"][model]
+        else:
+            norm_path = normalize_model_path(model)
+            arch = get_model_arch(model, "feature1")
+            loaded = load_sand_model(norm_path, arch=arch)
+            if loaded:
+                all_models.setdefault("feature1", {})[model] = loaded
+                current_model = loaded
+            else:
+                return {"ok": False, "error": f"所选模型加载失败，请确认文件路径 '{model}' 正确"}
     else:
         current_model = model_sand
-        
+
     if current_model is None:
         return {"ok": False, "error": "砂石模型未加载"}
     
@@ -1870,11 +2015,21 @@ async def feature2_batch(request: Request, files: list[UploadFile] = File(...), 
     username = active_sessions.get(session_id) if session_id else None
     
     # 根据 model 参数选择模型
-    if model != "default" and model in all_models.get("feature2", {}):
-        current_model = all_models["feature2"][model]
+    if model != "default":
+        if model in all_models.get("feature2", {}):
+            current_model = all_models["feature2"][model]
+        else:
+            norm_path = normalize_model_path(model)
+            arch = get_model_arch(model, "feature2")
+            loaded = load_cement_model(norm_path, arch=arch)
+            if loaded:
+                all_models.setdefault("feature2", {})[model] = loaded
+                current_model = loaded
+            else:
+                return {"ok": False, "error": f"所选模型加载失败，请确认文件路径 '{model}' 正确"}
     else:
         current_model = model_cement
-        
+
     if current_model is None:
         return {"ok": False, "error": "水泥模型未加载"}
     
@@ -1989,13 +2144,27 @@ async def feature2_batch(request: Request, files: list[UploadFile] = File(...), 
 # ✅ 混凝土Excel批量预测
 # ======================
 @app.post("/api/concrete/predict_batch")
-async def concrete_batch(request: Request, file: UploadFile = File(...)):
+async def concrete_batch(request: Request, file: UploadFile = File(...), model_path: str = Form("")):
     global concrete_model, concrete_scaler
     
     session_id = request.cookies.get("session_id") if request else None
     username = active_sessions.get(session_id) if session_id else None
-    
-    if concrete_model is None or concrete_scaler is None:
+
+    # 根据传入的模型路径选择模型
+    active_model = concrete_model
+    active_scaler = concrete_scaler
+    if model_path and model_path in all_models.get("feature3_strength", {}):
+        active_model, active_scaler = all_models["feature3_strength"][model_path]
+    elif model_path:
+        try:
+            loaded, scaler = load_concrete_strength_model(model_path)
+            if loaded:
+                all_models.setdefault("feature3_strength", {})[model_path] = (loaded, scaler)
+                active_model, active_scaler = loaded, scaler
+        except Exception:
+            pass
+
+    if active_model is None or active_scaler is None:
         return {"ok": False, "error": "混凝土模型未加载"}
     
     try:
@@ -2004,8 +2173,8 @@ async def concrete_batch(request: Request, file: UploadFile = File(...)):
         df_in.columns = ["水泥", "矿渣", "粉煤灰", "水", "减水剂", "粗骨料", "细骨料", "龄期"]
         df_in["水胶比"] = df_in["水"] / (df_in["水泥"] + df_in["矿渣"] + df_in["粉煤灰"] + 1e-6)
         df_in["骨灰比"] = df_in["细骨料"] / (df_in["粗骨料"] + 1e-6)
-        x = concrete_scaler.transform(df_in)
-        preds = concrete_model.predict(x)
+        x = active_scaler.transform(df_in)
+        preds = active_model.predict(x)
         df_out = df_in.copy()
         df_out["预测强度(MPa)"] = np.round(preds, 2)
         
@@ -2185,7 +2354,7 @@ async def load_knowledge():
 
 # ==================== AI API 配置 API ====================
 
-# 管理员获取默认API配置
+# 管理员获取所有API配置
 @app.get("/api/admin/ai-api/config")
 async def get_admin_ai_api_config(request: Request):
     session_id = request.cookies.get("session_id")
@@ -2193,7 +2362,6 @@ async def get_admin_ai_api_config(request: Request):
     if not username or users.get(username, {}).get("role") != "admin":
         return JSONResponse({"ok": False, "error": "权限不足"})
     config = load_ai_api_config()
-    # 为每个配置添加掩码API密钥
     for cfg in config.get("configs", []):
         if cfg.get("api_key"):
             key = cfg["api_key"]
@@ -2201,53 +2369,92 @@ async def get_admin_ai_api_config(request: Request):
                 cfg["api_key_masked"] = key[:4] + "****" + key[-4:]
             else:
                 cfg["api_key_masked"] = "****"
-    return JSONResponse({"ok": True, "config": config})
-
-# 管理员保存默认API配置
-@app.post("/api/admin/ai-api/config")
-async def save_admin_ai_api_config(request: Request, data: dict = Body(...)):
-    session_id = request.cookies.get("session_id")
-    username = active_sessions.get(session_id)
-    if not username or users.get(username, {}).get("role") != "admin":
-        return JSONResponse({"ok": False, "error": "权限不足"})
-    
-    config = load_ai_api_config()
-    # 更新默认配置
-    if "default" in data:
-        config["default"] = data["default"]
-    # 更新配置列表
-    if "configs" in data:
-        config["configs"] = data["configs"]
-    save_ai_api_config(config)
-    log_activity(username, "更新AI API默认配置")
-    return JSONResponse({"ok": True, "message": "配置已保存"})
+    default_id = config.get("default", {}).get("id", "") if config.get("default") else ""
+    return JSONResponse({"ok": True, "configs": config.get("configs", []), "default_id": default_id})
 
 # 管理员添加新的API配置
-@app.post("/api/admin/ai-api/config/add")
+@app.post("/api/admin/ai-api/config")
 async def add_ai_api_config(request: Request, data: dict = Body(...)):
     session_id = request.cookies.get("session_id")
     username = active_sessions.get(session_id)
     if not username or users.get(username, {}).get("role") != "admin":
         return JSONResponse({"ok": False, "error": "权限不足"})
-    
+
     config = load_ai_api_config()
-    # 添加新配置
     new_config = {
         "id": f"config_{int(time.time())}",
-        "provider": data.get("provider", "openai"),
+        "name": data.get("name", f"配置 {len(config.get('configs', [])) + 1}"),
+        "provider": data.get("provider", "custom"),
         "api_key": data.get("api_key", ""),
-        "base_url": data.get("base_url", "https://api.openai.com/v1"),
-        "model": data.get("model", "gpt-3.5-turbo"),
-        "temperature": data.get("temperature", 0.7),
-        "max_tokens": data.get("max_tokens", 2000),
-        "name": data.get("name", f"配置 {len(config.get('configs', [])) + 1}")
+        "base_url": data.get("base_url", ""),
+        "model": data.get("model", ""),
+        "temperature": float(data.get("temperature", 0.7)),
+        "max_tokens": int(data.get("max_tokens", 2000))
     }
     if "configs" not in config:
         config["configs"] = []
     config["configs"].append(new_config)
+
+    if not config.get("default"):
+        config["default"] = new_config
+
     save_ai_api_config(config)
-    log_activity(username, "添加新的AI API配置")
+    log_activity(username, "添加AI API配置", {"name": new_config["name"]})
     return JSONResponse({"ok": True, "message": "配置已添加", "config": new_config})
+
+# 管理员编辑API配置
+@app.put("/api/admin/ai-api/config/{config_id}")
+async def edit_ai_api_config(config_id: str, request: Request, data: dict = Body(...)):
+    session_id = request.cookies.get("session_id")
+    username = active_sessions.get(session_id)
+    if not username or users.get(username, {}).get("role") != "admin":
+        return JSONResponse({"ok": False, "error": "权限不足"})
+
+    config = load_ai_api_config()
+    configs = config.get("configs", [])
+    target = None
+    for cfg in configs:
+        if cfg.get("id") == config_id:
+            target = cfg
+            break
+    if not target:
+        return JSONResponse({"ok": False, "error": "配置不存在"})
+
+    target["name"] = data.get("name", target.get("name", ""))
+    target["provider"] = data.get("provider", target.get("provider", "custom"))
+    if data.get("api_key"):
+        target["api_key"] = data["api_key"]
+    target["base_url"] = data.get("base_url", target.get("base_url", ""))
+    target["model"] = data.get("model", target.get("model", ""))
+    target["temperature"] = float(data.get("temperature", target.get("temperature", 0.7)))
+    target["max_tokens"] = int(data.get("max_tokens", target.get("max_tokens", 2000)))
+
+    save_ai_api_config(config)
+    log_activity(username, "编辑AI API配置", {"name": target["name"]})
+    return JSONResponse({"ok": True, "message": "配置已更新", "config": target})
+
+# 管理员设为默认
+@app.post("/api/admin/ai-api/config/{config_id}/set-default")
+async def set_default_ai_api_config(config_id: str, request: Request):
+    session_id = request.cookies.get("session_id")
+    username = active_sessions.get(session_id)
+    if not username or users.get(username, {}).get("role") != "admin":
+        return JSONResponse({"ok": False, "error": "权限不足"})
+
+    config = load_ai_api_config()
+    configs = config.get("configs", [])
+    target = None
+    for cfg in configs:
+        if cfg.get("id") == config_id:
+            target = cfg
+            break
+    if not target:
+        return JSONResponse({"ok": False, "error": "配置不存在"})
+
+    config["default"] = target
+    save_ai_api_config(config)
+    log_activity(username, "设置默认AI API配置", {"name": target["name"]})
+    return JSONResponse({"ok": True, "message": f'已将「{target["name"]}」设为默认'})
 
 # 管理员删除API配置
 @app.delete("/api/admin/ai-api/config/{config_id}")
@@ -2256,13 +2463,159 @@ async def delete_ai_api_config(config_id: str, request: Request):
     username = active_sessions.get(session_id)
     if not username or users.get(username, {}).get("role") != "admin":
         return JSONResponse({"ok": False, "error": "权限不足"})
-    
+
     config = load_ai_api_config()
-    if "configs" in config:
-        config["configs"] = [cfg for cfg in config["configs"] if cfg.get("id") != config_id]
+    configs = config.get("configs", [])
+    deleted_name = None
+    new_configs = []
+    for cfg in configs:
+        if cfg.get("id") == config_id:
+            deleted_name = cfg.get("name")
+        else:
+            new_configs.append(cfg)
+    config["configs"] = new_configs
+
+    if config.get("default", {}).get("id") == config_id:
+        if new_configs:
+            config["default"] = new_configs[0]
+        else:
+            config["default"] = None
+
     save_ai_api_config(config)
-    log_activity(username, "删除AI API配置")
+    log_activity(username, "删除AI API配置", {"name": deleted_name})
     return JSONResponse({"ok": True, "message": "配置已删除"})
+
+# 测试API连通性（管理员和用户都可以用）
+@app.post("/api/admin/ai-api/config/test")
+async def test_ai_api_connection(request: Request, data: dict = Body(...)):
+    session_id = request.cookies.get("session_id")
+    username = active_sessions.get(session_id)
+    if not username:
+        return JSONResponse({"ok": False, "error": "请先登录"})
+
+    base_url = data.get("base_url", "").strip()
+    api_key = data.get("api_key", "").strip()
+    model_name = data.get("model", "").strip()
+
+    if not base_url:
+        return JSONResponse({"ok": False, "error": "API地址不能为空"})
+    if not api_key:
+        return JSONResponse({"ok": False, "error": "API密钥不能为空"})
+    if not model_name:
+        return JSONResponse({"ok": False, "error": "模型名称不能为空"})
+
+    import urllib.request
+    import urllib.error
+    import ssl
+    import json
+
+    test_url = base_url.rstrip("/")
+    if not test_url.endswith("/chat/completions"):
+        test_url += "/chat/completions"
+
+    test_payload = {
+        "model": model_name,
+        "messages": [{"role": "user", "content": "你好，请用一句话介绍你自己"}],
+        "max_tokens": 50,
+        "temperature": 0.7
+    }
+
+    result_data = {
+        "ok": False,
+        "url": base_url,
+        "model": model_name,
+        "latency_ms": 0,
+        "response_preview": "",
+        "error_detail": ""
+    }
+
+    try:
+        import time
+        start_time = time.time()
+
+        req_data = json.dumps(test_payload).encode("utf-8")
+        req = urllib.request.Request(
+            test_url,
+            data=req_data,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}"
+            },
+            method="POST"
+        )
+
+        ctx = ssl.create_default_context()
+        with urllib.request.urlopen(req, timeout=15, context=ctx) as resp:
+            elapsed_ms = int((time.time() - start_time) * 1000)
+            result_data["latency_ms"] = elapsed_ms
+            body = resp.read().decode("utf-8")
+            resp_json = json.loads(body)
+
+            if "choices" in resp_json and len(resp_json["choices"]) > 0:
+                content = resp_json["choices"][0].get("message", {}).get("content", "")
+                result_data["ok"] = True
+                result_data["response_preview"] = content[:100] + ("..." if len(content) > 100 else "")
+                result_data["message"] = f"连接成功！响应时间 {elapsed_ms}ms"
+            elif "error" in resp_json:
+                err = resp_json["error"]
+                err_msg = err.get("message", json.dumps(err, ensure_ascii=False))
+                result_data["error_detail"] = err_msg
+                result_data["message"] = f"API返回错误：{err_msg[:200]}"
+            else:
+                result_data["error_detail"] = body[:300]
+                result_data["message"] = f"API响应格式异常：{body[:200]}"
+
+    except urllib.error.HTTPError as e:
+        elapsed_ms = int((time.time() - start_time) * 1000)
+        result_data["latency_ms"] = elapsed_ms
+        err_body = ""
+        try:
+            err_body = e.read().decode("utf-8")[:500]
+        except:
+            pass
+        status_map = {
+            401: "认证失败(401)：API密钥错误或已过期",
+            403: "权限不足(403)：该密钥无权访问此接口",
+            404: "地址不存在(404)：请检查API地址是否正确",
+            429: "请求过于频繁(429)：已达速率限制",
+            500: "服务器内部错误(500)：API服务商异常",
+            502: "网关错误(502)：API服务不可用",
+            503: "服务不可用(503)：API服务暂时过载",
+        }
+        msg = status_map.get(e.code, f"HTTP错误({e.code})")
+        detail = err_body if err_body else str(e)
+        result_data["error_detail"] = detail
+        result_data["message"] = msg + (" - " + detail[:150] if detail else "")
+
+    except urllib.error.URLError as e:
+        reason = str(e.reason)
+        if "Connection refused" in reason:
+            result_data["message"] = "连接被拒绝：目标服务器拒绝连接，请检查API地址和端口是否正确"
+        elif "Name or service not known" in reason or "getaddrinfo failed" in reason:
+            result_data["message"] = "DNS解析失败：无法解析域名，请检查API地址是否正确"
+        elif "timed out" in reason.lower():
+            result_data["message"] = "连接超时：无法在规定时间内连接到服务器"
+        elif "SSL" in reason:
+            result_data["message"] = f"SSL证书错误：{reason}"
+        else:
+            result_data["message"] = f"网络连接失败：{reason}"
+        result_data["error_detail"] = reason
+
+    except Exception as e:
+        elapsed_ms = int((time.time() - start_time) * 1000)
+        result_data["latency_ms"] = elapsed_ms
+        err_msg = str(e)
+        if "timed out" in err_msg.lower():
+            result_data["message"] = "请求超时：服务器响应时间过长（>15秒），可能是网络问题或API服务繁忙"
+        else:
+            result_data["message"] = f"测试失败：{err_msg[:200]}"
+        result_data["error_detail"] = err_msg
+
+    log_activity(username, "测试AI API连接", {
+        "model": model_name, "ok": result_data["ok"],
+        "latency": result_data["latency_ms"]
+    })
+    return JSONResponse(result_data)
 
 # 用户获取API配置（优先自己的，然后是默认的）
 @app.get("/api/user/ai-api/config")
@@ -2397,6 +2750,7 @@ async def add_default_model(request: Request, data: dict = Body(...)):
     feature = data.get("feature")
     name = data.get("name")
     path = data.get("path")
+    arch = data.get("arch", "")
     if not feature or not name or not path:
         return JSONResponse({"ok": False, "error": "参数不完整"})
     
@@ -2407,6 +2761,7 @@ async def add_default_model(request: Request, data: dict = Body(...)):
         "id": model_id,
         "name": name,
         "path": path,
+        "arch": arch,
         "is_default": len(model_data["default_models"][feature]) == 0,
         "created_by": username,
         "created_at": time.time()
@@ -2415,7 +2770,25 @@ async def add_default_model(request: Request, data: dict = Body(...)):
     model_data["default_models"][feature].append(new_model)
     save_model_management(model_data)
     log_activity(username, f"添加默认模型: {name} 到 {feature}")
-    return JSONResponse({"ok": True, "model": new_model, "message": "模型已添加"})
+    
+    global MODEL_CHANGE_TIMESTAMP
+    MODEL_CHANGE_TIMESTAMP = time.time()
+    
+    # 立即尝试加载模型
+    load_success = False
+    load_error = ""
+    try:
+        load_success, load_error = load_single_model(feature, path, arch=arch)
+    except Exception as e:
+        load_error = str(e)
+        print(f"[WARNING] 添加模型时预加载失败 {path}: {e}")
+    
+    if load_success:
+        message = "模型已添加并加载成功（所有用户都可以使用）"
+    else:
+        message = f"模型已记录，但加载失败：{load_error}。用户选择此模型时将无法使用，请检查文件路径和模型类型。"
+    
+    return JSONResponse({"ok": True, "model": new_model, "message": message, "load_success": load_success, "load_error": load_error})
 
 # 管理员修改默认模型
 @app.put("/api/admin/models/default/{model_id}")
@@ -2514,11 +2887,15 @@ async def delete_default_model(model_id: str, request: Request):
     model_data = load_model_management()
     deleted = False
     deleted_name = ""
+    deleted_feature = ""
+    deleted_path = ""
     
     for feature in model_data["default_models"]:
         for i, model in enumerate(model_data["default_models"][feature]):
             if model["id"] == model_id:
                 deleted_name = model["name"]
+                deleted_feature = feature
+                deleted_path = model["path"]
                 model_data["default_models"][feature].pop(i)
                 deleted = True
                 # 如果删除的是默认模型，设置第一个为默认
@@ -2531,6 +2908,15 @@ async def delete_default_model(model_id: str, request: Request):
     if deleted:
         save_model_management(model_data)
         log_activity(username, f"删除默认模型: {deleted_name}")
+        
+        global MODEL_CHANGE_TIMESTAMP
+        MODEL_CHANGE_TIMESTAMP = time.time()
+        
+        # 从 all_models 缓存里也删除
+        if deleted_feature in all_models and deleted_path in all_models[deleted_feature]:
+            del all_models[deleted_feature][deleted_path]
+            print(f"[INFO] 从缓存中删除模型: {deleted_path}")
+        
         return JSONResponse({"ok": True, "message": "模型已删除"})
     return JSONResponse({"ok": False, "error": "模型不存在"})
 
@@ -2563,152 +2949,7 @@ async def set_default_model(model_id: str, request: Request):
         return JSONResponse({"ok": True, "message": "已设置为默认模型"})
     return JSONResponse({"ok": False, "error": "模型不存在"})
 
-# 用户获取模型列表（默认模型 + 用户自定义模型）
-@app.get("/api/user/models")
-async def get_user_models(request: Request):
-    session_id = request.cookies.get("session_id")
-    username = active_sessions.get(session_id)
-    if not username:
-        return JSONResponse({"ok": False, "error": "请先登录"})
-    
-    model_data = load_model_management()
-    user_models = model_data["user_models"].get(username, {})
-    
-    result = {}
-    for feature in ["feature1", "feature2", "feature3_strength", "feature3_recommend"]:
-        result[feature] = {
-            "default_models": model_data["default_models"].get(feature, []),
-            "user_models": user_models.get(feature, [])
-        }
-    
-    return JSONResponse({"ok": True, "data": result})
-
-# 用户添加自定义模型
-@app.post("/api/user/models")
-async def add_user_model(request: Request, data: dict = Body(...)):
-    session_id = request.cookies.get("session_id")
-    username = active_sessions.get(session_id)
-    if not username:
-        return JSONResponse({"ok": False, "error": "请先登录"})
-    
-    feature = data.get("feature")
-    name = data.get("name")
-    path = data.get("path")
-    if not feature or not name or not path:
-        return JSONResponse({"ok": False, "error": "参数不完整"})
-    
-    model_data = load_model_management()
-    if username not in model_data["user_models"]:
-        model_data["user_models"][username] = {"feature1": [], "feature2": [], "feature3_strength": [], "feature3_recommend": []}
-    
-    model_id = f"user_{username}_{int(time.time())}"
-    new_model = {
-        "id": model_id,
-        "name": name,
-        "path": path,
-        "is_default": len(model_data["user_models"][username][feature]) == 0,
-        "created_at": time.time()
-    }
-    
-    model_data["user_models"][username][feature].append(new_model)
-    save_model_management(model_data)
-    log_activity(username, f"添加自定义模型: {name} 到 {feature}")
-    return JSONResponse({"ok": True, "model": new_model, "message": "模型已添加"})
-
-# 用户编辑自定义模型
-@app.put("/api/user/models/{model_id}")
-async def edit_user_model(model_id: str, request: Request, data: dict = Body(...)):
-    session_id = request.cookies.get("session_id")
-    username = active_sessions.get(session_id)
-    if not username:
-        return JSONResponse({"ok": False, "error": "请先登录"})
-    
-    model_data = load_model_management()
-    if username not in model_data["user_models"]:
-        return JSONResponse({"ok": False, "error": "模型不存在"})
-    
-    found = False
-    for feature in model_data["user_models"][username]:
-        for model in model_data["user_models"][username][feature]:
-            if model["id"] == model_id:
-                if "name" in data:
-                    model["name"] = data["name"]
-                if "path" in data:
-                    model["path"] = data["path"]
-                found = True
-                break
-        if found:
-            break
-    
-    if found:
-        save_model_management(model_data)
-        log_activity(username, f"编辑自定义模型: {model_id}")
-        return JSONResponse({"ok": True, "message": "模型已更新"})
-    return JSONResponse({"ok": False, "error": "模型不存在"})
-
-# 用户删除自定义模型
-@app.delete("/api/user/models/{model_id}")
-async def delete_user_model(model_id: str, request: Request):
-    session_id = request.cookies.get("session_id")
-    username = active_sessions.get(session_id)
-    if not username:
-        return JSONResponse({"ok": False, "error": "请先登录"})
-    
-    model_data = load_model_management()
-    if username not in model_data["user_models"]:
-        return JSONResponse({"ok": False, "error": "模型不存在"})
-    
-    deleted = False
-    deleted_name = ""
-    for feature in model_data["user_models"][username]:
-        for i, model in enumerate(model_data["user_models"][username][feature]):
-            if model["id"] == model_id:
-                deleted_name = model["name"]
-                model_data["user_models"][username][feature].pop(i)
-                deleted = True
-                # 如果删除的是用户默认模型，设置第一个为默认
-                if model["is_default"] and len(model_data["user_models"][username][feature]) > 0:
-                    model_data["user_models"][username][feature][0]["is_default"] = True
-                break
-        if deleted:
-            break
-    
-    if deleted:
-        save_model_management(model_data)
-        log_activity(username, f"删除自定义模型: {deleted_name}")
-        return JSONResponse({"ok": True, "message": "模型已删除"})
-    return JSONResponse({"ok": False, "error": "模型不存在"})
-
-# 用户设置自定义模型为默认
-@app.put("/api/user/models/{model_id}/set-default")
-async def set_user_default_model(model_id: str, request: Request):
-    session_id = request.cookies.get("session_id")
-    username = active_sessions.get(session_id)
-    if not username:
-        return JSONResponse({"ok": False, "error": "请先登录"})
-    
-    model_data = load_model_management()
-    if username not in model_data["user_models"]:
-        return JSONResponse({"ok": False, "error": "模型不存在"})
-    
-    found = False
-    for feature in model_data["user_models"][username]:
-        for model in model_data["user_models"][username][feature]:
-            if model["id"] == model_id:
-                # 清除同模块其他模型的默认标记
-                for m in model_data["user_models"][username][feature]:
-                    m["is_default"] = False
-                model["is_default"] = True
-                found = True
-                break
-        if found:
-            break
-    
-    if found:
-        save_model_management(model_data)
-        log_activity(username, f"设置自定义模型为默认: {model_id}")
-        return JSONResponse({"ok": True, "message": "已设置为默认模型"})
-    return JSONResponse({"ok": False, "error": "模型不存在"})
+# ==================== 统计分析 API ====================
 
 # ==================== 统计分析 API ====================
 
@@ -2847,6 +3088,7 @@ async def get_detailed_stats(request: Request):
             "username": uname,
             "user_code": udata.get("user_code", ""),
             "display_name": udata.get("display_name", uname),
+            "nickname": udata.get("nickname", ""),
             "role": udata.get("role", "user"),
             "status": udata.get("status", "active"),
             "created_at": udata.get("created_at", 0),
@@ -3063,11 +3305,22 @@ async def infer_api(
         # 根据 model 参数选择对应的模型
         current_model = None
         if feature == "feature1":
-            if model != "default" and model in all_models.get("feature1", {}):
-                current_model = all_models["feature1"][model]
+            if model != "default":
+                if model in all_models.get("feature1", {}):
+                    current_model = all_models["feature1"][model]
+                else:
+                    # 尝试动态加载
+                    norm_path = normalize_model_path(model)
+                    arch = get_model_arch(model, "feature1")
+                    loaded = load_sand_model(norm_path, arch=arch)
+                    if loaded:
+                        all_models.setdefault("feature1", {})[model] = loaded
+                        current_model = loaded
+                    else:
+                        return {"ok": False, "error": f"所选模型加载失败，请确认文件路径 '{model}' 正确"}
             else:
                 current_model = model_sand
-            
+
             if current_model is None:
                 return {"ok": False, "error": "砂石模型未加载"}
             
@@ -3108,14 +3361,26 @@ async def infer_api(
             print(f"\n{'='*80}")
             print(f"开始水泥指标预测")
             print(f"{'='*80}")
-            
-            if model != "default" and model in all_models.get("feature2", {}):
-                current_model = all_models["feature2"][model]
-                print(f"  ✅ 使用用户选择的模型: {model}")
+
+            if model != "default":
+                if model in all_models.get("feature2", {}):
+                    current_model = all_models["feature2"][model]
+                    print(f"  ✅ 使用用户选择的模型: {model}")
+                else:
+                    # 尝试动态加载
+                    norm_path = normalize_model_path(model)
+                    arch = get_model_arch(model, "feature2")
+                    loaded = load_cement_model(norm_path, arch=arch)
+                    if loaded:
+                        all_models.setdefault("feature2", {})[model] = loaded
+                        current_model = loaded
+                        print(f"  ✅ 动态加载用户模型: {model}")
+                    else:
+                        return {"ok": False, "error": f"所选模型加载失败，请确认文件路径 '{model}' 正确"}
             else:
                 current_model = model_cement
                 print(f"  ✅ 使用默认模型")
-            
+
             if current_model is None:
                 return {"ok": False, "error": "水泥模型未加载"}
             
@@ -3252,10 +3517,6 @@ async def startup_event():
     load_model_config()
     load_sessions_data()
     init_model_management()
-    model_data = load_model_management()
-    for feature in model_data["default_models"]:
-        if model_data["default_models"][feature]:
-            MODELS_CONFIG[feature] = model_data["default_models"][feature]
 
 if __name__ == "__main__":
     import uvicorn

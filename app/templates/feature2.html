@@ -14,9 +14,10 @@
     </svg>
     选择模型
   </div>
-  <select id="model-select" class="form-input" style="cursor: pointer;">
+  <select id="model-select" class="form-input" style="cursor: pointer;" onchange="onModelSelect('feature2', this.value)">
     <option value="">加载中...</option>
   </select>
+  <span id="model-status" style="font-size: 12px; color: #9B8F7A;"></span>
 </div>
 
 <div class="card">
@@ -216,6 +217,8 @@
         // 如果没有模型，显示暂无模型选项
         if (models.length === 0) {
           select.innerHTML = '<option value="">暂无模型</option>';
+        } else if (select.value) {
+          onModelSelect('feature2', select.value);
         }
       }
     } catch (error) {
@@ -228,6 +231,18 @@
   
   // 初始化
   loadModelList();
+
+  async function onModelSelect(module, modelPath) {
+    const el = document.getElementById('model-status');
+    if (!modelPath) { if(el) el.textContent=''; return; }
+    if(el) el.textContent='⏳ 加载中...';
+    try {
+      const r=await fetch('/api/models/select',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({module,model_path:modelPath})});
+      const d=await r.json();
+      if(d.ok){if(el){el.textContent='✅ 已就绪';el.style.color='#22c55e';}}
+      else{if(el){el.textContent='❌ '+(d.error||'加载失败');el.style.color='#ef4444';}}
+    }catch(e){if(el){el.textContent='⚠️ 网络错误';el.style.color='#f59e0b';}}
+  }
 
   const box = document.getElementById('upload-box');
   const placeholder = document.getElementById('upload-placeholder');

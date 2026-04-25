@@ -1,0 +1,24 @@
+{
+  "default": {
+    "provider": "custom",
+    "name": "Deepseek",
+    "base_url": "https://api.deepseek.com/chat/completions",
+    "model": "deepseek-chat",
+    "temperature": 0.7,
+    "max_tokens": 2000,
+    "api_key": "sk-984fe2f9962547aeb97bcf1e426e4e76",
+    "id": "config_1777015579367"
+  },
+  "configs": [
+    {
+      "provider": "custom",
+      "name": "Deepseek",
+      "base_url": "https://api.deepseek.com/chat/completions",
+      "model": "deepseek-chat",
+      "temperature": 0.7,
+      "max_tokens": 2000,
+      "api_key": "sk-984fe2f9962547aeb97bcf1e426e4e76",
+      "id": "config_1777015579367"
+    }
+  ]
+}

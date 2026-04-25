@@ -42,15 +42,15 @@ async def login(data: dict = Body(...)):
     password = data.get("password")
     
     if not username or not password:
-        return {"ok": False, "error": "请填写用户名和密码"}
+        return {"ok": False, "error": "请填写账号和密码"}
     
     # 检查用户是否存在
     if username not in users:
-        return {"ok": False, "error": "用户名或密码错误"}
+        return {"ok": False, "error": "账号或密码错误"}
     
     # 检查密码是否正确
     if users[username] != password:
-        return {"ok": False, "error": "用户名或密码错误"}
+        return {"ok": False, "error": "账号或密码错误"}
     
     # 生成会话ID
     session_id = f"session_{int(time.time())}_{username}"
@@ -65,11 +65,11 @@ async def register(data: dict = Body(...)):
     password = data.get("password")
     
     if not username or not password:
-        return {"ok": False, "error": "请填写用户名和密码"}
+        return {"ok": False, "error": "请填写账号和密码"}
     
-    # 检查用户名是否已存在
+    # 检查账号是否已存在
     if username in users:
-        return {"ok": False, "error": "用户名已存在"}
+        return {"ok": False, "error": "账号已存在"}
     
     # 保存用户信息
     users[username] = password

@@ -1,0 +1,8 @@
+{
+  "SELECTED_MODELS": {
+    "feature1": "模型存放/trained_mobilenetv2.pth",
+    "feature3_strength": "模型存放/混凝土强度预测模型_XGBoost.pkl",
+    "feature3_recommend": "模型存放/concrete_xgb_v1.json",
+    "feature2": "模型存放/cement_model_gpu.pth"
+  }
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "sug_1776917996_admin",
+    "username": "admin",
+    "display_name": "超级管理",
+    "user_code": "00001",
+    "role": "admin",
+    "content": "提供模型",
+    "timestamp": "2026-04-23 12:19:56",
+    "replies": [
+      {
+        "admin_username": "admin",
+        "admin_display_name": "超级管理",
+        "content": "好的",
+        "timestamp": "2026-04-23 12:20:14"
+      }
+    ],
+    "status": "replied"
+  },
+  {
+    "id": "sug_1776798337_1",
+    "username": "1",
+    "display_name": "100001",
+    "user_code": "00001",
+    "role": "user",
+    "content": "1111",
+    "timestamp": "2026-04-22 03:05:37",
+    "replies": [
+      {
+        "admin_username": "admin",
+        "admin_display_name": "管理员00001",
+        "content": "111",
+        "timestamp": "2026-04-22 03:06:08"
+      },
+      {
+        "admin_username": "admin",
+        "admin_display_name": "管理员00001",
+        "content": "2222",
+        "timestamp": "2026-04-22 03:25:34"
+      }
+    ],
+    "status": "replied"
+  }
+]

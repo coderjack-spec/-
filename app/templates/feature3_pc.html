@@ -22,15 +22,21 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="form-group">
           <label class="form-label">强度预测模型</label>
-          <select id="strength-model-select" class="form-input">
-            <option value="">请选择模型</option>
-          </select>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <select id="strength-model-select" class="form-input" style="flex: 1;" onchange="onModelSelect('feature3_strength', this.value, 'strength-status')">
+              <option value="">请选择模型</option>
+            </select>
+            <span id="strength-status" style="font-size: 12px; white-space: nowrap; color: #9B8F7A;"></span>
+          </div>
         </div>
         <div class="form-group">
           <label class="form-label">配比推荐模型</label>
-          <select id="recommend-model-select" class="form-input">
-            <option value="">请选择模型</option>
-          </select>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <select id="recommend-model-select" class="form-input" style="flex: 1;" onchange="onModelSelect('feature3_recommend', this.value, 'recommend-status')">
+              <option value="">请选择模型</option>
+            </select>
+            <span id="recommend-status" style="font-size: 12px; white-space: nowrap; color: #9B8F7A;"></span>
+          </div>
         </div>
       </div>
     </div>
@@ -46,9 +52,15 @@
   </div>
 
   <!-- 单条预测 -->
-  <div id="content-single" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div id="content-single" style="display: flex; flex-direction: column; gap: 24px;">
+    <style>
+      @media (min-width: 1024px) {
+        #content-single { flex-direction: row !important; }
+        #content-recommend { flex-direction: row !important; }
+      }
+    </style>
     <!-- 左侧：参数输入 -->
-    <div class="lg:col-span-2">
+    <div style="flex: 2;">
       <div class="card">
         <div class="card-title">参数输入</div>
         <div class="card-body">
@@ -113,7 +125,7 @@
     </div>
 
     <!-- 右侧：结果显示 -->
-    <div class="lg:col-span-1">
+    <div style="flex: 1;">
       <div class="card">
         <div class="card-title">预测结果</div>
         <div class="card-body">
@@ -274,11 +286,10 @@
   </div>
 
   <!-- 智能配比推荐 -->
-  <div id="content-recommend" style="display: none; margin-top: 24px;">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- 左侧：参数输入 -->
-      <div class="lg:col-span-2">
-        <div class="card">
+  <div id="content-recommend" style="display: none; margin-top: 24px; flex-direction: column; gap: 24px;">
+    <!-- 左侧：参数输入 -->
+    <div style="flex: 2;">
+      <div class="card">
           <div class="card-title">参数设置</div>
           <div class="card-body">
             <div class="form-group">
@@ -336,7 +347,7 @@
     </div>
 
     <!-- 右侧：推荐结果 -->
-    <div class="lg:col-span-1">
+    <div style="flex: 1;">
       <div class="card">
         <div class="card-title">推荐方案</div>
           <div class="card-body">
@@ -474,44 +485,69 @@
       try {
         const response = await fetch('/api/models/config');
         const data = await response.json();
-        
+
         if (data.ok) {
           const strengthModels = data.config['feature3_strength'] || [];
           const recommendModels = data.config['feature3_recommend'] || [];
-          
+
           const strengthSelect = document.getElementById('strength-model-select');
           const recommendSelect = document.getElementById('recommend-model-select');
-          
-          // 清空
+
           strengthSelect.innerHTML = '<option value="">请选择模型</option>';
           recommendSelect.innerHTML = '<option value="">请选择模型</option>';
-          
-          // 添加选项
+
           strengthModels.forEach(model => {
             const option = document.createElement('option');
             option.value = model.path;
             option.textContent = model.name;
             strengthSelect.appendChild(option);
           });
-          
+
           recommendModels.forEach(model => {
             const option = document.createElement('option');
             option.value = model.path;
             option.textContent = model.name;
             recommendSelect.appendChild(option);
           });
-          
-          // 如果没有模型，显示暂无模型选项
+
           if (strengthModels.length === 0) {
             strengthSelect.innerHTML = '<option value="">暂无模型</option>';
+          } else if (strengthSelect.value) {
+            onModelSelect('feature3_strength', strengthSelect.value, 'strength-status');
           }
-          
+
           if (recommendModels.length === 0) {
             recommendSelect.innerHTML = '<option value="">暂无模型</option>';
+          } else if (recommendSelect.value) {
+            onModelSelect('feature3_recommend', recommendSelect.value, 'recommend-status');
           }
         }
       } catch (error) {
         console.error('加载模型列表失败:', error);
+      }
+    }
+
+    async function onModelSelect(module, modelPath, statusId) {
+      const statusEl = document.getElementById(statusId);
+      if (!modelPath) { if (statusEl) statusEl.textContent = ''; return; }
+      if (statusEl) statusEl.textContent = '⏳ 加载中...';
+      try {
+        const resp = await fetch('/api/models/select', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ module, model_path: modelPath })
+        });
+        const result = await resp.json();
+        if (result.ok) {
+          if (statusEl) statusEl.textContent = '✅ 已就绪';
+          if (statusEl) statusEl.style.color = '#22c55e';
+        } else {
+          if (statusEl) statusEl.textContent = '❌ ' + (result.error || '加载失败');
+          if (statusEl) statusEl.style.color = '#ef4444';
+        }
+      } catch(e) {
+        if (statusEl) statusEl.textContent = '⚠️ 网络错误';
+        if (statusEl) statusEl.style.color = '#f59e0b';
       }
     }
     
@@ -603,7 +639,11 @@
       document.getElementById('tab-recommend').style.color = '#64748b';
       
       // 显示选中的内容
-      document.getElementById('content-' + tab).style.display = 'grid';
+      if (tab === 'single' || tab === 'recommend') {
+        document.getElementById('content-' + tab).style.display = 'block';
+      } else {
+        document.getElementById('content-' + tab).style.display = 'block';
+      }
       
       // 设置选中标签样式
       document.getElementById('tab-' + tab).style.borderBottom = '3px solid #2563eb';
