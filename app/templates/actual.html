@@ -13,86 +13,147 @@
     </div>
   </div>
 
-  <!-- 左右布局 -->
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" style="margin-top: 24px;">
-    <!-- 左侧：批次选择 -->
-    <div>
-      <div class="card">
-        <div class="card-title">选择批次</div>
-        <div class="card-body">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6" style="margin-bottom: 16px;">
-            <div class="form-group">
-              <label class="form-label">项目名称</label>
-              <input type="text" id="act-filter-project" class="form-input" placeholder="关键词搜索" oninput="applyActualFilter()">
-            </div>
-            <div class="form-group">
-              <label class="form-label">状态</label>
-              <select id="act-filter-status" class="form-input" onchange="applyActualFilter()">
-                <option value="">全部状态</option>
-                <option value="录入中">录入中</option>
-                <option value="检测中">检测中</option>
-                <option value="预测中">预测中</option>
-                <option value="实测完成">实测完成</option>
-              </select>
-            </div>
+  <!-- 主布局（等高） -->
+  <div style="display: flex; gap: 24px; margin-top: 24px; height: calc(100vh - 220px);">
+
+    <!-- 左侧：批次列表（占据更多空间） -->
+    <div style="flex: 1 1 60%; display: flex; flex-direction: column; min-width: 0;">
+      <div class="card" style="flex: 1 1 auto; display: flex; flex-direction: column; overflow: hidden;">
+        <div class="card-title" style="flex-shrink: 0; display: flex; align-items: center; gap: 12px;">
+          <span>📋 批次列表</span>
+          <span id="batch-count-badge" style="background: #E9E3D5; color: #6B5D47; padding: 2px 10px; border-radius: 10px; font-size: 12px;">0 条</span>
+        </div>
+
+        <!-- 筛选栏 -->
+        <div style="padding: 12px 16px; border-bottom: 1px solid #E9E3D5; background: #FBF8F0; display: flex; gap: 12px; flex-shrink: 0;">
+          <input type="text" id="act-filter-project" class="form-input" placeholder="搜索项目名称..." style="flex: 1;" oninput="applyActualFilter()">
+          <select id="act-filter-status" class="form-input" style="width: 130px;" onchange="applyActualFilter()">
+            <option value="">全部状态</option>
+            <option value="录入中">录入中</option>
+            <option value="检测中">检测中</option>
+            <option value="预测中">预测中</option>
+            <option value="实测完成">实测完成</option>
+          </select>
+        </div>
+
+        <!-- 批次列表内容 -->
+        <div id="act-batch-list" style="flex: 1 1 auto; overflow-y: auto; padding: 12px 16px;">
+          <p style="color: #94a3b8; text-align: center; padding: 40px 0;">暂无批次数据</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧：数据录入面板（固定宽度） -->
+    <div style="flex: 0 0 420px; display: flex; flex-direction: column;">
+      <div class="card" style="flex: 1 1 auto; display: flex; flex-direction: column; overflow: hidden;">
+        <div class="card-title" style="flex-shrink: 0;">✏️ 录入实测强度</div>
+
+        <div class="card-body" style="flex: 1 1 auto; overflow-y: auto; padding: 20px;">
+
+          <!-- 未选择批次时的提示 -->
+          <div id="no-selection-hint" style="text-align: center; padding: 40px 20px;">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#D4A853" stroke-width="1.5" style="margin: 0 auto 16px;">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 16v-4M12 8h.01"/>
+            </svg>
+            <p style="color: #6B5D47; font-size: 14px; margin-bottom: 8px;">请先从左侧选择一个批次</p>
+            <p style="color: #94a3b8; font-size: 12px;">点击左侧列表中的任意批次卡片</p>
           </div>
-          
-          <div id="act-batch-list" style="max-height: 400px; overflow-y: auto; padding: 4px;">
-            <p style="color: #94a3b8; text-align: center;">暂无批次</p>
+
+          <!-- 选择批次后的表单 -->
+          <div id="selection-form" style="display: none;">
+
+            <!-- 批次信息展示 -->
+            <div style="padding: 16px; background: linear-gradient(135deg, #FEF9E7 0%, #F8EAD0 100%); border-radius: 10px; border: 1px solid #E9E3D5; margin-bottom: 20px;">
+              <h4 style="color: #2D2518; font-weight: 600; font-size: 13px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                <span>📝</span> 批次信息
+              </h4>
+              <div style="display: grid; grid-template-columns: 1fr; gap: 8px; font-size: 13px;">
+                <div><strong style="color: #6B5D47;">项目：</strong><span id="act-info-project" style="color: #2D2518;">-</span></div>
+                <div><strong style="color: #6B5D47;">部位：</strong><span id="act-info-location" style="color: #2D2518;">-</span></div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div><strong style="color: #6B5D47;">状态：</strong><span id="act-info-status" style="color: #2D2518;">-</span></div>
+                  <span id="act-info-prediction" style="display: none; font-size: 11px; color: #2563EB; background: #DBEAFE; padding: 2px 8px; border-radius: 4px;"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 强度输入表单 -->
+            <form id="actual-form">
+              <h4 style="color: #2D2518; font-weight: 600; font-size: 13px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                <span>📊</span> 实测强度 (MPa)
+              </h4>
+
+              <div style="display: flex; flex-direction: column; gap: 14px;">
+                <!-- 3天强度 -->
+                <div style="padding: 14px; background: #FFFFFF; border: 1px solid #E9E3D5; border-radius: 8px;">
+                  <label style="font-size: 12px; color: #6B5D47; font-weight: 500; display: block; margin-bottom: 6px;">⏱️ 3天强度</label>
+                  <input type="number" id="actual-3" class="form-input" placeholder="输入3天抗压强度值" step="0.1">
+                </div>
+
+                <!-- 7天强度 -->
+                <div style="padding: 14px; background: #FFFFFF; border: 1px solid #E9E3D5; border-radius: 8px;">
+                  <label style="font-size: 12px; color: #6B5D47; font-weight: 500; display: block; margin-bottom: 6px;">📅 7天强度</label>
+                  <input type="number" id="actual-7" class="form-input" placeholder="输入7天抗压强度值" step="0.1">
+                </div>
+
+                <!-- 28天强度（重点标注） -->
+                <div style="padding: 14px; background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%); border: 2px solid #059669; border-radius: 8px;">
+                  <label style="font-size: 12px; color: #065F46; font-weight: 600; display: block; margin-bottom: 6px;">⭐ 28天强度（标准龄期）</label>
+                  <input type="number" id="actual-28" class="form-input" placeholder="输入28天抗压强度值" step="0.1" style="border-color: #059669; font-weight: 600;">
+                </div>
+              </div>
+
+              <!-- 操作按钮 -->
+              <div style="margin-top: 24px; display: flex; gap: 10px;">
+                <button type="button" class="btn btn-secondary" style="flex: 1; padding: 12px;" onclick="resetForm()">重置</button>
+                <button type="button" class="btn btn-primary" style="flex: 1; padding: 12px;" onclick="saveActualResult()">💾 保存数据</button>
+              </div>
+            </form>
+
           </div>
         </div>
       </div>
     </div>
-    
-    <!-- 右侧：数据录入 -->
-    <div>
-      <div class="card">
-        <div class="card-title">录入实测强度</div>
-        <div class="card-body">
-          <div id="act-batch-info" style="display: none; margin-bottom: 16px; padding: 12px; background: #FEF9E7; border: 1px solid #E9E3D5; border-radius: 8px;">
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
-              <div style="font-size: 13px; color: #6B5D47;">项目名称：<span id="act-info-project" style="font-weight: 600; color: #2D2518;">-</span></div>
-              <div style="font-size: 13px; color: #6B5D47;">施工部位：<span id="act-info-location" style="font-weight: 600; color: #2D2518;">-</span></div>
-              <div style="font-size: 13px; color: #6B5D47;">当前状态：<span id="act-info-status" style="font-weight: 600; color: #2D2518;">-</span></div>
-            </div>
-          </div>
-          
-          <form id="actual-form">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div class="form-group">
-                <label class="form-label">3天强度</label>
-                <input type="number" id="actual-3" class="form-input" placeholder="MPa" step="0.1">
-              </div>
-              <div class="form-group">
-                <label class="form-label">7天强度</label>
-                <input type="number" id="actual-7" class="form-input" placeholder="MPa" step="0.1">
-              </div>
-              <div class="form-group">
-                <label class="form-label">28天强度</label>
-                <input type="number" id="actual-28" class="form-input" placeholder="MPa" step="0.1">
-              </div>
-            </div>
-            
-            <div class="line-divider" style="margin: 20px 0;"></div>
-            
-            <div style="display: flex; gap: 10px;">
-              <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="resetForm()">重置</button>
-              <button type="button" class="btn btn-primary" style="flex: 1;" onclick="saveActualResult()">保存</button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
+
   </div>
+
+  <style>
+    .batch-card {
+      padding: 14px 16px;
+      background: #FFFFFF;
+      border: 2px solid #E9E3D5;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .batch-card:hover {
+      border-color: #D4A853;
+      background: #FEF9E7;
+    }
+
+    .batch-card.selected {
+      border-color: #D4A853 !important;
+      background: linear-gradient(135deg, #FEF9E7 0%, #FDF6E8 100%) !important;
+      box-shadow: 0 4px 12px rgba(212, 168, 83, 0.2);
+    }
+
+    .batch-card.selected:hover {
+      border-color: #D4A853 !important;
+      background: linear-gradient(135deg, #FEF9E7 0%, #FDF6E8 100%) !important;
+    }
+  </style>
 
   <script>
     let currentBatches = [];
     let selectedBatchId = null;
-    
+
     document.addEventListener('DOMContentLoaded', function() {
       loadBatches();
     });
-    
+
     async function loadBatches() {
       try {
         const response = await fetch('/api/batches');
@@ -105,86 +166,108 @@
         console.error('加载批次失败:', error);
       }
     }
-    
+
     function applyActualFilter() {
       const container = document.getElementById('act-batch-list');
       const projectFilter = document.getElementById('act-filter-project').value.toLowerCase();
       const statusFilter = document.getElementById('act-filter-status').value;
-      
+
       let filtered = [...currentBatches];
-      
+
       if (projectFilter) {
-        filtered = filtered.filter(batch => 
+        filtered = filtered.filter(batch =>
           (batch.project_name || '').toLowerCase().includes(projectFilter) ||
           (batch.location || '').toLowerCase().includes(projectFilter)
         );
       }
-      
+
       if (statusFilter) {
         filtered = filtered.filter(batch => batch.status === statusFilter);
       }
-      
+
+      // 更新计数徽章
+      document.getElementById('batch-count-badge').textContent = filtered.length + ' 条';
+
       const sorted = filtered.sort((a, b) => b.created_at - a.created_at);
-      
+
       if (sorted.length === 0) {
-        container.innerHTML = '<p style="color: #94a3b8; text-align: center;">暂无匹配批次</p>';
+        container.innerHTML = '<p style="color: #94a3b8; text-align: center; padding: 40px 0;">暂无匹配批次</p>';
         return;
       }
-      
+
       container.innerHTML = sorted.map(batch => `
-        <div style="padding: 12px; background: #FBF8F0; border: 1px solid #E9E3D5; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; ${selectedBatchId === batch.id ? 'border-color: #D4A853; background: #FEF9E7;' : ''}" onclick="selectBatch('${batch.id}')">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div>
-              <div style="font-weight: 600; color: #2D2518;">${batch.project_name || '未命名项目'}</div>
-              <div style="font-size: 13px; color: #6B5D47;">${batch.location || '未设置部位'}</div>
+        <div class="batch-card ${selectedBatchId === batch.id ? 'selected' : ''}" onclick="selectBatch('${batch.id}')">
+          <div style="display: flex; justify-content: space-between; align-items: start;">
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-weight: 600; color: #2D2518; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${batch.project_name || '未命名项目'}</div>
+              <div style="font-size: 12px; color: #6B5D47; margin-bottom: 6px;">${batch.location || '未设置部位'}</div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <span style="display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 500; ${getStatusStyle(batch.status)}">${batch.status || '录入中'}</span>
+                ${batch.prediction?.strength_pred ? `<span style="font-size: 11px; color: #2563EB;">预测: ${batch.prediction.strength_pred.toFixed(1)} MPa</span>` : ''}
+                ${batch.actual_test?.strength_28 ? `<span style="font-size: 11px; color: #059669; font-weight: 600;">实测: ${batch.actual_test.strength_28.toFixed(1)} MPa</span>` : ''}
+              </div>
             </div>
-            <span style="padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; ${getStatusStyle(batch.status)}">${batch.status || '录入中'}</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${selectedBatchId === batch.id ? '#D4A853' : '#94a3b8'}" stroke-width="2" style="flex-shrink: 0; margin-left: 12px; margin-top: 2px;">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
           </div>
-          ${batch.prediction?.strength_pred ? `<div style="margin-top: 6px; font-size: 12px; color: #877463;">预测强度: ${batch.prediction.strength_pred.toFixed(1)} MPa</div>` : ''}
         </div>
       `).join('');
     }
-    
+
     function selectBatch(batchId) {
       selectedBatchId = batchId;
       const batch = currentBatches.find(b => b.id === batchId);
       if (!batch) return;
-      
-      const infoDiv = document.getElementById('act-batch-info');
-      infoDiv.style.display = 'block';
-      
+
+      // 显示表单，隐藏提示
+      document.getElementById('no-selection-hint').style.display = 'none';
+      document.getElementById('selection-form').style.display = 'block';
+
+      // 填充批次信息
       document.getElementById('act-info-project').textContent = batch.project_name || '-';
       document.getElementById('act-info-location').textContent = batch.location || '-';
       document.getElementById('act-info-status').textContent = batch.status || '-';
-      
+
+      // 显示预测值（如果有）
+      const predEl = document.getElementById('act-info-prediction');
+      if (batch.prediction?.strength_pred) {
+        predEl.style.display = 'inline-block';
+        predEl.textContent = '预测: ' + batch.prediction.strength_pred.toFixed(1) + ' MPa';
+      } else {
+        predEl.style.display = 'none';
+      }
+
+      // 预填充已有数据
       document.getElementById('actual-3').value = batch.actual_test?.strength_3 || '';
       document.getElementById('actual-7').value = batch.actual_test?.strength_7 || '';
       document.getElementById('actual-28').value = batch.actual_test?.strength_28 || '';
-      
+
+      // 刷新列表以高亮选中项
       applyActualFilter();
     }
-    
+
     function resetForm() {
       document.getElementById('actual-3').value = '';
       document.getElementById('actual-7').value = '';
       document.getElementById('actual-28').value = '';
     }
-    
+
     async function saveActualResult() {
       if (!selectedBatchId) {
-        alert('请先选择批次');
+        alert('请先从左侧选择一个批次');
         return;
       }
-      
+
       const s3 = document.getElementById('actual-3').value ? parseFloat(document.getElementById('actual-3').value) : null;
       const s7 = document.getElementById('actual-7').value ? parseFloat(document.getElementById('actual-7').value) : null;
       const s28 = document.getElementById('actual-28').value ? parseFloat(document.getElementById('actual-28').value) : null;
-      
+
       if (!s3 && !s7 && !s28) {
         alert('请至少填写一个实测强度值');
         return;
       }
-      
+
       try {
         const response = await fetch(`/api/batches/${selectedBatchId}`, {
           method: 'PUT',
@@ -198,22 +281,22 @@
             }
           })
         });
-        
+
         const result = await response.json();
         if (result.ok) {
-          alert('保存成功！');
+          alert('✅ 实测数据保存成功！\n\n批次状态已更新为：实测完成');
           loadBatches();
           if (selectedBatchId) {
             selectBatch(selectedBatchId);
           }
         } else {
-          alert('保存失败：' + result.error);
+          alert('❌ 保存失败：' + result.error);
         }
       } catch (error) {
-        alert('保存失败：' + error.message);
+        alert('❌ 保存失败：' + error.message);
       }
     }
-    
+
     function getStatusStyle(status) {
       const styles = {
         '录入中': 'background: #E2E8F0; color: #475569;',

@@ -13,164 +13,206 @@
     </div>
   </div>
 
-  <!-- 左右布局 -->
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" style="margin-top: 24px;">
-    <!-- 左侧：添加批次表单 -->
-    <div>
-      <div class="card">
-        <div class="card-title">
-          <span>添加新批次</span>
-          <button class="btn btn-secondary" onclick="resetForm()" style="margin-left: auto;">重置</button>
+  <!-- 主布局（等高） -->
+  <div style="display: flex; gap: 24px; margin-top: 24px; height: calc(100vh - 220px);">
+
+    <!-- 左侧：表单（使用标签页） -->
+    <div style="flex: 0 0 480px; display: flex; flex-direction: column;">
+      <div class="card" style="flex: 1 1 auto; display: flex; flex-direction: column; overflow: hidden;">
+        <!-- 标签页导航 -->
+        <div style="display: flex; border-bottom: 2px solid #E9E3D5; background: #FDFBF6; padding: 0 16px; flex-shrink: 0;">
+          <div id="tab-basic" class="form-tab active" onclick="switchFormTab('basic')">📝 基本信息</div>
+          <div id="tab-materials" class="form-tab" onclick="switchFormTab('materials')">🧱 原材料</div>
+          <div id="tab-test" class="form-tab" onclick="switchFormTab('test')">📊 过程检测</div>
         </div>
-        <div class="card-body">
+
+        <!-- 标签页内容区 -->
+        <div class="card-body" style="flex: 1 1 auto; overflow-y: auto; padding: 20px;">
           <form id="create-batch-form">
-            <!-- 基本信息 -->
-            <h4 style="color: #2D2518; font-weight: 600; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #E9E3D5;">📝 基本信息</h4>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div class="form-group">
-                <label class="form-label">项目名称</label>
+
+            <!-- 基本信息 Tab -->
+            <div id="form-tab-basic" class="form-tab-content">
+              <div class="form-group" style="margin-bottom: 18px;">
+                <label class="form-label">项目名称 *</label>
                 <input type="text" id="batch-project" class="form-input" placeholder="例如：某大厦建设项目">
               </div>
-              <div class="form-group">
+              <div class="form-group" style="margin-bottom: 18px;">
                 <label class="form-label">施工部位</label>
                 <input type="text" id="batch-location" class="form-input" placeholder="例如：1层柱">
               </div>
-              <div class="form-group">
+              <div class="form-group" style="margin-bottom: 18px;">
                 <label class="form-label">浇筑时间</label>
                 <input type="datetime-local" id="batch-pour-time" class="form-input">
               </div>
             </div>
-            
-            <!-- 原材料参数 -->
-            <h4 style="color: #2D2518; font-weight: 600; margin: 25px 0 15px 0; padding-bottom: 10px; border-bottom: 1px solid #E9E3D5;">🧱 原材料参数 (kg/m³)</h4>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <div class="form-group">
-                <label class="form-label">水泥</label>
-                <input type="number" id="batch-cement" class="form-input" placeholder="300-500" step="0.1">
-              </div>
-              <div class="form-group">
-                <label class="form-label">矿渣</label>
-                <input type="number" id="batch-slag" class="form-input" placeholder="0-150" step="0.1">
-              </div>
-              <div class="form-group">
-                <label class="form-label">粉煤灰</label>
-                <input type="number" id="batch-fly-ash" class="form-input" placeholder="0-150" step="0.1">
-              </div>
-              <div class="form-group">
-                <label class="form-label">水</label>
-                <input type="number" id="batch-water" class="form-input" placeholder="140-180" step="0.1">
-              </div>
-              <div class="form-group">
-                <label class="form-label">减水剂</label>
-                <input type="number" id="batch-water-reducer" class="form-input" placeholder="3-12" step="0.1">
-              </div>
-              <div class="form-group">
-                <label class="form-label">粗骨料</label>
-                <input type="number" id="batch-coarse-aggregate" class="form-input" placeholder="900-1200" step="0.1">
-              </div>
-              <div class="form-group">
-                <label class="form-label">细骨料</label>
-                <input type="number" id="batch-fine-aggregate" class="form-input" placeholder="600-800" step="0.1">
-              </div>
-              <div class="form-group">
-                <label class="form-label">龄期 (天)</label>
-                <input type="number" id="batch-age" class="form-input" placeholder="28" step="1" value="28">
-              </div>
-            </div>
-            
-            <!-- 过程检测 -->
-            <h4 style="color: #2D2518; font-weight: 600; margin: 25px 0 15px 0; padding-bottom: 10px; border-bottom: 1px solid #E9E3D5;">📊 过程检测</h4>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <div class="form-group">
-                <label class="form-label">坍落度 (mm)</label>
-                <input type="number" id="batch-slump" class="form-input" placeholder="160-200" step="1">
-              </div>
-              <div class="form-group">
-                <label class="form-label">坍落扩展度 (mm)</label>
-                <input type="number" id="batch-slump-flow" class="form-input" placeholder="450-600" step="1">
-              </div>
-              <div class="form-group">
-                <label class="form-label">粘聚性</label>
-                <select id="batch-cohesion" class="form-input">
-                  <option value="">请选择</option>
-                  <option value="好">好</option>
-                  <option value="中">中</option>
-                  <option value="差">差</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">骨料包裹性</label>
-                <select id="batch-aggregate-coating" class="form-input">
-                  <option value="">请选择</option>
-                  <option value="好">好</option>
-                  <option value="中">中</option>
-                  <option value="差">差</option>
-                </select>
+
+            <!-- 原材料参数 Tab -->
+            <div id="form-tab-materials" class="form-tab-content" style="display: none;">
+              <div class="grid grid-cols-2 gap-4">
+                <div class="form-group" style="margin-bottom: 14px;">
+                  <label class="form-label">水泥 (kg/m³)</label>
+                  <input type="number" id="batch-cement" class="form-input" placeholder="300-500" step="0.1">
+                </div>
+                <div class="form-group" style="margin-bottom: 14px;">
+                  <label class="form-label">矿渣 (kg/m³)</label>
+                  <input type="number" id="batch-slag" class="form-input" placeholder="0-150" step="0.1">
+                </div>
+                <div class="form-group" style="margin-bottom: 14px;">
+                  <label class="form-label">粉煤灰 (kg/m³)</label>
+                  <input type="number" id="batch-fly-ash" class="form-input" placeholder="0-150" step="0.1">
+                </div>
+                <div class="form-group" style="margin-bottom: 14px;">
+                  <label class="form-label">水 (kg/m³)</label>
+                  <input type="number" id="batch-water" class="form-input" placeholder="140-180" step="0.1">
+                </div>
+                <div class="form-group" style="margin-bottom: 14px;">
+                  <label class="form-label">减水剂 (kg/m³)</label>
+                  <input type="number" id="batch-water-reducer" class="form-input" placeholder="3-12" step="0.1">
+                </div>
+                <div class="form-group" style="margin-bottom: 14px;">
+                  <label class="form-label">粗骨料 (kg/m³)</label>
+                  <input type="number" id="batch-coarse-aggregate" class="form-input" placeholder="900-1200" step="0.1">
+                </div>
+                <div class="form-group" style="margin-bottom: 14px;">
+                  <label class="form-label">细骨料 (kg/m³)</label>
+                  <input type="number" id="batch-fine-aggregate" class="form-input" placeholder="600-800" step="0.1">
+                </div>
+                <div class="form-group" style="margin-bottom: 14px;">
+                  <label class="form-label">龄期 (天)</label>
+                  <input type="number" id="batch-age" class="form-input" placeholder="28" step="1" value="28">
+                </div>
               </div>
             </div>
-            
-            <div style="margin-top: 30px; text-align: right;">
-              <button type="button" class="btn btn-secondary" style="margin-right: 10px;" onclick="resetForm()">重置</button>
-              <button type="submit" class="btn btn-primary">创建批次</button>
+
+            <!-- 过程检测 Tab -->
+            <div id="form-tab-test" class="form-tab-content" style="display: none;">
+              <div class="grid grid-cols-2 gap-4">
+                <div class="form-group" style="margin-bottom: 14px;">
+                  <label class="form-label">坍落度 (mm)</label>
+                  <input type="number" id="batch-slump" class="form-input" placeholder="160-200" step="1">
+                </div>
+                <div class="form-group" style="margin-bottom: 14px;">
+                  <label class="form-label">坍落扩展度 (mm)</label>
+                  <input type="number" id="batch-slump-flow" class="form-input" placeholder="450-600" step="1">
+                </div>
+                <div class="form-group" style="margin-bottom: 14px;">
+                  <label class="form-label">粘聚性</label>
+                  <select id="batch-cohesion" class="form-input">
+                    <option value="">请选择</option>
+                    <option value="好">好</option>
+                    <option value="中">中</option>
+                    <option value="差">差</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 14px;">
+                  <label class="form-label">骨料包裹性</label>
+                  <select id="batch-aggregate-coating" class="form-input">
+                    <option value="">请选择</option>
+                    <option value="好">好</option>
+                    <option value="中">中</option>
+                    <option value="差">差</option>
+                  </select>
+                </div>
+              </div>
             </div>
+
           </form>
         </div>
-      </div>
-    </div>
-    
-    <!-- 右侧：筛选+批次列表 -->
-    <div>
-      <div class="card">
-        <div class="card-title">我的批次</div>
-        <div class="card-body">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6" style="margin-bottom: 16px;">
-            <div class="form-group">
-              <label class="form-label">项目名称</label>
-              <input type="text" id="filter-prod-project" class="form-input" placeholder="关键词搜索" oninput="applyProdFilter()">
-            </div>
-            <div class="form-group">
-              <label class="form-label">状态</label>
-              <select id="filter-prod-status" class="form-input" onchange="applyProdFilter()">
-                <option value="">全部状态</option>
-                <option value="录入中">录入中</option>
-                <option value="检测中">检测中</option>
-                <option value="预测中">预测中</option>
-                <option value="实测完成">实测完成</option>
-              </select>
-            </div>
-          </div>
-          
-          <div id="batch-list-container" style="max-height: 500px; overflow-y: auto;">
-            <p style="color: #94a3b8; text-align: center;">暂无批次</p>
-          </div>
+
+        <!-- 底部按钮（固定） -->
+        <div style="padding: 16px 20px; border-top: 1px solid #E9E3D5; background: #FBF8F0; display: flex; justify-content: flex-end; gap: 10px; flex-shrink: 0;">
+          <button type="button" class="btn btn-secondary" onclick="resetForm()">重置</button>
+          <button type="submit" class="btn btn-primary" onclick="createBatch()">创建批次</button>
         </div>
       </div>
     </div>
+
+    <!-- 右侧：批次列表 -->
+    <div style="flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0;">
+      <div class="card" style="flex: 1 1 auto; display: flex; flex-direction: column; overflow: hidden;">
+        <div class="card-title" style="flex-shrink: 0;">我的批次</div>
+        <div style="padding: 12px 16px; border-bottom: 1px solid #E9E3D5; background: #FBF8F0; display: flex; gap: 12px; flex-shrink: 0;">
+          <input type="text" id="filter-prod-project" class="form-input" placeholder="搜索项目..." style="flex: 1;" oninput="applyProdFilter()">
+          <select id="filter-prod-status" class="form-input" style="width: 130px;" onchange="applyProdFilter()">
+            <option value="">全部状态</option>
+            <option value="录入中">录入中</option>
+            <option value="检测中">检测中</option>
+            <option value="预测中">预测中</option>
+            <option value="实测完成">实测完成</option>
+          </select>
+        </div>
+        <div id="batch-list-container" style="flex: 1 1 auto; overflow-y: auto; padding: 12px 16px;">
+          <p style="color: #94a3b8; text-align: center; padding: 40px 0;">暂无批次</p>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <!-- 批次详情弹窗 -->
-  <div class="modal" id="batch-detail-modal" style="display: none;">
-    <div class="modal-content" style="max-width: 800px;">
-      <div class="modal-header">
-        <h3>批次详情</h3>
-        <button class="modal-close" onclick="closeBatchDetail()">&times;</button>
+  <div id="batch-detail-modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.5); z-index: 1000; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 12px; max-width: 800px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);">
+      <div style="padding: 20px 24px; border-bottom: 1px solid #E9E3D5; display: flex; align-items: center; justify-content: space-between;">
+        <h3 style="color: #2D2518; font-weight: 600; margin: 0;">批次详情</h3>
+        <button onclick="closeBatchDetail()" style="background: none; border: none; font-size: 28px; color: #94a3b8; cursor: pointer; line-height: 1;">&times;</button>
       </div>
-      <div id="batch-detail-content"></div>
+      <div id="batch-detail-content" style="padding: 24px;"></div>
     </div>
   </div>
 
+  <style>
+    .form-tab {
+      padding: 12px 20px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: #6B5D47;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .form-tab:hover {
+      color: #D4A853;
+      background: #FEF9E7;
+    }
+    .form-tab.active {
+      color: #D4A853;
+      border-bottom-color: #D4A853;
+      background: white;
+      font-weight: 600;
+    }
+    .form-tab-content {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+
   <script>
     let currentBatches = [];
-    
+
     document.addEventListener('DOMContentLoaded', function() {
       loadBatches();
-      
-      document.getElementById('create-batch-form').addEventListener('submit', async function(e) {
-        e.preventDefault();
-        await createBatch();
-      });
     });
-    
+
+    // 切换表单标签页
+    function switchFormTab(tabName) {
+      // 隐藏所有内容
+      document.querySelectorAll('.form-tab-content').forEach(el => el.style.display = 'none');
+      // 移除所有标签激活状态
+      document.querySelectorAll('.form-tab').forEach(el => el.classList.remove('active'));
+
+      // 显示选中的内容
+      const contentEl = document.getElementById('form-tab-' + tabName);
+      if (contentEl) contentEl.style.display = 'block';
+
+      // 激活选中标签
+      const tabEl = document.getElementById('tab-' + tabName);
+      if (tabEl) tabEl.classList.add('active');
+    }
+
     async function loadBatches() {
       try {
         const response = await fetch('/api/batches');
@@ -183,53 +225,53 @@
         console.error('加载批次失败:', error);
       }
     }
-    
+
     function renderBatchList() {
       applyProdFilter();
     }
-    
+
     function applyProdFilter() {
       const container = document.getElementById('batch-list-container');
       const projectFilter = document.getElementById('filter-prod-project').value.toLowerCase();
       const statusFilter = document.getElementById('filter-prod-status').value;
-      
+
       let filtered = [...currentBatches];
-      
+
       if (projectFilter) {
-        filtered = filtered.filter(batch => 
+        filtered = filtered.filter(batch =>
           (batch.project_name || '').toLowerCase().includes(projectFilter) ||
           (batch.location || '').toLowerCase().includes(projectFilter)
         );
       }
-      
+
       if (statusFilter) {
         filtered = filtered.filter(batch => batch.status === statusFilter);
       }
-      
+
       filtered.sort((a, b) => b.created_at - a.created_at);
-      
+
       if (filtered.length === 0) {
-        container.innerHTML = '<p style="color: #94a3b8; text-align: center;">暂无匹配批次</p>';
+        container.innerHTML = '<p style="color: #94a3b8; text-align: center; padding: 40px 0;">暂无匹配批次</p>';
         return;
       }
-      
+
       container.innerHTML = filtered.map(batch => `
-        <div style="padding: 14px; background: #FBF8F0; border: 1px solid #E9E3D5; border-radius: 12px; margin-bottom: 12px;">
+        <div style="padding: 14px 16px; background: #FFFFFF; border: 1px solid #E9E3D5; border-radius: 10px; margin-bottom: 10px; transition: all 0.2s;" onmouseover="this.style.borderColor='#D4A853'; this.style.boxShadow='0 2px 8px rgba(212,168,83,0.15)'" onmouseout="this.style.borderColor='#E9E3D5'; this.style.boxShadow='none'">
           <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div style="flex: 1;">
-              <div style="font-weight: 600; color: #2D2518; margin-bottom: 4px;">${batch.project_name || '未命名项目'}</div>
-              <div style="font-size: 13px; color: #6B5D47; margin-bottom: 4px;">${batch.location || '未设置部位'}</div>
-              <span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; ${getStatusStyle(batch.status)}">${batch.status || '录入中'}</span>
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-weight: 600; color: #2D2518; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${batch.project_name || '未命名项目'}</div>
+              <div style="font-size: 12px; color: #6B5D47; margin-bottom: 6px;">${batch.location || '未设置部位'}</div>
+              <span style="display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 500; ${getStatusStyle(batch.status)}">${batch.status || '录入中'}</span>
             </div>
-            <div style="display: flex; gap: 6px; margin-left: 10px;">
-              <button class="btn btn-secondary" style="padding: 6px 10px; font-size: 12px;" onclick="openBatchDetail('${batch.id}')">详情</button>
-              <button class="btn btn-secondary" style="padding: 6px 10px; font-size: 12px; background: #FEF3F3; color: #92400E; border-color: #FECACA;" onclick="deleteBatch('${batch.id}')">删除</button>
+            <div style="display: flex; gap: 6px; margin-left: 12px; flex-shrink: 0;">
+              <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 11px;" onclick="openBatchDetail('${batch.id}')">详情</button>
+              <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 11px; background: #FEF3F3; color: #991B1B; border-color: #FECACA;" onclick="deleteBatch('${batch.id}')">删除</button>
             </div>
           </div>
         </div>
       `).join('');
     }
-    
+
     function getStatusStyle(status) {
       const styles = {
         '录入中': 'background: #E2E8F0; color: #475569;',
@@ -239,26 +281,25 @@
       };
       return styles[status] || 'background: #e2e8f0; color: #475569;';
     }
-    
+
     function resetForm() {
       document.getElementById('create-batch-form').reset();
       document.getElementById('batch-age').value = 28;
+      switchFormTab('basic');
     }
-    
+
     async function createBatch() {
       const projectName = document.getElementById('batch-project').value;
-      const location = document.getElementById('batch-location').value;
-      const pourTime = document.getElementById('batch-pour-time').value;
-      
       if (!projectName) {
         alert('请填写项目名称');
+        switchFormTab('basic');
         return;
       }
-      
+
       const batchData = {
         project_name: projectName,
-        location: location,
-        pour_time: pourTime,
+        location: document.getElementById('batch-location').value,
+        pour_time: document.getElementById('batch-pour-time').value,
         raw_materials: {
           cement: parseFloat(document.getElementById('batch-cement').value) || 0,
           slag: parseFloat(document.getElementById('batch-slag').value) || 0,
@@ -277,7 +318,7 @@
           test_time: new Date().toISOString()
         }
       };
-      
+
       try {
         const response = await fetch('/api/batches', {
           method: 'POST',
@@ -285,7 +326,7 @@
           body: JSON.stringify(batchData)
         });
         const result = await response.json();
-        
+
         if (result.ok) {
           alert('批次创建成功！');
           resetForm();
@@ -298,18 +339,14 @@
         alert('创建失败：' + error.message);
       }
     }
-    
+
     async function deleteBatch(batchId) {
-      if (!confirm('确定要删除这个批次吗？')) {
-        return;
-      }
-      
+      if (!confirm('确定要删除这个批次吗？')) return;
+
       try {
-        const response = await fetch(`/api/batches/${batchId}`, {
-          method: 'DELETE'
-        });
+        const response = await fetch(`/api/batches/${batchId}`, { method: 'DELETE' });
         const result = await response.json();
-        
+
         if (result.ok) {
           alert('删除成功！');
           loadBatches();
@@ -321,80 +358,80 @@
         alert('删除失败：' + error.message);
       }
     }
-    
+
     function openBatchDetail(batchId) {
       const batch = currentBatches.find(b => b.id === batchId);
       if (!batch) return;
-      
+
       const content = document.getElementById('batch-detail-content');
-      
+
       content.innerHTML = `
-        <div style="display: grid; gap: 20px;">
-          <div style="padding: 16px; background: #FEF9E7; border-radius: 12px; border: 1px solid #E9E3D5;">
-            <h4 style="color: #2D2518; font-weight: 600; margin-bottom: 12px;">📝 基本信息</h4>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div><strong>项目名称：</strong>${batch.project_name || '-'}</div>
-              <div><strong>施工部位：</strong>${batch.location || '-'}</div>
-              <div><strong>浇筑时间：</strong>${batch.pour_time || '-'}</div>
-              <div><strong>当前状态：</strong><span style="padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; ${getStatusStyle(batch.status)}">${batch.status || '-'}</span></div>
+        <div style="display: grid; gap: 16px;">
+          <div style="padding: 16px; background: linear-gradient(135deg, #FEF9E7 0%, #F8EAD0 100%); border-radius: 10px; border: 1px solid #E9E3D5;">
+            <h4 style="color: #2D2518; font-weight: 600; margin-bottom: 12px; font-size: 14px;">📝 基本信息</h4>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; font-size: 13px;">
+              <div><strong>项目：</strong>${batch.project_name || '-'}</div>
+              <div><strong>部位：</strong>${batch.location || '-'}</div>
+              <div><strong>时间：</strong>${batch.pour_time || '-'}</div>
+              <div><strong>状态：</strong><span style="display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; ${getStatusStyle(batch.status)}">${batch.status || '-'}</span></div>
             </div>
           </div>
-          
+
           ${batch.raw_materials ? `
-            <div style="padding: 16px; background: #FEF9E7; border-radius: 12px; border: 1px solid #E9E3D5;">
-              <h4 style="color: #2D2518; font-weight: 600; margin-bottom: 12px;">🧱 原材料参数</h4>
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-                <div><strong>水泥：</strong>${batch.raw_materials.cement || '-'} kg</div>
-                <div><strong>矿渣：</strong>${batch.raw_materials.slag || '-'} kg</div>
-                <div><strong>粉煤灰：</strong>${batch.raw_materials.fly_ash || '-'} kg</div>
-                <div><strong>水：</strong>${batch.raw_materials.water || '-'} kg</div>
-                <div><strong>减水剂：</strong>${batch.raw_materials.water_reducer || '-'} kg</div>
-                <div><strong>粗骨料：</strong>${batch.raw_materials.coarse_aggregate || '-'} kg</div>
-                <div><strong>细骨料：</strong>${batch.raw_materials.fine_aggregate || '-'} kg</div>
-                <div><strong>龄期：</strong>${batch.raw_materials.age || '-'} 天</div>
+            <div style="padding: 16px; background: linear-gradient(135deg, #FEF9E7 0%, #F8EAD0 100%); border-radius: 10px; border: 1px solid #E9E3D5;">
+              <h4 style="color: #2D2518; font-weight: 600; margin-bottom: 12px; font-size: 14px;">🧱 原材料参数</h4>
+              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 12px;">
+                <div><strong>水泥:</strong><br>${batch.raw_materials.cement || '-'} kg</div>
+                <div><strong>矿渣:</strong><br>${batch.raw_materials.slag || '-'} kg</div>
+                <div><strong>粉煤灰:</strong><br>${batch.raw_materials.fly_ash || '-'} kg</div>
+                <div><strong>水:</strong><br>${batch.raw_materials.water || '-'} kg</div>
+                <div><strong>减水剂:</strong><br>${batch.raw_materials.water_reducer || '-'} kg</div>
+                <div><strong>粗骨料:</strong><br>${batch.raw_materials.coarse_aggregate || '-'} kg</div>
+                <div><strong>细骨料:</strong><br>${batch.raw_materials.fine_aggregate || '-'} kg</div>
+                <div><strong>龄期:</strong><br>${batch.raw_materials.age || '-'} 天</div>
               </div>
             </div>
           ` : ''}
-          
+
           ${batch.process_test ? `
-            <div style="padding: 16px; background: #FEF9E7; border-radius: 12px; border: 1px solid #E9E3D5;">
-              <h4 style="color: #2D2518; font-weight: 600; margin-bottom: 12px;">📊 过程检测</h4>
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-                <div><strong>坍落度：</strong>${batch.process_test.slump || '-'} mm</div>
-                <div><strong>坍落扩展度：</strong>${batch.process_test.slump_flow || '-'} mm</div>
-                <div><strong>粘聚性：</strong>${batch.process_test.cohesion || '-'}</div>
-                <div><strong>骨料包裹性：</strong>${batch.process_test.aggregate_coating || '-'}</div>
+            <div style="padding: 16px; background: linear-gradient(135deg, #FEF9E7 0%, #F8EAD0 100%); border-radius: 10px; border: 1px solid #E9E3D5;">
+              <h4 style="color: #2D2518; font-weight: 600; margin-bottom: 12px; font-size: 14px;">📊 过程检测</h4>
+              <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 12px;">
+                <div><strong>坍落度:</strong><br>${batch.process_test.slump || '-'} mm</div>
+                <div><strong>扩展度:</strong><br>${batch.process_test.slump_flow || '-'} mm</div>
+                <div><strong>粘聚性:</strong><br>${batch.process_test.cohesion || '-'}</div>
+                <div><strong>包裹性:</strong><br>${batch.process_test.aggregate_coating || '-'}</div>
               </div>
             </div>
           ` : ''}
-          
-          ${batch.prediction && batch.prediction.strength_pred ? `
-            <div style="padding: 16px; background: #FEF9E7; border-radius: 12px; border: 1px solid #E9E3D5;">
-              <h4 style="color: #2D2518; font-weight: 600; margin-bottom: 12px;">📈 预测结果</h4>
-              <p><strong>预测强度：</strong><span style="font-size: 18px; font-weight: 700; color: #D4A853;">${batch.prediction.strength_pred.toFixed(1)} MPa</span></p>
+
+          ${batch.prediction?.strength_pred ? `
+            <div style="padding: 16px; background: linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%); border-radius: 10px; border: 1px solid #93C5FD;">
+              <h4 style="color: #2D2518; font-weight: 600; margin-bottom: 8px; font-size: 14px;">📈 预测结果</h4>
+              <p style="font-size: 16px;"><strong>预测强度：</strong><span style="font-size: 22px; font-weight: 700; color: #2563EB;">${batch.prediction.strength_pred.toFixed(1)} MPa</span></p>
             </div>
           ` : ''}
-          
-          ${batch.actual_test && (batch.actual_test.strength_3 || batch.actual_test.strength_7 || batch.actual_test.strength_28) ? `
-            <div style="padding: 16px; background: #FEF9E7; border-radius: 12px; border: 1px solid #E9E3D5;">
-              <h4 style="color: #2D2518; font-weight: 600; margin-bottom: 12px;">✅ 实测结果</h4>
-              <div class="grid grid-cols-3 gap-6">
-                <div><strong>3天强度：</strong>${batch.actual_test.strength_3 ? batch.actual_test.strength_3.toFixed(1) + ' MPa' : '-'}</div>
-                <div><strong>7天强度：</strong>${batch.actual_test.strength_7 ? batch.actual_test.strength_7.toFixed(1) + ' MPa' : '-'}</div>
-                <div><strong>28天强度：</strong>${batch.actual_test.strength_28 ? batch.actual_test.strength_28.toFixed(1) + ' MPa' : '-'}</div>
+
+          ${batch.actual_test?.strength_28 ? `
+            <div style="padding: 16px; background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%); border-radius: 10px; border: 1px solid #6EE7B7;">
+              <h4 style="color: #2D2518; font-weight: 600; margin-bottom: 8px; font-size: 14px;">✅ 实测结果</h4>
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 13px;">
+                <div><strong>3天:</strong> ${batch.actual_test.strength_3 ? batch.actual_test.strength_3.toFixed(1) + ' MPa' : '-'}</div>
+                <div><strong>7天:</strong> ${batch.actual_test.strength_7 ? batch.actual_test.strength_7.toFixed(1) + ' MPa' : '-'}</div>
+                <div><strong>28天:</strong> <span style="font-size: 16px; font-weight: 700; color: #059669;">${batch.actual_test.strength_28.toFixed(1)} MPa</span></div>
               </div>
             </div>
           ` : ''}
-          
-          <div style="display: flex; gap: 10px; justify-content: flex-end;">
+
+          <div style="text-align: right; margin-top: 8px;">
             <button class="btn btn-secondary" onclick="closeBatchDetail()">关闭</button>
           </div>
         </div>
       `;
-      
+
       document.getElementById('batch-detail-modal').style.display = 'flex';
     }
-    
+
     function closeBatchDetail() {
       document.getElementById('batch-detail-modal').style.display = 'none';
     }

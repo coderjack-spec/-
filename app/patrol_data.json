@@ -1,0 +1,439 @@
+{
+  "patrol_results": [
+    {
+      "id": "patrol_1778442909",
+      "type": "daily",
+      "findings": [
+        {
+          "type": "数据完整性",
+          "status": "normal",
+          "message": "数据完整性良好：95/99 条记录完整",
+          "details": {
+            "missing_count": 4,
+            "total": 99,
+            "missing_rate": 4.0
+          }
+        },
+        {
+          "type": "数据范围检查",
+          "status": "critical",
+          "message": "发现 4 条异常值数据（4%），数值明显偏离正常范围",
+          "details": {
+            "abnormal_count": 4,
+            "abnormal_list": [
+              {
+                "record_id": "",
+                "field": "抗压强度",
+                "value": 150.5,
+                "reason": "超出合理范围(0-100 MPa)",
+                "timestamp": "2026-05-09 21:26:37",
+                "type": "混凝土预测",
+                "username": "admin"
+              },
+              {
+                "record_id": "",
+                "field": "抗压强度",
+                "value": -10.2,
+                "reason": "超出合理范围(0-100 MPa)",
+                "timestamp": "2026-05-09 18:53:37",
+                "type": "混凝土预测",
+                "username": "admin"
+              },
+              {
+                "record_id": "",
+                "field": "坍落度",
+                "value": 500.0,
+                "reason": "超出合理范围(0-300 mm)",
+                "timestamp": "2026-05-09 15:10:37",
+                "type": "混凝土预测",
+                "username": "admin"
+              },
+              {
+                "record_id": "",
+                "field": "坍落度",
+                "value": -50.0,
+                "reason": "超出合理范围(0-300 mm)",
+                "timestamp": "2026-05-09 13:39:37",
+                "type": "混凝土预测",
+                "username": "admin"
+              }
+            ]
+          }
+        },
+        {
+          "type": "数据时效性",
+          "status": "normal",
+          "message": "数据及时：最后更新于 05/11 02:57（1.0 小时前）",
+          "details": {
+            "last_update": "2026-05-11 02:57:37",
+            "hours_since_last": 1.0
+          }
+        },
+        {
+          "type": "混凝土合格率",
+          "status": "normal",
+          "message": "合格率良好：92.7%（38/41 合格）",
+          "details": {
+            "pass_count": 38,
+            "fail_count": 3,
+            "total": 41,
+            "pass_rate": 92.7
+          }
+        },
+        {
+          "type": "砂石合格率",
+          "status": "normal",
+          "message": "合格率良好：94.7%（36/38 合格）",
+          "details": {
+            "pass_count": 36,
+            "fail_count": 2,
+            "total": 38,
+            "pass_rate": 94.7
+          }
+        }
+      ],
+      "summary": "每日巡检完成：扫描 99 条记录，41 条混凝土，38 条砂石。发现 0 个警告，1 个严重问题",
+      "timestamp": "2026-05-11 03:55:09",
+      "timestamp_unix": 1778442909.1005194
+    },
+    {
+      "id": "patrol_1778442734",
+      "type": "daily",
+      "findings": [
+        {
+          "type": "数据完整性",
+          "status": "normal",
+          "message": "数据完整性良好：95/99 条记录完整",
+          "details": {
+            "missing_count": 4,
+            "total": 99,
+            "missing_rate": 4.0
+          }
+        },
+        {
+          "type": "数据范围检查",
+          "status": "critical",
+          "message": "发现 4 条异常值数据（4%），数值明显偏离正常范围",
+          "details": {
+            "abnormal_count": 4,
+            "abnormal_list": [
+              {
+                "record_id": "",
+                "field": "抗压强度",
+                "value": 150.5,
+                "reason": "超出合理范围(0-100 MPa)"
+              },
+              {
+                "record_id": "",
+                "field": "抗压强度",
+                "value": -10.2,
+                "reason": "超出合理范围(0-100 MPa)"
+              },
+              {
+                "record_id": "",
+                "field": "坍落度",
+                "value": 500.0,
+                "reason": "超出合理范围(0-300 mm)"
+              },
+              {
+                "record_id": "",
+                "field": "坍落度",
+                "value": -50.0,
+                "reason": "超出合理范围(0-300 mm)"
+              }
+            ]
+          }
+        },
+        {
+          "type": "数据时效性",
+          "status": "normal",
+          "message": "数据及时：最后更新于 05/11 02:57（0.9 小时前）",
+          "details": {
+            "last_update": "2026-05-11 02:57:37",
+            "hours_since_last": 0.9
+          }
+        },
+        {
+          "type": "混凝土合格率",
+          "status": "normal",
+          "message": "合格率良好：92.7%（38/41 合格）",
+          "details": {
+            "pass_count": 38,
+            "fail_count": 3,
+            "total": 41,
+            "pass_rate": 92.7
+          }
+        },
+        {
+          "type": "砂石合格率",
+          "status": "normal",
+          "message": "合格率良好：94.7%（36/38 合格）",
+          "details": {
+            "pass_count": 36,
+            "fail_count": 2,
+            "total": 38,
+            "pass_rate": 94.7
+          }
+        }
+      ],
+      "summary": "每日巡检完成：扫描 99 条记录，41 条混凝土，38 条砂石。发现 0 个警告，1 个严重问题",
+      "timestamp": "2026-05-11 03:52:14",
+      "timestamp_unix": 1778442734.3526049
+    },
+    {
+      "id": "patrol_1778442564",
+      "type": "daily",
+      "findings": [
+        {
+          "type": "数据完整性",
+          "status": "normal",
+          "message": "数据完整性良好：95/99 条记录完整"
+        },
+        {
+          "type": "数据范围检查",
+          "status": "critical",
+          "message": "发现 4 条异常值数据（4%），数值明显偏离正常范围"
+        },
+        {
+          "type": "数据时效性",
+          "status": "normal",
+          "message": "数据及时：最后更新于 05/11 02:57（0.9 小时前）"
+        },
+        {
+          "type": "混凝土合格率",
+          "status": "normal",
+          "message": "合格率良好：92.7%（38/41 合格）"
+        },
+        {
+          "type": "砂石合格率",
+          "status": "normal",
+          "message": "合格率良好：94.7%（36/38 合格）"
+        }
+      ],
+      "summary": "每日巡检完成：扫描 99 条记录，41 条混凝土，38 条砂石。发现 0 个警告，1 个严重问题",
+      "timestamp": "2026-05-11 03:49:24",
+      "timestamp_unix": 1778442564.925005
+    },
+    {
+      "id": "patrol_1778442304",
+      "type": "daily",
+      "findings": [
+        {
+          "type": "数据完整性",
+          "status": "normal",
+          "message": "数据完整性良好：70/70 条记录完整"
+        },
+        {
+          "type": "数据范围检查",
+          "status": "normal",
+          "message": "所有 70 条数据的数值范围正常"
+        },
+        {
+          "type": "数据时效性",
+          "status": "normal",
+          "message": "数据及时：最后更新于 05/11 01:46（2.0 小时前）"
+        },
+        {
+          "type": "混凝土合格率",
+          "status": "normal",
+          "message": "合格率良好：100.0%（22/22 合格）"
+        },
+        {
+          "type": "砂石合格率",
+          "status": "normal",
+          "message": "合格率良好：100.0%（28/28 合格）"
+        }
+      ],
+      "summary": "每日巡检完成：扫描 70 条记录，22 条混凝土，28 条砂石。发现 0 个警告，0 个严重问题",
+      "timestamp": "2026-05-11 03:45:04",
+      "timestamp_unix": 1778442304.3458483
+    },
+    {
+      "id": "patrol_1778441480",
+      "type": "daily",
+      "findings": [
+        {
+          "type": "strength_trend",
+          "status": "normal",
+          "message": "有效数据不足"
+        },
+        {
+          "type": "consecutive_fail",
+          "status": "normal",
+          "message": "检测结果正常"
+        }
+      ],
+      "summary": "巡检完成：扫描 50 条记录，发现 0 个警告，0 个严重问题",
+      "timestamp": "2026-05-11 03:31:20",
+      "timestamp_unix": 1778441480.3082826
+    },
+    {
+      "id": "patrol_1778441385",
+      "type": "daily",
+      "findings": [
+        {
+          "type": "strength_trend",
+          "status": "normal",
+          "message": "有效数据不足"
+        },
+        {
+          "type": "consecutive_fail",
+          "status": "normal",
+          "message": "检测结果正常"
+        }
+      ],
+      "summary": "巡检完成：扫描 50 条记录，发现 0 个警告，0 个严重问题",
+      "timestamp": "2026-05-11 03:29:45",
+      "timestamp_unix": 1778441385.2976902
+    },
+    {
+      "id": "patrol_1778441236",
+      "type": "daily",
+      "findings": [
+        {
+          "type": "strength_trend",
+          "status": "normal",
+          "message": "有效数据不足"
+        },
+        {
+          "type": "consecutive_fail",
+          "status": "normal",
+          "message": "检测结果正常"
+        }
+      ],
+      "summary": "巡检完成：扫描 50 条记录，发现 0 个警告，0 个严重问题",
+      "timestamp": "2026-05-11 03:27:16",
+      "timestamp_unix": 1778441236.5650387
+    },
+    {
+      "id": "patrol_1778439411",
+      "type": "daily",
+      "findings": [
+        {
+          "type": "strength_trend",
+          "status": "normal",
+          "message": "有效数据不足"
+        },
+        {
+          "type": "consecutive_fail",
+          "status": "normal",
+          "message": "检测结果正常"
+        }
+      ],
+      "summary": "巡检完成：扫描 51 条记录，发现 0 个警告，0 个严重问题",
+      "timestamp": "2026-05-11 02:56:51",
+      "timestamp_unix": 1778439411.1187909
+    },
+    {
+      "id": "patrol_1778438327",
+      "type": "daily",
+      "findings": [
+        {
+          "type": "strength_trend",
+          "status": "normal",
+          "message": "有效数据不足"
+        },
+        {
+          "type": "consecutive_fail",
+          "status": "normal",
+          "message": "检测结果正常"
+        }
+      ],
+      "summary": "巡检完成：扫描 50 条记录，发现 0 个警告，0 个严重问题",
+      "timestamp": "2026-05-11 02:38:47",
+      "timestamp_unix": 1778438327.061243
+    },
+    {
+      "id": "patrol_1778438259",
+      "type": "daily",
+      "findings": [
+        {
+          "type": "strength_trend",
+          "status": "normal",
+          "message": "有效数据不足"
+        },
+        {
+          "type": "consecutive_fail",
+          "status": "normal",
+          "message": "检测结果正常"
+        }
+      ],
+      "summary": "巡检完成：扫描 50 条记录，发现 0 个警告，0 个严重问题",
+      "timestamp": "2026-05-11 02:37:39",
+      "timestamp_unix": 1778438259.835842
+    },
+    {
+      "id": "patrol_1778434068",
+      "type": "daily",
+      "findings": [
+        {
+          "type": "strength_trend",
+          "status": "normal",
+          "message": "有效数据不足"
+        },
+        {
+          "type": "consecutive_fail",
+          "status": "normal",
+          "message": "检测结果正常"
+        }
+      ],
+      "summary": "巡检完成：扫描 50 条记录，发现 0 个警告，0 个严重问题",
+      "timestamp": "2026-05-11 01:27:48",
+      "timestamp_unix": 1778434068.5294943
+    }
+  ],
+  "alerts": [
+    {
+      "id": "alert_1778442909_2",
+      "level": "critical",
+      "title": "数据范围检查 - 严重问题",
+      "message": "发现 4 条异常值数据（4%），数值明显偏离正常范围\n\n异常详情：\n\n  [1] 混凝土预测 - 2026-05-09 21:26:37\n      字段：抗压强度 = 150.5\n      原因：超出合理范围(0-100 MPa)\n      用户：admin\n  [2] 混凝土预测 - 2026-05-09 18:53:37\n      字段：抗压强度 = -10.2\n      原因：超出合理范围(0-100 MPa)\n      用户：admin\n  [3] 混凝土预测 - 2026-05-09 15:10:37\n      字段：坍落度 = 500.0\n      原因：超出合理范围(0-300 mm)\n      用户：admin\n  [4] 混凝土预测 - 2026-05-09 13:39:37\n      字段：坍落度 = -50.0\n      原因：超出合理范围(0-300 mm)\n      用户：admin",
+      "suggestion": "请立即检查数据范围检查相关数据，共发现 4 条异常记录",
+      "source": "每日巡检",
+      "timestamp": "2026-05-11 03:55:09",
+      "timestamp_unix": 1778442909.1005096,
+      "handled": false,
+      "handled_by": null,
+      "handled_at": null
+    },
+    {
+      "id": "alert_1778442734_1",
+      "level": "critical",
+      "title": "数据范围检查 - 严重问题",
+      "message": "发现 4 条异常值数据（4%），数值明显偏离正常范围\n\n异常详情：\n  1. 抗压强度 = 150.5 (超出合理范围(0-100 MPa))\n  2. 抗压强度 = -10.2 (超出合理范围(0-100 MPa))\n  3. 坍落度 = 500.0 (超出合理范围(0-300 mm))\n  4. 坍落度 = -50.0 (超出合理范围(0-300 mm))\n",
+      "suggestion": "请立即检查数据范围检查相关数据，共发现 4 条异常记录",
+      "source": "每日巡检",
+      "timestamp": "2026-05-11 03:52:14",
+      "timestamp_unix": 1778442734.3525963,
+      "handled": false,
+      "handled_by": null,
+      "handled_at": null
+    },
+    {
+      "id": "alert_1778442564_0",
+      "level": "critical",
+      "title": "数据范围检查 - 严重问题",
+      "message": "发现 4 条异常值数据（4%），数值明显偏离正常范围",
+      "suggestion": "请立即检查数据范围检查相关数据",
+      "source": "每日巡检",
+      "timestamp": "2026-05-11 03:49:24",
+      "timestamp_unix": 1778442564.924997,
+      "handled": false,
+      "handled_by": null,
+      "handled_at": null
+    }
+  ],
+  "last_patrol_time": 1778442909.1005204,
+  "patrol_config": {
+    "daily_enabled": false,
+    "daily_hour": 9,
+    "stale_data_hours": 24,
+    "pass_rate_warning": 80,
+    "pass_rate_critical": 60,
+    "realtime_enabled": false,
+    "realtime_interval_min": 30,
+    "strength_warning_threshold": -10,
+    "strength_critical_threshold": -20,
+    "consecutive_fail_threshold": 3
+  }
+}

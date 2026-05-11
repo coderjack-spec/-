@@ -381,7 +381,7 @@
         
         <div style="display: flex; margin-bottom: 20px;">
           <div class="tab" style="background: #e5e7eb; color: #374151;" onclick="selectModelFeature('feature1')" id="model-feature1">砂石识别</div>
-          <div class="tab" style="background: #e5e7eb; color: #374151;" onclick="selectModelFeature('feature2')" id="model-feature2">水泥预测</div>
+          <div class="tab" style="background: #e5e7eb; color: #374151;" onclick="selectModelFeature('feature2')" id="model-feature2">混凝土工作性能预测</div>
           <div class="tab" style="background: #e5e7eb; color: #374151;" onclick="selectModelFeature('feature3_strength')" id="model-feature3_strength">强度预测</div>
           <div class="tab" style="background: #e5e7eb; color: #374151;" onclick="selectModelFeature('feature3_recommend')" id="model-feature3_recommend">配比推荐</div>
         </div>
@@ -522,7 +522,7 @@
             </div>
             <div style="text-align: center; padding: 20px; background: #f8fafc; border-radius: 8px;">
               <div style="font-size: 36px; font-weight: 700; color: #D4AF37;" id="usage-feature2">--</div>
-              <div style="color: #64748b; margin-top: 8px;">水泥预测</div>
+              <div style="color: #64748b; margin-top: 8px;">混凝土工作性能预测</div>
             </div>
             <div style="text-align: center; padding: 20px; background: #f8fafc; border-radius: 8px;">
               <div style="font-size: 36px; font-weight: 700; color: #E8C97D;" id="usage-feature3">--</div>
@@ -1896,7 +1896,7 @@
     const chart = getOrInitChart('chart-feature-usage');
     if (!chart || !data) return;
     
-    const names = ['砂石识别', '水泥预测', '混凝土预测', '配比推荐'];
+    const names = ['砂石识别', '混凝土工作性能预测', '混凝土预测', '配比推荐'];
     const values = [data.feature1, data.feature2, data.feature3, data.feature4 || 0];
     const colors = ['#C9A86C', '#D4AF37', '#E8C97D', '#A69374'];
     const total = Math.max(values.reduce((a,b)=>a+b, 1), 1);
@@ -1919,7 +1919,7 @@
     const chart = getOrInitChart('chart-feature-downloads');
     if (!chart || !data) return;
     
-    const categories = ['砂石识别', '水泥预测', '混凝土预测', '配比推荐'];
+    const categories = ['砂石识别', '混凝土工作性能预测', '混凝土预测', '配比推荐'];
     const values = [data.feature1, data.feature2, data.feature3, data.feature4 || 0];
     const barColors = ['#C9A86C', '#D4AF37', '#E8C97D', '#A69374'];
     const maxVal = Math.max(...values, 1);

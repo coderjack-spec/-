@@ -13,10 +13,10 @@
     </div>
   </div>
 
-  <!-- 左右布局 -->
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" style="margin-top: 24px;">
+  <!-- 左右布局（等高） -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" style="margin-top: 24px; align-items: stretch; height: calc(100vh - 220px);">
     <!-- 左侧：统计卡片 -->
-    <div>
+    <div style="display: flex; flex-direction: column;">
       <div class="grid grid-cols-2 gap-4" style="margin-bottom: 24px;">
         <div class="card" style="background: linear-gradient(135deg, #D4A853 0%, #B8860B 100%); color: white; border: none;">
           <div style="font-size: 12px; opacity: 0.9; margin-bottom: 4px;">总批次</div>
@@ -37,28 +37,28 @@
       </div>
       
       <!-- 图表1 -->
-      <div class="card">
-        <div class="card-title">预测 vs 实测 对比</div>
-        <div class="card-body">
+      <div class="card" style="flex: 1 1 auto; display: flex; flex-direction: column;">
+        <div class="card-title" style="flex: 0 0 auto;">预测 vs 实测 对比</div>
+        <div class="card-body" style="flex: 1 1 auto; display: flex; align-items: center; justify-content: center;">
           <div id="compare-chart" style="width: 100%; height: 280px;"></div>
         </div>
       </div>
     </div>
     
     <!-- 右侧：图表2和建议 -->
-    <div>
+    <div style="display: flex; flex-direction: column;">
       <!-- 图表2 -->
-      <div class="card">
-        <div class="card-title">误差分布</div>
-        <div class="card-body">
+      <div class="card" style="flex: 1 1 auto; display: flex; flex-direction: column;">
+        <div class="card-title" style="flex: 0 0 auto;">误差分布</div>
+        <div class="card-body" style="flex: 1 1 auto; display: flex; align-items: center; justify-content: center;">
           <div id="error-chart" style="width: 100%; height: 280px;"></div>
         </div>
       </div>
       
       <!-- 优化建议 -->
-      <div class="card" style="margin-top: 24px;">
-        <div class="card-title">优化建议</div>
-        <div class="card-body" id="suggestion-container">
+      <div class="card" style="margin-top: 24px; flex: 1 1 auto; display: flex; flex-direction: column;">
+        <div class="card-title" style="flex: 0 0 auto;">优化建议</div>
+        <div class="card-body" id="suggestion-container" style="flex: 1 1 auto; overflow-y: auto;">
           <p style="color: #94a3b8;">请先添加批次和实测数据，系统会自动生成优化建议</p>
         </div>
       </div>

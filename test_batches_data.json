@@ -1,0 +1,2738 @@
+[
+  {
+    "id": "batch_1778438326.1669822_c30_complete",
+    "project_name": "城市轨道交通工程-3号线试验段",
+    "location": "标准段侧墙",
+    "pour_time": "2026-04-13T02:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 380,
+      "slag": 60,
+      "fly_ash": 80,
+      "water": 165,
+      "water_reducer": 5.7,
+      "coarse_aggregate": 1050,
+      "fine_aggregate": 720,
+      "age": 28
+    },
+    "process_test": {
+      "slump": 180,
+      "slump_flow": 480,
+      "cohesion": "好",
+      "aggregate_coating": "好"
+    },
+    "prediction": {
+      "strength_pred": 35.2
+    },
+    "actual_test": {
+      "strength_3": 22.5,
+      "strength_7": 29.8,
+      "strength_28": 36.8
+    },
+    "created_at": 1775846326.1669822
+  },
+  {
+    "id": "batch_1778438426.1669822_c40_predicting",
+    "project_name": "滨江商业综合体项目",
+    "location": "1层柱",
+    "pour_time": "2026-05-04T02:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 420,
+      "slag": 70,
+      "fly_ash": 90,
+      "water": 155,
+      "water_reducer": 6.8,
+      "coarse_aggregate": 1080,
+      "fine_aggregate": 690,
+      "age": 28
+    },
+    "process_test": {
+      "slump": 175,
+      "slump_flow": 465,
+      "cohesion": "好",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 42.5
+    },
+    "actual_test": {},
+    "created_at": 1777833526.1669822
+  },
+  {
+    "id": "batch_1778438526.1669822_c50_testing",
+    "project_name": "国际机场航站楼扩建工程",
+    "location": "T3航站楼地下室底板",
+    "pour_time": "2026-05-08T02:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 460,
+      "slag": 50,
+      "fly_ash": 60,
+      "water": 145,
+      "water_reducer": 8.2,
+      "coarse_aggregate": 1100,
+      "fine_aggregate": 650,
+      "age": 28
+    },
+    "process_test": {
+      "slump": 165,
+      "slump_flow": 450,
+      "cohesion": "中",
+      "aggregate_coating": "好"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1778179126.1669822
+  },
+  {
+    "id": "batch_1778438626.1669822_c25_entering",
+    "project_name": "居民小区二期建设项目",
+    "location": "3号楼基础垫层",
+    "pour_time": "2026-05-11T00:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 320,
+      "slag": 40,
+      "fly_ash": 70,
+      "water": 180,
+      "water_reducer": 4.5,
+      "coarse_aggregate": 1020,
+      "fine_aggregate": 750,
+      "age": 28
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1778431126.1669822
+  },
+  {
+    "id": "batch_1778438726.1669822_high_cement",
+    "project_name": "跨江大桥主塔承台",
+    "location": "P1承台",
+    "pour_time": "2026-04-27T02:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 520,
+      "slag": 0,
+      "fly_ash": 0,
+      "water": 155,
+      "water_reducer": 10.4,
+      "coarse_aggregate": 1120,
+      "fine_aggregate": 600,
+      "age": 28
+    },
+    "process_test": {
+      "slump": 150,
+      "slump_flow": 420,
+      "cohesion": "差",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 52.8
+    },
+    "actual_test": {
+      "strength_3": 38.2,
+      "strength_7": 46.5,
+      "strength_28": 55.2
+    },
+    "created_at": 1777228726.1669822
+  },
+  {
+    "id": "batch_1778438826.1669822_low_cement",
+    "project_name": "市政道路改造工程",
+    "location": "非机动车道铺装",
+    "pour_time": "2026-04-20T02:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 280,
+      "slag": 100,
+      "fly_ash": 120,
+      "water": 190,
+      "water_reducer": 3.5,
+      "coarse_aggregate": 980,
+      "fine_aggregate": 800,
+      "age": 28
+    },
+    "process_test": {
+      "slump": 210,
+      "slump_flow": 550,
+      "cohesion": "差",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 24.5
+    },
+    "actual_test": {
+      "strength_3": 15.2,
+      "strength_7": 20.8,
+      "strength_28": 23.8
+    },
+    "created_at": 1776623926.1669822
+  },
+  {
+    "id": "batch_1778438926.1669822_high_flyash",
+    "project_name": "绿色建筑示范园区",
+    "location": "办公楼框架结构",
+    "pour_time": "2026-05-01T02:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 300,
+      "slag": 120,
+      "fly_ash": 150,
+      "water": 160,
+      "water_reducer": 6.3,
+      "coarse_aggregate": 1050,
+      "fine_aggregate": 700,
+      "age": 28
+    },
+    "process_test": {
+      "slump": 190,
+      "slump_flow": 495,
+      "cohesion": "中",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 32.0
+    },
+    "actual_test": {},
+    "created_at": 1777574326.1669822
+  },
+  {
+    "id": "batch_1778439026.1669822_high_water_ratio",
+    "project_name": "临时建筑工地办公室",
+    "location": "独立基础",
+    "pour_time": "2026-04-26T02:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 250,
+      "slag": 50,
+      "fly_ash": 80,
+      "water": 220,
+      "water_reducer": 4.0,
+      "coarse_aggregate": 950,
+      "fine_aggregate": 780,
+      "age": 28
+    },
+    "process_test": {
+      "slump": 240,
+      "slump_flow": 620,
+      "cohesion": "差",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 18.5
+    },
+    "actual_test": {
+      "strength_3": 10.2,
+      "strength_7": 15.6,
+      "strength_28": 17.8
+    },
+    "created_at": 1777142326.1669822
+  },
+  {
+    "id": "batch_1778439126.1669822_incomplete_data",
+    "project_name": "紧急抢修工程",
+    "location": "路面修补",
+    "pour_time": "2026-05-06T02:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 350,
+      "slag": null,
+      "fly_ash": null,
+      "water": 170,
+      "water_reducer": null,
+      "coarse_aggregate": null,
+      "fine_aggregate": null,
+      "age": null
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1778006326.1669822
+  },
+  {
+    "id": "batch_1778439226.1669822_extreme_age",
+    "project_name": "预制构件厂",
+    "location": "PC梁场",
+    "pour_time": "2026-02-10T02:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 450,
+      "slag": 50,
+      "fly_ash": 50,
+      "water": 150,
+      "water_reducer": 7.5,
+      "coarse_aggregate": 1100,
+      "fine_aggregate": 660,
+      "age": 90
+    },
+    "process_test": {
+      "slump": 160,
+      "slump_flow": 440,
+      "cohesion": "好",
+      "aggregate_coating": "好"
+    },
+    "prediction": {
+      "strength_pred": 58.0
+    },
+    "actual_test": {
+      "strength_3": 32.5,
+      "strength_7": 45.2,
+      "strength_28": 52.8,
+      "strength_56": 55.1,
+      "strength_90": 59.2
+    },
+    "created_at": 1770662326.1669822
+  },
+  {
+    "id": "batch_1778439326.1669822_special_chars",
+    "project_name": "2024年重点工程-【国家级】示范项目（一期）",
+    "location": "A区-B1栋-第3施工段/第2流水段",
+    "pour_time": "2026-04-29T02:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 400,
+      "slag": 80,
+      "fly_ash": 100,
+      "water": 160,
+      "water_reducer": 7.0,
+      "coarse_aggregate": 1060,
+      "fine_aggregate": 680,
+      "age": 28
+    },
+    "process_test": {
+      "slump": 178,
+      "slump_flow": 470,
+      "cohesion": "好",
+      "aggregate_coating": "好"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1777401526.1669822
+  },
+  {
+    "id": "batch_1778438976.1669822_bulk_001",
+    "project_name": "绿色建筑示范园-001号批次",
+    "location": "桩基承台-B区",
+    "pour_time": "2026-03-13T04:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 378,
+      "slag": 26,
+      "fly_ash": 65,
+      "water": 144,
+      "water_reducer": 5.6,
+      "coarse_aggregate": 1101,
+      "fine_aggregate": 774,
+      "age": 28
+    },
+    "process_test": {
+      "slump": 209,
+      "slump_flow": 528,
+      "cohesion": "差",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 24.9
+    },
+    "actual_test": {
+      "strength_3": 19.3,
+      "strength_7": 24.4,
+      "strength_28": 44.9,
+      "strength_56": 61.6,
+      "strength_90": null
+    },
+    "created_at": 1773853375.1669822
+  },
+  {
+    "id": "batch_1778439026.1669822_bulk_002",
+    "project_name": "太阳能电站建设-002号批次",
+    "location": "后浇带-C区",
+    "pour_time": "2026-02-22T18:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 451,
+      "slag": 74,
+      "fly_ash": 36,
+      "water": 154,
+      "water_reducer": 4.3,
+      "coarse_aggregate": 1057,
+      "fine_aggregate": 708,
+      "age": 3
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1770985235.1669822
+  },
+  {
+    "id": "batch_1778439076.1669822_bulk_003",
+    "project_name": "城市轨道交通工程-003号批次",
+    "location": "楼板-A区",
+    "pour_time": "2026-04-04T10:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 477,
+      "slag": 63,
+      "fly_ash": 55,
+      "water": 161,
+      "water_reducer": 3.2,
+      "coarse_aggregate": 1118,
+      "fine_aggregate": 672,
+      "age": 90
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1774894556.1669822
+  },
+  {
+    "id": "batch_1778439126.1669822_bulk_004",
+    "project_name": "水库大坝加固-004号批次",
+    "location": "楼梯间-A区",
+    "pour_time": "2026-03-04T03:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 426,
+      "slag": 120,
+      "fly_ash": 120,
+      "water": 179,
+      "water_reducer": 6.1,
+      "coarse_aggregate": 1002,
+      "fine_aggregate": 664,
+      "age": 3
+    },
+    "process_test": {
+      "slump": 157,
+      "slump_flow": 407,
+      "cohesion": "好",
+      "aggregate_coating": "好"
+    },
+    "prediction": {
+      "strength_pred": 39.7
+    },
+    "actual_test": {},
+    "created_at": 1774086853.1669822
+  },
+  {
+    "id": "batch_1778439176.1669822_bulk_005",
+    "project_name": "风电场基础工程-005号批次",
+    "location": "基础垫层-B区",
+    "pour_time": "2026-04-08T07:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 409,
+      "slag": 23,
+      "fly_ash": 33,
+      "water": 157,
+      "water_reducer": 3.1,
+      "coarse_aggregate": 1084,
+      "fine_aggregate": 666,
+      "age": 28
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1776086279.1669822
+  },
+  {
+    "id": "batch_1778439226.1669822_bulk_006",
+    "project_name": "城市轨道交通工程-006号批次",
+    "location": "基础垫层-C区",
+    "pour_time": "2026-04-12T12:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 480,
+      "slag": 42,
+      "fly_ash": 10,
+      "water": 198,
+      "water_reducer": 9.5,
+      "coarse_aggregate": 966,
+      "fine_aggregate": 765,
+      "age": 7
+    },
+    "process_test": {
+      "slump": 214,
+      "slump_flow": 520,
+      "cohesion": "中",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 34.0
+    },
+    "actual_test": {},
+    "created_at": 1774568257.1669822
+  },
+  {
+    "id": "batch_1778439276.1669822_bulk_007",
+    "project_name": "高速公路服务区-007号批次",
+    "location": "地梁-C区",
+    "pour_time": "2026-02-10T00:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 478,
+      "slag": 42,
+      "fly_ash": 106,
+      "water": 187,
+      "water_reducer": 6.1,
+      "coarse_aggregate": 981,
+      "fine_aggregate": 685,
+      "age": 14
+    },
+    "process_test": {
+      "slump": 203,
+      "slump_flow": 458,
+      "cohesion": "中",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 35.1
+    },
+    "actual_test": {},
+    "created_at": 1773072322.1669822
+  },
+  {
+    "id": "batch_1778439326.1669822_bulk_008",
+    "project_name": "铁路客运站改造-008号批次",
+    "location": "连梁-A区",
+    "pour_time": "2026-02-22T09:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 490,
+      "slag": 116,
+      "fly_ash": 4,
+      "water": 177,
+      "water_reducer": 4.3,
+      "coarse_aggregate": 987,
+      "fine_aggregate": 645,
+      "age": 14
+    },
+    "process_test": {
+      "slump": 209,
+      "slump_flow": 516,
+      "cohesion": "中",
+      "aggregate_coating": "差"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1771735969.1669822
+  },
+  {
+    "id": "batch_1778439376.1669822_bulk_009",
+    "project_name": "市政道路改造-009号批次",
+    "location": "后浇带-B区",
+    "pour_time": "2026-02-13T08:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 473,
+      "slag": 113,
+      "fly_ash": 100,
+      "water": 167,
+      "water_reducer": 9.9,
+      "coarse_aggregate": 971,
+      "fine_aggregate": 731,
+      "age": 14
+    },
+    "process_test": {
+      "slump": 179,
+      "slump_flow": 452,
+      "cohesion": "差",
+      "aggregate_coating": "中"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1777526195.1669822
+  },
+  {
+    "id": "batch_1778439426.1669822_bulk_010",
+    "project_name": "医院扩建工程-010号批次",
+    "location": "电梯井-D区",
+    "pour_time": "2026-02-13T15:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 441,
+      "slag": 8,
+      "fly_ash": 59,
+      "water": 169,
+      "water_reducer": 4.2,
+      "coarse_aggregate": 1144,
+      "fine_aggregate": 647,
+      "age": 28
+    },
+    "process_test": {
+      "slump": 201,
+      "slump_flow": 453,
+      "cohesion": "差",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 51.9
+    },
+    "actual_test": {
+      "strength_3": 32.5,
+      "strength_7": 29.9,
+      "strength_28": 42.8,
+      "strength_56": null,
+      "strength_90": null
+    },
+    "created_at": 1773521679.1669822
+  },
+  {
+    "id": "batch_1778439476.1669822_bulk_011",
+    "project_name": "工业园区标准厂房-011号批次",
+    "location": "框架柱-A区",
+    "pour_time": "2026-04-19T09:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 445,
+      "slag": 59,
+      "fly_ash": 99,
+      "water": 200,
+      "water_reducer": 8.3,
+      "coarse_aggregate": 988,
+      "fine_aggregate": 753,
+      "age": 7
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1775024588.1669822
+  },
+  {
+    "id": "batch_1778439526.1669822_bulk_012",
+    "project_name": "污水处理厂建设-012号批次",
+    "location": "框架柱-A区",
+    "pour_time": "2026-04-17T20:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 326,
+      "slag": 61,
+      "fly_ash": 90,
+      "water": 153,
+      "water_reducer": 5.4,
+      "coarse_aggregate": 1147,
+      "fine_aggregate": 610,
+      "age": 3
+    },
+    "process_test": {
+      "slump": 186,
+      "slump_flow": 458,
+      "cohesion": "差",
+      "aggregate_coating": "差"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1771872349.1669822
+  },
+  {
+    "id": "batch_1778439576.1669822_bulk_013",
+    "project_name": "水库大坝加固-013号批次",
+    "location": "楼板-D区",
+    "pour_time": "2026-05-08T00:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 472,
+      "slag": 23,
+      "fly_ash": 7,
+      "water": 182,
+      "water_reducer": 8.8,
+      "coarse_aggregate": 904,
+      "fine_aggregate": 783,
+      "age": 28
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1777997976.1669822
+  },
+  {
+    "id": "batch_1778439626.1669822_bulk_014",
+    "project_name": "城市轨道交通工程-014号批次",
+    "location": "桩基承台-D区",
+    "pour_time": "2026-02-17T17:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 356,
+      "slag": 1,
+      "fly_ash": 61,
+      "water": 155,
+      "water_reducer": 3.9,
+      "coarse_aggregate": 941,
+      "fine_aggregate": 623,
+      "age": 3
+    },
+    "process_test": {
+      "slump": 196,
+      "slump_flow": 480,
+      "cohesion": "差",
+      "aggregate_coating": "差"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1773980437.1669822
+  },
+  {
+    "id": "batch_1778439676.1669822_bulk_015",
+    "project_name": "污水处理厂建设-015号批次",
+    "location": "楼板-B区",
+    "pour_time": "2026-04-27T05:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 388,
+      "slag": 27,
+      "fly_ash": 96,
+      "water": 152,
+      "water_reducer": 5.3,
+      "coarse_aggregate": 917,
+      "fine_aggregate": 677,
+      "age": 56
+    },
+    "process_test": {
+      "slump": 208,
+      "slump_flow": 465,
+      "cohesion": "差",
+      "aggregate_coating": "好"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1775105052.1669822
+  },
+  {
+    "id": "batch_1778439726.1669822_bulk_016",
+    "project_name": "风电场基础工程-016号批次",
+    "location": "楼梯间-B区",
+    "pour_time": "2026-02-27T03:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 475,
+      "slag": 45,
+      "fly_ash": 37,
+      "water": 157,
+      "water_reducer": 8.1,
+      "coarse_aggregate": 1034,
+      "fine_aggregate": 696,
+      "age": 14
+    },
+    "process_test": {
+      "slump": 193,
+      "slump_flow": 515,
+      "cohesion": "差",
+      "aggregate_coating": "中"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1772389230.1669822
+  },
+  {
+    "id": "batch_1778439776.1669822_bulk_017",
+    "project_name": "风电场基础工程-017号批次",
+    "location": "剪力墙-C区",
+    "pour_time": "2026-02-19T08:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 323,
+      "slag": 75,
+      "fly_ash": 76,
+      "water": 145,
+      "water_reducer": 6.5,
+      "coarse_aggregate": 915,
+      "fine_aggregate": 684,
+      "age": 3
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1778173649.1669822
+  },
+  {
+    "id": "batch_1778439826.1669822_bulk_018",
+    "project_name": "医院扩建工程-018号批次",
+    "location": "楼板-D区",
+    "pour_time": "2026-04-16T14:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 334,
+      "slag": 86,
+      "fly_ash": 91,
+      "water": 160,
+      "water_reducer": 4.7,
+      "coarse_aggregate": 1053,
+      "fine_aggregate": 726,
+      "age": 14
+    },
+    "process_test": {
+      "slump": 208,
+      "slump_flow": 534,
+      "cohesion": "中",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 25.8
+    },
+    "actual_test": {},
+    "created_at": 1776970307.1669822
+  },
+  {
+    "id": "batch_1778439876.1669822_bulk_019",
+    "project_name": "滨江商业综合体-019号批次",
+    "location": "3层墙柱-C区",
+    "pour_time": "2026-03-25T11:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 500,
+      "slag": 32,
+      "fly_ash": 40,
+      "water": 144,
+      "water_reducer": 7.4,
+      "coarse_aggregate": 938,
+      "fine_aggregate": 678,
+      "age": 56
+    },
+    "process_test": {
+      "slump": 219,
+      "slump_flow": 564,
+      "cohesion": "中",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 50.2
+    },
+    "actual_test": {
+      "strength_3": 8.9,
+      "strength_7": 28.4,
+      "strength_28": 26.2,
+      "strength_56": null,
+      "strength_90": null
+    },
+    "created_at": 1777462142.1669822
+  },
+  {
+    "id": "batch_1778439926.1669822_bulk_020",
+    "project_name": "地下停车场工程-020号批次",
+    "location": "基础垫层-B区",
+    "pour_time": "2026-04-15T20:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 432,
+      "slag": 100,
+      "fly_ash": 73,
+      "water": 162,
+      "water_reducer": 7.6,
+      "coarse_aggregate": 1064,
+      "fine_aggregate": 652,
+      "age": 90
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1771124538.1669822
+  },
+  {
+    "id": "batch_1778439976.1669822_bulk_021",
+    "project_name": "地下停车场工程-021号批次",
+    "location": "2层梁板-C区",
+    "pour_time": "2026-04-26T13:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 427,
+      "slag": 30,
+      "fly_ash": 107,
+      "water": 168,
+      "water_reducer": 6.7,
+      "coarse_aggregate": 998,
+      "fine_aggregate": 631,
+      "age": 28
+    },
+    "process_test": {
+      "slump": 158,
+      "slump_flow": 489,
+      "cohesion": "中",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 25.6
+    },
+    "actual_test": {},
+    "created_at": 1775315942.1669822
+  },
+  {
+    "id": "batch_1778440026.1669822_bulk_022",
+    "project_name": "跨江大桥项目-022号批次",
+    "location": "1层柱-B区",
+    "pour_time": "2026-02-27T17:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 392,
+      "slag": 44,
+      "fly_ash": 7,
+      "water": 155,
+      "water_reducer": 8.6,
+      "coarse_aggregate": 1081,
+      "fine_aggregate": 699,
+      "age": 90
+    },
+    "process_test": {
+      "slump": 184,
+      "slump_flow": 441,
+      "cohesion": "中",
+      "aggregate_coating": "好"
+    },
+    "prediction": {
+      "strength_pred": 42.4
+    },
+    "actual_test": {},
+    "created_at": 1772672372.1669822
+  },
+  {
+    "id": "batch_1778440076.1669822_bulk_023",
+    "project_name": "预制构件厂-023号批次",
+    "location": "后浇带-A区",
+    "pour_time": "2026-03-26T02:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 482,
+      "slag": 7,
+      "fly_ash": 6,
+      "water": 145,
+      "water_reducer": 4.4,
+      "coarse_aggregate": 992,
+      "fine_aggregate": 712,
+      "age": 14
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1772725604.1669822
+  },
+  {
+    "id": "batch_1778440126.1669822_bulk_024",
+    "project_name": "居民小区建设项目-024号批次",
+    "location": "剪力墙-C区",
+    "pour_time": "2026-04-14T17:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 305,
+      "slag": 86,
+      "fly_ash": 98,
+      "water": 193,
+      "water_reducer": 6.6,
+      "coarse_aggregate": 1136,
+      "fine_aggregate": 711,
+      "age": 14
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1773592254.1669822
+  },
+  {
+    "id": "batch_1778440176.1669822_bulk_025",
+    "project_name": "跨江大桥项目-025号批次",
+    "location": "筏板基础-B区",
+    "pour_time": "2026-02-27T17:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 460,
+      "slag": 114,
+      "fly_ash": 105,
+      "water": 195,
+      "water_reducer": 7.0,
+      "coarse_aggregate": 1071,
+      "fine_aggregate": 708,
+      "age": 7
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1774336838.1669822
+  },
+  {
+    "id": "batch_1778440226.1669822_bulk_026",
+    "project_name": "预制构件厂-026号批次",
+    "location": "楼梯间-C区",
+    "pour_time": "2026-04-08T01:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 416,
+      "slag": 41,
+      "fly_ash": 76,
+      "water": 153,
+      "water_reducer": 8.2,
+      "coarse_aggregate": 909,
+      "fine_aggregate": 778,
+      "age": 28
+    },
+    "process_test": {
+      "slump": 186,
+      "slump_flow": 520,
+      "cohesion": "差",
+      "aggregate_coating": "差"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1775483800.1669822
+  },
+  {
+    "id": "batch_1778440276.1669822_bulk_027",
+    "project_name": "高速公路服务区-027号批次",
+    "location": "地梁-D区",
+    "pour_time": "2026-02-18T14:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 377,
+      "slag": 85,
+      "fly_ash": 32,
+      "water": 200,
+      "water_reducer": 6.1,
+      "coarse_aggregate": 962,
+      "fine_aggregate": 761,
+      "age": 3
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1776105488.1669822
+  },
+  {
+    "id": "batch_1778440326.1669822_bulk_028",
+    "project_name": "港口码头工程-028号批次",
+    "location": "后浇带-C区",
+    "pour_time": "2026-03-24T04:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 344,
+      "slag": 105,
+      "fly_ash": 97,
+      "water": 145,
+      "water_reducer": 7.8,
+      "coarse_aggregate": 1022,
+      "fine_aggregate": 684,
+      "age": 3
+    },
+    "process_test": {
+      "slump": 213,
+      "slump_flow": 481,
+      "cohesion": "差",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 28.1
+    },
+    "actual_test": {
+      "strength_3": 22.7,
+      "strength_7": 44.8,
+      "strength_28": 29.4,
+      "strength_56": null,
+      "strength_90": 32.9
+    },
+    "created_at": 1771980965.1669822
+  },
+  {
+    "id": "batch_1778440376.1669822_bulk_029",
+    "project_name": "居民小区建设项目-029号批次",
+    "location": "地梁-A区",
+    "pour_time": "2026-03-11T02:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 338,
+      "slag": 63,
+      "fly_ash": 89,
+      "water": 157,
+      "water_reducer": 8.6,
+      "coarse_aggregate": 1066,
+      "fine_aggregate": 770,
+      "age": 7
+    },
+    "process_test": {
+      "slump": 150,
+      "slump_flow": 445,
+      "cohesion": "好",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 49.2
+    },
+    "actual_test": {
+      "strength_3": 9.4,
+      "strength_7": 15.1,
+      "strength_28": 54.2,
+      "strength_56": null,
+      "strength_90": null
+    },
+    "created_at": 1771213881.1669822
+  },
+  {
+    "id": "batch_1778440426.1669822_bulk_030",
+    "project_name": "工业园区标准厂房-030号批次",
+    "location": "1层柱-C区",
+    "pour_time": "2026-03-04T05:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 443,
+      "slag": 17,
+      "fly_ash": 46,
+      "water": 186,
+      "water_reducer": 9.4,
+      "coarse_aggregate": 913,
+      "fine_aggregate": 670,
+      "age": 28
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1774272327.1669822
+  },
+  {
+    "id": "batch_1778440476.1669822_bulk_031",
+    "project_name": "学校教学楼建设-031号批次",
+    "location": "地梁-B区",
+    "pour_time": "2026-04-02T15:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 351,
+      "slag": 61,
+      "fly_ash": 18,
+      "water": 187,
+      "water_reducer": 8.0,
+      "coarse_aggregate": 960,
+      "fine_aggregate": 612,
+      "age": 56
+    },
+    "process_test": {
+      "slump": 151,
+      "slump_flow": 466,
+      "cohesion": "好",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 42.1
+    },
+    "actual_test": {},
+    "created_at": 1772844623.1669822
+  },
+  {
+    "id": "batch_1778440526.1669822_bulk_032",
+    "project_name": "学校教学楼建设-032号批次",
+    "location": "2层梁板-C区",
+    "pour_time": "2026-03-02T20:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 304,
+      "slag": 51,
+      "fly_ash": 49,
+      "water": 152,
+      "water_reducer": 9.4,
+      "coarse_aggregate": 985,
+      "fine_aggregate": 648,
+      "age": 28
+    },
+    "process_test": {
+      "slump": 165,
+      "slump_flow": 476,
+      "cohesion": "好",
+      "aggregate_coating": "差"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1777292087.1669822
+  },
+  {
+    "id": "batch_1778440576.1669822_bulk_033",
+    "project_name": "太阳能电站建设-033号批次",
+    "location": "独立基础-B区",
+    "pour_time": "2026-02-24T22:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 496,
+      "slag": 36,
+      "fly_ash": 97,
+      "water": 151,
+      "water_reducer": 3.4,
+      "coarse_aggregate": 912,
+      "fine_aggregate": 770,
+      "age": 7
+    },
+    "process_test": {
+      "slump": 175,
+      "slump_flow": 485,
+      "cohesion": "好",
+      "aggregate_coating": "好"
+    },
+    "prediction": {
+      "strength_pred": 48.4
+    },
+    "actual_test": {
+      "strength_3": 32.8,
+      "strength_7": 23.9,
+      "strength_28": 36.9,
+      "strength_56": null,
+      "strength_90": null
+    },
+    "created_at": 1775089565.1669822
+  },
+  {
+    "id": "batch_1778440626.1669822_bulk_034",
+    "project_name": "太阳能电站建设-034号批次",
+    "location": "基础垫层-B区",
+    "pour_time": "2026-05-07T15:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 432,
+      "slag": 65,
+      "fly_ash": 34,
+      "water": 162,
+      "water_reducer": 4.2,
+      "coarse_aggregate": 1031,
+      "fine_aggregate": 759,
+      "age": 3
+    },
+    "process_test": {
+      "slump": 193,
+      "slump_flow": 458,
+      "cohesion": "好",
+      "aggregate_coating": "好"
+    },
+    "prediction": {
+      "strength_pred": 46.7
+    },
+    "actual_test": {},
+    "created_at": 1774101374.1669822
+  },
+  {
+    "id": "batch_1778440676.1669822_bulk_035",
+    "project_name": "铁路客运站改造-035号批次",
+    "location": "1层柱-C区",
+    "pour_time": "2026-02-25T08:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 486,
+      "slag": 20,
+      "fly_ash": 84,
+      "water": 186,
+      "water_reducer": 3.2,
+      "coarse_aggregate": 1004,
+      "fine_aggregate": 689,
+      "age": 90
+    },
+    "process_test": {
+      "slump": 194,
+      "slump_flow": 535,
+      "cohesion": "好",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 30.2
+    },
+    "actual_test": {},
+    "created_at": 1773524602.1669822
+  },
+  {
+    "id": "batch_1778440726.1669822_bulk_036",
+    "project_name": "市政道路改造-036号批次",
+    "location": "独立基础-C区",
+    "pour_time": "2026-04-07T05:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 415,
+      "slag": 16,
+      "fly_ash": 94,
+      "water": 141,
+      "water_reducer": 8.0,
+      "coarse_aggregate": 1031,
+      "fine_aggregate": 761,
+      "age": 14
+    },
+    "process_test": {
+      "slump": 155,
+      "slump_flow": 406,
+      "cohesion": "中",
+      "aggregate_coating": "好"
+    },
+    "prediction": {
+      "strength_pred": 49.7
+    },
+    "actual_test": {
+      "strength_3": 31.7,
+      "strength_7": 15.8,
+      "strength_28": 53.3,
+      "strength_56": null,
+      "strength_90": null
+    },
+    "created_at": 1771690311.1669822
+  },
+  {
+    "id": "batch_1778440776.1669822_bulk_037",
+    "project_name": "高速公路服务区-037号批次",
+    "location": "标准段侧墙-C区",
+    "pour_time": "2026-03-27T02:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 373,
+      "slag": 118,
+      "fly_ash": 17,
+      "water": 185,
+      "water_reducer": 8.7,
+      "coarse_aggregate": 1085,
+      "fine_aggregate": 754,
+      "age": 90
+    },
+    "process_test": {
+      "slump": 175,
+      "slump_flow": 499,
+      "cohesion": "中",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 33.5
+    },
+    "actual_test": {
+      "strength_3": 11.6,
+      "strength_7": 43.2,
+      "strength_28": 28.6,
+      "strength_56": null,
+      "strength_90": 42.2
+    },
+    "created_at": 1774268532.1669822
+  },
+  {
+    "id": "batch_1778440826.1669822_bulk_038",
+    "project_name": "医院扩建工程-038号批次",
+    "location": "框架柱-A区",
+    "pour_time": "2026-04-01T13:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 329,
+      "slag": 56,
+      "fly_ash": 42,
+      "water": 160,
+      "water_reducer": 5.9,
+      "coarse_aggregate": 1059,
+      "fine_aggregate": 691,
+      "age": 3
+    },
+    "process_test": {
+      "slump": 204,
+      "slump_flow": 520,
+      "cohesion": "中",
+      "aggregate_coating": "好"
+    },
+    "prediction": {
+      "strength_pred": 57.9
+    },
+    "actual_test": {
+      "strength_3": 29.4,
+      "strength_7": 38.1,
+      "strength_28": 57.0,
+      "strength_56": null,
+      "strength_90": null
+    },
+    "created_at": 1772124179.1669822
+  },
+  {
+    "id": "batch_1778440876.1669822_bulk_039",
+    "project_name": "预制构件厂-039号批次",
+    "location": "2层梁板-C区",
+    "pour_time": "2026-04-19T12:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 328,
+      "slag": 49,
+      "fly_ash": 67,
+      "water": 143,
+      "water_reducer": 8.2,
+      "coarse_aggregate": 997,
+      "fine_aggregate": 626,
+      "age": 7
+    },
+    "process_test": {
+      "slump": 220,
+      "slump_flow": 558,
+      "cohesion": "好",
+      "aggregate_coating": "好"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1778086277.1669822
+  },
+  {
+    "id": "batch_1778440926.1669822_bulk_040",
+    "project_name": "城市轨道交通工程-040号批次",
+    "location": "连梁-A区",
+    "pour_time": "2026-02-11T23:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 469,
+      "slag": 110,
+      "fly_ash": 100,
+      "water": 191,
+      "water_reducer": 7.8,
+      "coarse_aggregate": 1062,
+      "fine_aggregate": 658,
+      "age": 14
+    },
+    "process_test": {
+      "slump": 151,
+      "slump_flow": 461,
+      "cohesion": "差",
+      "aggregate_coating": "好"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1777997456.1669822
+  },
+  {
+    "id": "batch_1778440976.1669822_bulk_041",
+    "project_name": "绿色建筑示范园-041号批次",
+    "location": "楼板-D区",
+    "pour_time": "2026-05-01T05:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 474,
+      "slag": 97,
+      "fly_ash": 69,
+      "water": 195,
+      "water_reducer": 3.4,
+      "coarse_aggregate": 1074,
+      "fine_aggregate": 781,
+      "age": 56
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1771726293.1669822
+  },
+  {
+    "id": "batch_1778441026.1669822_bulk_042",
+    "project_name": "港口码头工程-042号批次",
+    "location": "框架柱-B区",
+    "pour_time": "2026-03-11T14:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 373,
+      "slag": 74,
+      "fly_ash": 52,
+      "water": 151,
+      "water_reducer": 4.9,
+      "coarse_aggregate": 969,
+      "fine_aggregate": 792,
+      "age": 56
+    },
+    "process_test": {
+      "slump": 189,
+      "slump_flow": 451,
+      "cohesion": "中",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 33.6
+    },
+    "actual_test": {},
+    "created_at": 1773509396.1669822
+  },
+  {
+    "id": "batch_1778441076.1669822_bulk_043",
+    "project_name": "绿色建筑示范园-043号批次",
+    "location": "1层柱-B区",
+    "pour_time": "2026-04-07T10:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 373,
+      "slag": 72,
+      "fly_ash": 102,
+      "water": 148,
+      "water_reducer": 3.2,
+      "coarse_aggregate": 989,
+      "fine_aggregate": 633,
+      "age": 7
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1770850947.1669822
+  },
+  {
+    "id": "batch_1778441126.1669822_bulk_044",
+    "project_name": "国际机场航站楼-044号批次",
+    "location": "连梁-C区",
+    "pour_time": "2026-04-21T13:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 367,
+      "slag": 39,
+      "fly_ash": 97,
+      "water": 154,
+      "water_reducer": 3.6,
+      "coarse_aggregate": 960,
+      "fine_aggregate": 790,
+      "age": 7
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1777466976.1669822
+  },
+  {
+    "id": "batch_1778441176.1669822_bulk_045",
+    "project_name": "跨江大桥项目-045号批次",
+    "location": "地下室底板-A区",
+    "pour_time": "2026-02-11T13:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 343,
+      "slag": 113,
+      "fly_ash": 89,
+      "water": 162,
+      "water_reducer": 7.1,
+      "coarse_aggregate": 1058,
+      "fine_aggregate": 776,
+      "age": 28
+    },
+    "process_test": {
+      "slump": 196,
+      "slump_flow": 517,
+      "cohesion": "中",
+      "aggregate_coating": "好"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1771620866.1669822
+  },
+  {
+    "id": "batch_1778441226.1669822_bulk_046",
+    "project_name": "市政道路改造-046号批次",
+    "location": "独立基础-D区",
+    "pour_time": "2026-03-26T16:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 381,
+      "slag": 84,
+      "fly_ash": 98,
+      "water": 195,
+      "water_reducer": 9.8,
+      "coarse_aggregate": 1007,
+      "fine_aggregate": 640,
+      "age": 56
+    },
+    "process_test": {
+      "slump": 187,
+      "slump_flow": 510,
+      "cohesion": "好",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 52.0
+    },
+    "actual_test": {
+      "strength_3": 22.9,
+      "strength_7": 17.7,
+      "strength_28": 36.7,
+      "strength_56": null,
+      "strength_90": null
+    },
+    "created_at": 1773075093.1669822
+  },
+  {
+    "id": "batch_1778441276.1669822_bulk_047",
+    "project_name": "水库大坝加固-047号批次",
+    "location": "桩基承台-C区",
+    "pour_time": "2026-04-16T07:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 309,
+      "slag": 35,
+      "fly_ash": 42,
+      "water": 147,
+      "water_reducer": 3.4,
+      "coarse_aggregate": 1123,
+      "fine_aggregate": 653,
+      "age": 14
+    },
+    "process_test": {
+      "slump": 203,
+      "slump_flow": 530,
+      "cohesion": "差",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 37.7
+    },
+    "actual_test": {
+      "strength_3": 14.4,
+      "strength_7": 33.0,
+      "strength_28": 55.7,
+      "strength_56": null,
+      "strength_90": null
+    },
+    "created_at": 1776303770.1669822
+  },
+  {
+    "id": "batch_1778441326.1669822_bulk_048",
+    "project_name": "预制构件厂-048号批次",
+    "location": "框架柱-D区",
+    "pour_time": "2026-03-28T22:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 355,
+      "slag": 24,
+      "fly_ash": 31,
+      "water": 197,
+      "water_reducer": 6.0,
+      "coarse_aggregate": 1109,
+      "fine_aggregate": 750,
+      "age": 3
+    },
+    "process_test": {
+      "slump": 171,
+      "slump_flow": 452,
+      "cohesion": "差",
+      "aggregate_coating": "中"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1770921527.1669822
+  },
+  {
+    "id": "batch_1778441376.1669822_bulk_049",
+    "project_name": "医院扩建工程-049号批次",
+    "location": "后浇带-A区",
+    "pour_time": "2026-02-17T09:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 356,
+      "slag": 103,
+      "fly_ash": 88,
+      "water": 166,
+      "water_reducer": 6.8,
+      "coarse_aggregate": 1135,
+      "fine_aggregate": 791,
+      "age": 56
+    },
+    "process_test": {
+      "slump": 199,
+      "slump_flow": 487,
+      "cohesion": "差",
+      "aggregate_coating": "差"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1773973642.1669822
+  },
+  {
+    "id": "batch_1778441426.1669822_bulk_050",
+    "project_name": "高速公路服务区-050号批次",
+    "location": "主体结构-B区",
+    "pour_time": "2026-03-11T06:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 372,
+      "slag": 22,
+      "fly_ash": 36,
+      "water": 173,
+      "water_reducer": 7.2,
+      "coarse_aggregate": 1061,
+      "fine_aggregate": 755,
+      "age": 56
+    },
+    "process_test": {
+      "slump": 206,
+      "slump_flow": 540,
+      "cohesion": "好",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 51.7
+    },
+    "actual_test": {},
+    "created_at": 1771921145.1669822
+  },
+  {
+    "id": "batch_1778441476.1669822_bulk_051",
+    "project_name": "跨江大桥项目-051号批次",
+    "location": "2层梁板-A区",
+    "pour_time": "2026-03-08T05:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 357,
+      "slag": 85,
+      "fly_ash": 42,
+      "water": 141,
+      "water_reducer": 7.0,
+      "coarse_aggregate": 1141,
+      "fine_aggregate": 724,
+      "age": 56
+    },
+    "process_test": {
+      "slump": 150,
+      "slump_flow": 460,
+      "cohesion": "好",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 49.0
+    },
+    "actual_test": {},
+    "created_at": 1774340339.1669822
+  },
+  {
+    "id": "batch_1778441526.1669822_bulk_052",
+    "project_name": "国际机场航站楼-052号批次",
+    "location": "屋面结构-B区",
+    "pour_time": "2026-04-20T14:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 429,
+      "slag": 43,
+      "fly_ash": 57,
+      "water": 174,
+      "water_reducer": 4.3,
+      "coarse_aggregate": 978,
+      "fine_aggregate": 799,
+      "age": 56
+    },
+    "process_test": {
+      "slump": 212,
+      "slump_flow": 496,
+      "cohesion": "差",
+      "aggregate_coating": "中"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1771244905.1669822
+  },
+  {
+    "id": "batch_1778441576.1669822_bulk_053",
+    "project_name": "市政道路改造-053号批次",
+    "location": "电梯井-D区",
+    "pour_time": "2026-04-06T00:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 402,
+      "slag": 101,
+      "fly_ash": 84,
+      "water": 163,
+      "water_reducer": 3.1,
+      "coarse_aggregate": 939,
+      "fine_aggregate": 630,
+      "age": 3
+    },
+    "process_test": {
+      "slump": 168,
+      "slump_flow": 467,
+      "cohesion": "好",
+      "aggregate_coating": "中"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1772482373.1669822
+  },
+  {
+    "id": "batch_1778441626.1669822_bulk_054",
+    "project_name": "地下停车场工程-054号批次",
+    "location": "地梁-C区",
+    "pour_time": "2026-03-12T12:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 479,
+      "slag": 86,
+      "fly_ash": 45,
+      "water": 191,
+      "water_reducer": 3.3,
+      "coarse_aggregate": 1075,
+      "fine_aggregate": 618,
+      "age": 28
+    },
+    "process_test": {
+      "slump": 185,
+      "slump_flow": 532,
+      "cohesion": "中",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 51.8
+    },
+    "actual_test": {
+      "strength_3": 22.8,
+      "strength_7": 44.5,
+      "strength_28": 54.7,
+      "strength_56": null,
+      "strength_90": null
+    },
+    "created_at": 1772649016.1669822
+  },
+  {
+    "id": "batch_1778441676.1669822_bulk_055",
+    "project_name": "跨江大桥项目-055号批次",
+    "location": "桩基承台-A区",
+    "pour_time": "2026-04-16T16:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 482,
+      "slag": 108,
+      "fly_ash": 71,
+      "water": 166,
+      "water_reducer": 5.6,
+      "coarse_aggregate": 941,
+      "fine_aggregate": 670,
+      "age": 3
+    },
+    "process_test": {
+      "slump": 193,
+      "slump_flow": 513,
+      "cohesion": "好",
+      "aggregate_coating": "好"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1771678456.1669822
+  },
+  {
+    "id": "batch_1778441726.1669822_bulk_056",
+    "project_name": "太阳能电站建设-056号批次",
+    "location": "屋面结构-A区",
+    "pour_time": "2026-04-23T02:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 351,
+      "slag": 22,
+      "fly_ash": 72,
+      "water": 182,
+      "water_reducer": 7.1,
+      "coarse_aggregate": 936,
+      "fine_aggregate": 704,
+      "age": 7
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1774635024.1669822
+  },
+  {
+    "id": "batch_1778441776.1669822_bulk_057",
+    "project_name": "港口码头工程-057号批次",
+    "location": "地下室底板-A区",
+    "pour_time": "2026-03-27T16:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 334,
+      "slag": 107,
+      "fly_ash": 111,
+      "water": 144,
+      "water_reducer": 5.8,
+      "coarse_aggregate": 967,
+      "fine_aggregate": 708,
+      "age": 14
+    },
+    "process_test": {
+      "slump": 185,
+      "slump_flow": 503,
+      "cohesion": "差",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 36.5
+    },
+    "actual_test": {
+      "strength_3": 20.1,
+      "strength_7": 31.8,
+      "strength_28": 47.7,
+      "strength_56": null,
+      "strength_90": null
+    },
+    "created_at": 1775354390.1669822
+  },
+  {
+    "id": "batch_1778441826.1669822_bulk_058",
+    "project_name": "污水处理厂建设-058号批次",
+    "location": "电梯井-A区",
+    "pour_time": "2026-02-09T14:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 394,
+      "slag": 114,
+      "fly_ash": 96,
+      "water": 170,
+      "water_reducer": 8.0,
+      "coarse_aggregate": 1020,
+      "fine_aggregate": 704,
+      "age": 90
+    },
+    "process_test": {
+      "slump": 163,
+      "slump_flow": 501,
+      "cohesion": "差",
+      "aggregate_coating": "差"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1772301794.1669822
+  },
+  {
+    "id": "batch_1778441876.1669822_bulk_059",
+    "project_name": "港口码头工程-059号批次",
+    "location": "剪力墙-C区",
+    "pour_time": "2026-02-20T21:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 485,
+      "slag": 89,
+      "fly_ash": 20,
+      "water": 140,
+      "water_reducer": 4.2,
+      "coarse_aggregate": 1061,
+      "fine_aggregate": 643,
+      "age": 56
+    },
+    "process_test": {
+      "slump": 163,
+      "slump_flow": 418,
+      "cohesion": "好",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 50.3
+    },
+    "actual_test": {},
+    "created_at": 1772521215.1669822
+  },
+  {
+    "id": "batch_1778441926.1669822_bulk_060",
+    "project_name": "城市轨道交通工程-060号批次",
+    "location": "剪力墙-A区",
+    "pour_time": "2026-04-29T20:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 442,
+      "slag": 42,
+      "fly_ash": 14,
+      "water": 185,
+      "water_reducer": 9.4,
+      "coarse_aggregate": 1044,
+      "fine_aggregate": 661,
+      "age": 3
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1771983395.1669822
+  },
+  {
+    "id": "batch_1778441976.1669822_bulk_061",
+    "project_name": "体育中心场馆-061号批次",
+    "location": "独立基础-A区",
+    "pour_time": "2026-04-02T15:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 424,
+      "slag": 90,
+      "fly_ash": 73,
+      "water": 189,
+      "water_reducer": 3.3,
+      "coarse_aggregate": 926,
+      "fine_aggregate": 677,
+      "age": 90
+    },
+    "process_test": {
+      "slump": 165,
+      "slump_flow": 468,
+      "cohesion": "中",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 33.2
+    },
+    "actual_test": {},
+    "created_at": 1772989285.1669822
+  },
+  {
+    "id": "batch_1778442026.1669822_bulk_062",
+    "project_name": "水库大坝加固-062号批次",
+    "location": "标准段侧墙-C区",
+    "pour_time": "2026-02-12T03:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 458,
+      "slag": 76,
+      "fly_ash": 68,
+      "water": 193,
+      "water_reducer": 8.4,
+      "coarse_aggregate": 1099,
+      "fine_aggregate": 668,
+      "age": 14
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1776274632.1669822
+  },
+  {
+    "id": "batch_1778442076.1669822_bulk_063",
+    "project_name": "水库大坝加固-063号批次",
+    "location": "1层柱-C区",
+    "pour_time": "2026-03-03T20:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 363,
+      "slag": 76,
+      "fly_ash": 21,
+      "water": 168,
+      "water_reducer": 7.7,
+      "coarse_aggregate": 937,
+      "fine_aggregate": 667,
+      "age": 7
+    },
+    "process_test": {
+      "slump": 191,
+      "slump_flow": 501,
+      "cohesion": "好",
+      "aggregate_coating": "好"
+    },
+    "prediction": {
+      "strength_pred": 39.1
+    },
+    "actual_test": {
+      "strength_3": 28.4,
+      "strength_7": 32.9,
+      "strength_28": 53.9,
+      "strength_56": null,
+      "strength_90": 62.2
+    },
+    "created_at": 1774802074.1669822
+  },
+  {
+    "id": "batch_1778442126.1669822_bulk_064",
+    "project_name": "预制构件厂-064号批次",
+    "location": "主体结构-B区",
+    "pour_time": "2026-03-16T07:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 324,
+      "slag": 38,
+      "fly_ash": 114,
+      "water": 147,
+      "water_reducer": 7.5,
+      "coarse_aggregate": 979,
+      "fine_aggregate": 715,
+      "age": 14
+    },
+    "process_test": {
+      "slump": 180,
+      "slump_flow": 469,
+      "cohesion": "差",
+      "aggregate_coating": "差"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1773057814.1669822
+  },
+  {
+    "id": "batch_1778442176.1669822_bulk_065",
+    "project_name": "医院扩建工程-065号批次",
+    "location": "标准段侧墙-A区",
+    "pour_time": "2026-04-01T20:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 475,
+      "slag": 48,
+      "fly_ash": 51,
+      "water": 150,
+      "water_reducer": 7.8,
+      "coarse_aggregate": 933,
+      "fine_aggregate": 780,
+      "age": 14
+    },
+    "process_test": {
+      "slump": 191,
+      "slump_flow": 450,
+      "cohesion": "好",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 24.4
+    },
+    "actual_test": {
+      "strength_3": 27.8,
+      "strength_7": 31.5,
+      "strength_28": 52.4,
+      "strength_56": 64.0,
+      "strength_90": null
+    },
+    "created_at": 1773106433.1669822
+  },
+  {
+    "id": "batch_1778442226.1669822_bulk_066",
+    "project_name": "地下停车场工程-066号批次",
+    "location": "屋面结构-C区",
+    "pour_time": "2026-04-07T14:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 426,
+      "slag": 60,
+      "fly_ash": 90,
+      "water": 191,
+      "water_reducer": 8.0,
+      "coarse_aggregate": 1033,
+      "fine_aggregate": 701,
+      "age": 14
+    },
+    "process_test": {
+      "slump": 213,
+      "slump_flow": 547,
+      "cohesion": "中",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 32.2
+    },
+    "actual_test": {
+      "strength_3": 32.9,
+      "strength_7": 26.8,
+      "strength_28": 25.6,
+      "strength_56": 31.7,
+      "strength_90": null
+    },
+    "created_at": 1772483956.1669822
+  },
+  {
+    "id": "batch_1778442276.1669822_bulk_067",
+    "project_name": "体育中心场馆-067号批次",
+    "location": "楼梯间-D区",
+    "pour_time": "2026-03-28T19:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 335,
+      "slag": 107,
+      "fly_ash": 33,
+      "water": 149,
+      "water_reducer": 6.7,
+      "coarse_aggregate": 984,
+      "fine_aggregate": 709,
+      "age": 28
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1772698883.1669822
+  },
+  {
+    "id": "batch_1778442326.1669822_bulk_068",
+    "project_name": "预制构件厂-068号批次",
+    "location": "剪力墙-C区",
+    "pour_time": "2026-02-17T14:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 327,
+      "slag": 72,
+      "fly_ash": 30,
+      "water": 152,
+      "water_reducer": 5.4,
+      "coarse_aggregate": 1084,
+      "fine_aggregate": 700,
+      "age": 56
+    },
+    "process_test": {
+      "slump": 160,
+      "slump_flow": 430,
+      "cohesion": "差",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 24.5
+    },
+    "actual_test": {
+      "strength_3": 13.5,
+      "strength_7": 29.9,
+      "strength_28": 28.9,
+      "strength_56": null,
+      "strength_90": null
+    },
+    "created_at": 1777815876.1669822
+  },
+  {
+    "id": "batch_1778442376.1669822_bulk_069",
+    "project_name": "水库大坝加固-069号批次",
+    "location": "连梁-A区",
+    "pour_time": "2026-03-18T23:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 354,
+      "slag": 0,
+      "fly_ash": 65,
+      "water": 158,
+      "water_reducer": 7.1,
+      "coarse_aggregate": 976,
+      "fine_aggregate": 724,
+      "age": 90
+    },
+    "process_test": {
+      "slump": 161,
+      "slump_flow": 508,
+      "cohesion": "中",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 53.2
+    },
+    "actual_test": {
+      "strength_3": 23.4,
+      "strength_7": 19.8,
+      "strength_28": 26.5,
+      "strength_56": 30.6,
+      "strength_90": 48.2
+    },
+    "created_at": 1772783845.1669822
+  },
+  {
+    "id": "batch_1778442426.1669822_bulk_070",
+    "project_name": "市政道路改造-070号批次",
+    "location": "筏板基础-D区",
+    "pour_time": "2026-03-11T03:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 425,
+      "slag": 24,
+      "fly_ash": 90,
+      "water": 149,
+      "water_reducer": 6.6,
+      "coarse_aggregate": 935,
+      "fine_aggregate": 792,
+      "age": 3
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1775799925.1669822
+  },
+  {
+    "id": "batch_1778442476.1669822_bulk_071",
+    "project_name": "铁路客运站改造-071号批次",
+    "location": "连梁-A区",
+    "pour_time": "2026-05-09T17:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 365,
+      "slag": 40,
+      "fly_ash": 64,
+      "water": 160,
+      "water_reducer": 7.5,
+      "coarse_aggregate": 1137,
+      "fine_aggregate": 660,
+      "age": 90
+    },
+    "process_test": {
+      "slump": 201,
+      "slump_flow": 488,
+      "cohesion": "中",
+      "aggregate_coating": "差"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1771536626.1669822
+  },
+  {
+    "id": "batch_1778442526.1669822_bulk_072",
+    "project_name": "居民小区建设项目-072号批次",
+    "location": "独立基础-A区",
+    "pour_time": "2026-02-17T12:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 358,
+      "slag": 82,
+      "fly_ash": 106,
+      "water": 162,
+      "water_reducer": 9.5,
+      "coarse_aggregate": 1010,
+      "fine_aggregate": 615,
+      "age": 14
+    },
+    "process_test": {
+      "slump": 200,
+      "slump_flow": 489,
+      "cohesion": "中",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 54.0
+    },
+    "actual_test": {
+      "strength_3": 20.1,
+      "strength_7": 16.8,
+      "strength_28": 37.3,
+      "strength_56": null,
+      "strength_90": null
+    },
+    "created_at": 1773180217.1669822
+  },
+  {
+    "id": "batch_1778442576.1669822_bulk_073",
+    "project_name": "跨江大桥项目-073号批次",
+    "location": "标准段侧墙-A区",
+    "pour_time": "2026-03-23T04:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 314,
+      "slag": 15,
+      "fly_ash": 85,
+      "water": 191,
+      "water_reducer": 4.0,
+      "coarse_aggregate": 917,
+      "fine_aggregate": 721,
+      "age": 28
+    },
+    "process_test": {
+      "slump": 177,
+      "slump_flow": 521,
+      "cohesion": "好",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 46.2
+    },
+    "actual_test": {
+      "strength_3": 31.1,
+      "strength_7": 21.5,
+      "strength_28": 39.3,
+      "strength_56": 47.5,
+      "strength_90": null
+    },
+    "created_at": 1771928798.1669822
+  },
+  {
+    "id": "batch_1778442626.1669822_bulk_074",
+    "project_name": "学校教学楼建设-074号批次",
+    "location": "主体结构-B区",
+    "pour_time": "2026-02-10T06:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 383,
+      "slag": 86,
+      "fly_ash": 38,
+      "water": 156,
+      "water_reducer": 4.4,
+      "coarse_aggregate": 990,
+      "fine_aggregate": 743,
+      "age": 7
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1776429504.1669822
+  },
+  {
+    "id": "batch_1778442676.1669822_bulk_075",
+    "project_name": "国际机场航站楼-075号批次",
+    "location": "主体结构-C区",
+    "pour_time": "2026-05-08T20:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 370,
+      "slag": 98,
+      "fly_ash": 98,
+      "water": 161,
+      "water_reducer": 5.3,
+      "coarse_aggregate": 972,
+      "fine_aggregate": 726,
+      "age": 3
+    },
+    "process_test": {
+      "slump": 169,
+      "slump_flow": 425,
+      "cohesion": "中",
+      "aggregate_coating": "差"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1776573306.1669822
+  },
+  {
+    "id": "batch_1778442726.1669822_bulk_076",
+    "project_name": "居民小区建设项目-076号批次",
+    "location": "后浇带-C区",
+    "pour_time": "2026-03-28T04:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 480,
+      "slag": 83,
+      "fly_ash": 81,
+      "water": 147,
+      "water_reducer": 5.1,
+      "coarse_aggregate": 915,
+      "fine_aggregate": 770,
+      "age": 7
+    },
+    "process_test": {
+      "slump": 195,
+      "slump_flow": 487,
+      "cohesion": "好",
+      "aggregate_coating": "中"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1776840165.1669822
+  },
+  {
+    "id": "batch_1778442776.1669822_bulk_077",
+    "project_name": "国际机场航站楼-077号批次",
+    "location": "独立基础-C区",
+    "pour_time": "2026-02-15T15:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 381,
+      "slag": 40,
+      "fly_ash": 77,
+      "water": 151,
+      "water_reducer": 7.2,
+      "coarse_aggregate": 988,
+      "fine_aggregate": 692,
+      "age": 7
+    },
+    "process_test": {
+      "slump": 185,
+      "slump_flow": 507,
+      "cohesion": "好",
+      "aggregate_coating": "好"
+    },
+    "prediction": {
+      "strength_pred": 28.9
+    },
+    "actual_test": {},
+    "created_at": 1771355579.1669822
+  },
+  {
+    "id": "batch_1778442826.1669822_bulk_078",
+    "project_name": "港口码头工程-078号批次",
+    "location": "筏板基础-A区",
+    "pour_time": "2026-04-27T16:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 479,
+      "slag": 31,
+      "fly_ash": 59,
+      "water": 148,
+      "water_reducer": 8.1,
+      "coarse_aggregate": 1102,
+      "fine_aggregate": 748,
+      "age": 28
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1777314728.1669822
+  },
+  {
+    "id": "batch_1778442876.1669822_bulk_079",
+    "project_name": "水库大坝加固-079号批次",
+    "location": "框架柱-C区",
+    "pour_time": "2026-02-25T22:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 490,
+      "slag": 112,
+      "fly_ash": 25,
+      "water": 183,
+      "water_reducer": 7.5,
+      "coarse_aggregate": 1016,
+      "fine_aggregate": 795,
+      "age": 7
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1773860680.1669822
+  },
+  {
+    "id": "batch_1778442926.1669822_bulk_080",
+    "project_name": "医院扩建工程-080号批次",
+    "location": "标准段侧墙-A区",
+    "pour_time": "2026-03-04T23:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 363,
+      "slag": 101,
+      "fly_ash": 37,
+      "water": 186,
+      "water_reducer": 7.8,
+      "coarse_aggregate": 901,
+      "fine_aggregate": 747,
+      "age": 14
+    },
+    "process_test": {
+      "slump": 154,
+      "slump_flow": 490,
+      "cohesion": "中",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 51.0
+    },
+    "actual_test": {
+      "strength_3": 27.5,
+      "strength_7": 17.2,
+      "strength_28": 37.0,
+      "strength_56": 64.7,
+      "strength_90": 44.7
+    },
+    "created_at": 1772096769.1669822
+  },
+  {
+    "id": "batch_1778442976.1669822_bulk_081",
+    "project_name": "滨江商业综合体-081号批次",
+    "location": "标准段侧墙-C区",
+    "pour_time": "2026-03-14T21:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 444,
+      "slag": 107,
+      "fly_ash": 96,
+      "water": 148,
+      "water_reducer": 9.4,
+      "coarse_aggregate": 1147,
+      "fine_aggregate": 738,
+      "age": 3
+    },
+    "process_test": {
+      "slump": 195,
+      "slump_flow": 468,
+      "cohesion": "差",
+      "aggregate_coating": "好"
+    },
+    "prediction": {
+      "strength_pred": 44.4
+    },
+    "actual_test": {
+      "strength_3": 17.8,
+      "strength_7": 24.5,
+      "strength_28": 27.5,
+      "strength_56": 42.0,
+      "strength_90": null
+    },
+    "created_at": 1773902378.1669822
+  },
+  {
+    "id": "batch_1778443026.1669822_bulk_082",
+    "project_name": "居民小区建设项目-082号批次",
+    "location": "1层柱-A区",
+    "pour_time": "2026-02-18T00:38",
+    "status": "检测中",
+    "raw_materials": {
+      "cement": 427,
+      "slag": 3,
+      "fly_ash": 119,
+      "water": 192,
+      "water_reducer": 6.5,
+      "coarse_aggregate": 1060,
+      "fine_aggregate": 629,
+      "age": 90
+    },
+    "process_test": {
+      "slump": 161,
+      "slump_flow": 428,
+      "cohesion": "差",
+      "aggregate_coating": "中"
+    },
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1774070415.1669822
+  },
+  {
+    "id": "batch_1778443076.1669822_bulk_083",
+    "project_name": "国际机场航站楼-083号批次",
+    "location": "楼梯间-C区",
+    "pour_time": "2026-04-03T04:38",
+    "status": "录入中",
+    "raw_materials": {
+      "cement": 457,
+      "slag": 32,
+      "fly_ash": 78,
+      "water": 154,
+      "water_reducer": 7.2,
+      "coarse_aggregate": 967,
+      "fine_aggregate": 775,
+      "age": 56
+    },
+    "process_test": {},
+    "prediction": {},
+    "actual_test": {},
+    "created_at": 1773259272.1669822
+  },
+  {
+    "id": "batch_1778443126.1669822_bulk_084",
+    "project_name": "学校教学楼建设-084号批次",
+    "location": "3层墙柱-A区",
+    "pour_time": "2026-03-23T13:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 467,
+      "slag": 53,
+      "fly_ash": 21,
+      "water": 180,
+      "water_reducer": 9.5,
+      "coarse_aggregate": 1106,
+      "fine_aggregate": 746,
+      "age": 28
+    },
+    "process_test": {
+      "slump": 187,
+      "slump_flow": 511,
+      "cohesion": "好",
+      "aggregate_coating": "好"
+    },
+    "prediction": {
+      "strength_pred": 51.7
+    },
+    "actual_test": {},
+    "created_at": 1771733548.1669822
+  },
+  {
+    "id": "batch_1778443176.1669822_bulk_085",
+    "project_name": "医院扩建工程-085号批次",
+    "location": "楼板-C区",
+    "pour_time": "2026-03-25T04:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 461,
+      "slag": 118,
+      "fly_ash": 35,
+      "water": 144,
+      "water_reducer": 8.7,
+      "coarse_aggregate": 1028,
+      "fine_aggregate": 634,
+      "age": 14
+    },
+    "process_test": {
+      "slump": 171,
+      "slump_flow": 433,
+      "cohesion": "中",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 48.7
+    },
+    "actual_test": {},
+    "created_at": 1775457284.1669822
+  },
+  {
+    "id": "batch_1778443226.1669822_bulk_086",
+    "project_name": "体育中心场馆-086号批次",
+    "location": "连梁-A区",
+    "pour_time": "2026-03-13T13:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 448,
+      "slag": 79,
+      "fly_ash": 66,
+      "water": 157,
+      "water_reducer": 5.5,
+      "coarse_aggregate": 900,
+      "fine_aggregate": 665,
+      "age": 3
+    },
+    "process_test": {
+      "slump": 165,
+      "slump_flow": 466,
+      "cohesion": "差",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 45.3
+    },
+    "actual_test": {},
+    "created_at": 1776490181.1669822
+  },
+  {
+    "id": "batch_1778443276.1669822_bulk_087",
+    "project_name": "体育中心场馆-087号批次",
+    "location": "3层墙柱-A区",
+    "pour_time": "2026-05-06T22:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 304,
+      "slag": 80,
+      "fly_ash": 2,
+      "water": 152,
+      "water_reducer": 5.4,
+      "coarse_aggregate": 963,
+      "fine_aggregate": 798,
+      "age": 3
+    },
+    "process_test": {
+      "slump": 152,
+      "slump_flow": 463,
+      "cohesion": "差",
+      "aggregate_coating": "差"
+    },
+    "prediction": {
+      "strength_pred": 55.7
+    },
+    "actual_test": {
+      "strength_3": 21.1,
+      "strength_7": 32.4,
+      "strength_28": 48.8,
+      "strength_56": null,
+      "strength_90": null
+    },
+    "created_at": 1775713903.1669822
+  },
+  {
+    "id": "batch_1778443326.1669822_bulk_088",
+    "project_name": "绿色建筑示范园-088号批次",
+    "location": "1层柱-D区",
+    "pour_time": "2026-02-25T10:38",
+    "status": "预测中",
+    "raw_materials": {
+      "cement": 420,
+      "slag": 16,
+      "fly_ash": 50,
+      "water": 164,
+      "water_reducer": 3.1,
+      "coarse_aggregate": 932,
+      "fine_aggregate": 715,
+      "age": 56
+    },
+    "process_test": {
+      "slump": 194,
+      "slump_flow": 543,
+      "cohesion": "好",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 50.8
+    },
+    "actual_test": {},
+    "created_at": 1777067513.1669822
+  },
+  {
+    "id": "batch_1778443376.1669822_bulk_089",
+    "project_name": "工业园区标准厂房-089号批次",
+    "location": "筏板基础-D区",
+    "pour_time": "2026-04-15T17:38",
+    "status": "实测完成",
+    "raw_materials": {
+      "cement": 417,
+      "slag": 102,
+      "fly_ash": 13,
+      "water": 140,
+      "water_reducer": 6.2,
+      "coarse_aggregate": 1053,
+      "fine_aggregate": 717,
+      "age": 7
+    },
+    "process_test": {
+      "slump": 174,
+      "slump_flow": 512,
+      "cohesion": "差",
+      "aggregate_coating": "中"
+    },
+    "prediction": {
+      "strength_pred": 43.7
+    },
+    "actual_test": {
+      "strength_3": 20.4,
+      "strength_7": 36.5,
+      "strength_28": 56.1,
+      "strength_56": null,
+      "strength_90": null
+    },
+    "created_at": 1771032651.1669822
+  }
+]

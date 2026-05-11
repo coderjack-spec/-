@@ -1,0 +1,24 @@
+[
+  {
+    "timestamp": "2026-05-11T02:08:46.171074",
+    "type": "quick_scan",
+    "result": "normal",
+    "message": "快速巡检完成，未发现异常",
+    "details": {
+      "scanned_items": 156,
+      "abnormal_count": 0
+    }
+  },
+  {
+    "timestamp": "2026-05-11T00:38:46.171074",
+    "type": "daily_patrol",
+    "result": "warning",
+    "message": "发现强度下降趋势预警",
+    "details": {
+      "batch_id": "batch_warning_001",
+      "predicted_strength": 28.5,
+      "expected_strength": 35.0,
+      "deviation_percent": -18.6
+    }
+  }
+]

@@ -7,10 +7,10 @@
         <polygon points="23 7 16 12 23 17 23 7"/>
         <rect x="1" y="5" width="15" height="14" rx="2"/>
       </svg>
-      水泥指标预测
+      混凝土工作性能预测
     </div>
     <div class="card-body">
-      <p>通过分析水泥搅拌过程的视频，预测水泥的关键性能指标，包括坍落度、坍落扩展度、粘聚性和骨料包裹性。</p>
+      <p>通过分析混凝土搅拌过程的视频，预测混凝土的工作性能指标，包括坍落度、坍落扩展度、粘聚性和骨料包裹性。</p>
     </div>
   </div>
 
@@ -52,10 +52,11 @@
   </div>
 
   <!-- 单条分析 -->
-  <div id="content-single" style="display: flex; flex-direction: column; gap: 24px;">
+  <div id="content-single" style="display: flex; flex-direction: column; gap: 24px; height: calc(100vh - 280px);">
     <style>
       @media (min-width: 1024px) {
         #content-single { flex-direction: row !important; }
+        #content-batch { flex-direction: row !important; }
       }
     </style>
     <!-- 左侧：上传区域 -->
@@ -188,61 +189,82 @@
   </div>
 
   <!-- 批量分析 -->
-  <div id="content-batch" style="display: none; margin-top: 24px;">
-    <div class="card">
-      <div class="card-title">批量分析</div>
-      <div class="card-body">
-        <div class="form-group">
-          <label class="form-label">上传文件夹（包含视频文件）</label>
-          <div id="batch-upload-zone" class="upload-zone" onclick="document.getElementById('batch-file-input').click()">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5">
-              <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
-            </svg>
-            <p style="margin-top: 16px; font-size: 14px; color: #64748b;">点击或拖拽上传文件夹</p>
-            <p style="margin-top: 8px; font-size: 12px; color: #94a3b8;">上传包含视频的文件夹</p>
-            <input type="file" id="batch-file-input" webkitdirectory directory style="display: none;" onchange="handleBatchFileUpload(event)">
+  <div id="content-batch" style="display: none; margin-top: 24px; flex-direction: column; gap: 24px;">
+    <!-- 左侧：上传区域 -->
+    <div style="flex: 2;">
+      <div class="card">
+        <div class="card-title">批量分析</div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">上传文件夹（包含视频文件）</label>
+            <div id="batch-upload-zone" class="upload-zone" onclick="document.getElementById('batch-file-input').click()">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5">
+                <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+              </svg>
+              <p style="margin-top: 16px; font-size: 14px; color: #64748b;">点击或拖拽上传文件夹</p>
+              <p style="margin-top: 8px; font-size: 12px; color: #94a3b8;">上传包含视频的文件夹</p>
+              <input type="file" id="batch-file-input" webkitdirectory directory style="display: none;" onchange="handleBatchFileUpload(event)">
+            </div>
+            <div id="batch-file-info" style="margin-top: 20px; display: none;">
+              <div style="font-size: 14px; color: #64748b;">已选择文件：<span id="batch-file-name"></span></div>
+            </div>
           </div>
-          <div id="batch-file-info" style="margin-top: 20px; display: none;">
-            <div style="font-size: 14px; color: #64748b;">已选择文件：<span id="batch-file-name"></span></div>
+          <div style="margin-top: 20px;">
+            <button id="batch-predict-btn" class="btn btn-primary" style="width: 100%;" onclick="startBatchPrediction()">开始批量分析</button>
           </div>
-        </div>
-        <div style="margin-top: 20px;">
-          <button id="batch-predict-btn" class="btn btn-primary" style="width: 100%;" onclick="startBatchPrediction()">开始批量分析</button>
         </div>
       </div>
     </div>
 
-    <div id="batch-result-container" style="margin-top: 24px; display: none;">
-      <div class="card">
-        <div class="card-title">分析结果</div>
-        <div class="card-body">
-          <div class="table-container">
-            <table id="batch-result-table">
-              <thead>
-                <tr>
-                  <th>文件名</th>
-                  <th>坍落度</th>
-                  <th>坍落扩展度</th>
-                  <th>粘聚性</th>
-                  <th>骨料包裹性</th>
-                </tr>
-              </thead>
-              <tbody id="batch-result-body">
-              </tbody>
-            </table>
+    <!-- 右侧：结果显示 -->
+    <div style="flex: 1;">
+      <div id="batch-result-container" style="display: none;">
+        <div class="card">
+          <div class="card-title">分析结果</div>
+          <div class="card-body">
+            <div class="table-container">
+              <table id="batch-result-table">
+                <thead>
+                  <tr>
+                    <th>文件名</th>
+                    <th>坍落度</th>
+                    <th>坍落扩展度</th>
+                    <th>粘聚性</th>
+                    <th>骨料包裹性</th>
+                  </tr>
+                </thead>
+                <tbody id="batch-result-body">
+                </tbody>
+              </table>
+            </div>
+            <div style="margin-top: 20px;">
+              <button class="btn btn-secondary" onclick="downloadBatchResult()">下载结果</button>
+            </div>
           </div>
-          <div style="margin-top: 20px;">
-            <button class="btn btn-secondary" onclick="downloadBatchResult()">下载结果</button>
+        </div>
+
+        <div class="card" style="margin-top: 24px;">
+          <div class="card-title">批量对比图</div>
+          <div class="card-body">
+            <div id="batch-chart" style="width: 100%; height: 350px;"></div>
+            <div id="batch-chart-placeholder" style="display: flex; align-items: center; justify-content: center; height: 350px; color: #94a3b8; text-align: center;">
+              <p>分析完成后将显示对比图</p>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="card" style="margin-top: 24px;">
-        <div class="card-title">批量对比图</div>
+      <!-- 批量分析占位提示 -->
+      <div id="batch-placeholder" class="card">
+        <div class="card-title">分析结果</div>
         <div class="card-body">
-          <div id="batch-chart" style="width: 100%; height: 350px;"></div>
-          <div id="batch-chart-placeholder" style="display: flex; align-items: center; justify-content: center; height: 350px; color: #94a3b8; text-align: center;">
-            <p>分析完成后将显示对比图</p>
+          <div style="text-align: center; padding: 40px 0; color: #94a3b8;">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 16v-4"/>
+              <path d="M12 8h.01"/>
+            </svg>
+            <p style="margin-top: 16px;">上传文件夹并点击开始批量分析</p>
           </div>
         </div>
       </div>
@@ -321,14 +343,7 @@
       // 隐藏所有内容
       document.getElementById('content-single').style.display = 'none';
       document.getElementById('content-batch').style.display = 'none';
-      
-      // 显示选中标签页
-      if (tabName === 'single') {
-        document.getElementById('content-single').style.display = 'block';
-      } else {
-        document.getElementById('content-batch').style.display = 'block';
-      }
-      
+
       // 更新标签页样式
       const tabs = ['tab-single', 'tab-batch'];
       tabs.forEach(tabId => {
@@ -343,6 +358,12 @@
           tab.style.color = '';
         }
       });
+
+      // 显示选中标签页（使用flex布局以支持左右分栏）
+      const contentEl = document.getElementById('content-' + tabName);
+      if (contentEl) {
+        contentEl.style.display = 'flex';
+      }
     }
 
     function handleFileUpload(event) {
@@ -497,6 +518,7 @@
           }
           
           document.getElementById('batch-result-container').style.display = 'block';
+          document.getElementById('batch-placeholder').style.display = 'none';
           
           // 渲染批量对比图
           renderBatchChart(results);
@@ -532,7 +554,7 @@
           const blob = await response.blob();
           const link = document.createElement('a');
           link.href = URL.createObjectURL(blob);
-          link.download = '水泥指标预测结果_' + new Date().getTime() + '.xlsx';
+          link.download = '混凝土工作性能预测结果_' + new Date().getTime() + '.xlsx';
           link.click();
           showToast('下载成功');
         } else {

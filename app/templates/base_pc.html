@@ -128,7 +128,6 @@
       margin-left: 280px;
       min-height: 100vh;
       background: #FDFBF6;
-      transition: margin-right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
       overflow-x: auto;
     }
     .main-content.with-ai-panel {
@@ -162,6 +161,11 @@
       align-items: center;
       justify-content: space-between;
       box-shadow: 0 2px 20px rgba(45, 37, 24, 0.04);
+      position: fixed;
+      top: 0;
+      left: 280px;
+      right: 0;
+      z-index: 100;
     }
     .main-title {
       font-size: 20px;
@@ -302,6 +306,7 @@
     }
     .content-area {
       padding: 32px;
+      padding-top: 100px;
       min-height: calc(100vh - 80px);
     }
     /* 卡片样式 */
@@ -333,10 +338,22 @@
       color: #6B5D47;
       line-height: 1.7;
     }
+    /* AI面板打开时的布局优化 */
+    .main-content.with-ai-panel {
+      /* 4列网格在AI面板打开时改为2列，避免拥挤 */
+    }
+    .main-content.with-ai-panel .grid-cols-4,
+    .main-content.with-ai-panel [class*="md:grid-cols-4"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .main-content.with-ai-panel [class*="lg:grid-cols-4"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
     /* 响应式设计 */
     @media (max-width: 1200px) {
       .ai-panel { width: 360px; }
       .main-content.with-ai-panel { margin-right: 360px; }
+      .main-header[style*="400px"] { right: 360px !important; }
     }
     @media (max-width: 1024px) {
       .sidebar {
@@ -345,8 +362,12 @@
       .main-content {
         margin-left: 220px;
       }
+      .main-header {
+        left: 220px;
+      }
       .ai-panel { width: 320px; }
       .main-content.with-ai-panel { margin-right: 320px; }
+      .main-header[style*="400px"] { right: 320px !important; }
     }
     @media (max-width: 768px) {
       .app-container {
@@ -361,6 +382,9 @@
       }
       .main-content {
         margin-left: 0;
+      }
+      .main-header {
+        left: 0;
       }
       .main-content.with-ai-panel {
         margin-right: 0;
@@ -511,7 +535,7 @@
             <polygon points="23 7 16 12 23 17 23 7"/>
             <rect x="1" y="5" width="15" height="14" rx="2"/>
           </svg>
-          <span>水泥预测</span>
+          <span>混凝土工作性能预测</span>
         </a>
         <a href="/f/feature3" class="menu-item {% if '/feature3' in request.url.path %}active{% endif %}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -548,14 +572,6 @@
           <span>优化中心</span>
         </a>
         <div class="menu-divider"></div>
-        <div class="menu-header">系统管理</div>
-        <div class="menu-item" onclick="openAIChat()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-          </svg>
-          <span>AI助手</span>
-        </div>
-        <div class="menu-divider"></div>
         <div class="menu-header">用户中心</div>
         <a href="/login" class="menu-item" id="sidebar-login-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -586,7 +602,7 @@
     </div>
 
     <!-- 右侧主内容区 -->
-    <div class="main-content">
+    <div class="main-content" id="main-content-area">
       <div class="main-header">
         <div class="main-title">{% if meta %}{{ meta.title }}{% else %}砂石智能识别系统{% endif %}</div>
         <div class="header-actions">
@@ -782,6 +798,44 @@
     let aiModels = JSON.parse(localStorage.getItem('ai_models') || '[]');
     let currentAIModelIndex = localStorage.getItem('current_ai_model_index') || 'local';
     
+    function saveChatHistory() {
+      const messagesDiv = document.getElementById('ai-chat-messages');
+      if (!messagesDiv) return;
+      try {
+        const messages = [];
+        messagesDiv.querySelectorAll('[data-chat-msg]').forEach(el => {
+          messages.push({
+            type: el.getAttribute('data-chat-msg'),
+            html: el.innerHTML
+          });
+        });
+        localStorage.setItem('ai_chat_history', JSON.stringify(messages));
+      } catch(e) {}
+    }
+
+    function restoreChatHistory() {
+      const messagesDiv = document.getElementById('ai-chat-messages');
+      if (!messagesDiv) return;
+      try {
+        const saved = localStorage.getItem('ai_chat_history');
+        if (saved) {
+          const messages = JSON.parse(saved);
+          if (messages.length > 0) {
+            messagesDiv.innerHTML = '';
+            messages.forEach(msg => {
+              const wrapper = document.createElement('div');
+              wrapper.setAttribute('data-chat-msg', msg.type);
+              wrapper.innerHTML = msg.html;
+              messagesDiv.appendChild(wrapper);
+            });
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            return true;
+          }
+        }
+      } catch(e) {}
+      return false;
+    }
+
     function openAIChat() {
       if (aiChatOpen) return;
       aiChatOpen = true;
@@ -789,26 +843,86 @@
 
       const panel = document.getElementById('ai-chat-panel');
       const mainContent = document.querySelector('.main-content');
+      const mainHeader = document.querySelector('.main-header');
+
       panel.classList.add('open');
       if (mainContent) mainContent.classList.add('with-ai-panel');
+
+      // 调整标题栏宽度，避免被AI面板遮盖
+      if (mainHeader) {
+        mainHeader.style.right = '400px';
+      }
 
       updateAIModelSelect();
 
       const messagesDiv = document.getElementById('ai-chat-messages');
       if (messagesDiv && messagesDiv.children.length === 0) {
-        showWelcomeMessage();
+        const restored = restoreChatHistory();
+        if (!restored) {
+          showWelcomeMessage();
+        }
       }
 
       setTimeout(() => { document.getElementById('ai-input')?.focus(); }, 400);
+
+      // 延迟调整所有图表大小，确保布局完成后再resize
+      setTimeout(() => {
+        resizeAllCharts();
+      }, 350);
+    }
+
+    // 全局函数：调整页面上所有ECharts图表的大小
+    function resizeAllCharts() {
+      if (typeof echarts !== 'undefined') {
+        const chartInstances = echarts.getInstanceByDom(document.body) || [];
+        if (Array.isArray(chartInstances)) {
+          chartInstances.forEach(chart => {
+            try {
+              chart.resize();
+            } catch(e) {}
+          });
+        }
+        // 备用方案：通过DOM查找所有echarts实例
+        document.querySelectorAll('[_echarts_instance_]').forEach(dom => {
+          try {
+            const instance = echarts.getInstanceByDom(dom);
+            if (instance) instance.resize();
+          } catch(e) {}
+        });
+      }
     }
 
     function closeAIChat() {
       aiChatOpen = false;
       localStorage.setItem('ai_panel_open', '0');
+
       const panel = document.getElementById('ai-chat-panel');
       const mainContent = document.querySelector('.main-content');
+      const mainHeader = document.querySelector('.main-header');
+
+      // 关闭面板
       if (panel) panel.classList.remove('open');
-      if (mainContent) mainContent.classList.remove('with-ai-panel');
+
+      // 完全重置主内容区布局
+      if (mainContent) {
+        mainContent.classList.remove('with-ai-panel');
+        // 清除所有可能的内联样式残留
+        mainContent.style.marginRight = '';
+        mainContent.style.marginLeft = '';
+        mainContent.style.width = '';
+        // 强制浏览器重新计算布局，确保CSS生效
+        void mainContent.offsetHeight;
+      }
+
+      // 恢复标题栏宽度
+      if (mainHeader) {
+        mainHeader.style.right = '0';
+      }
+
+      // 延迟调整所有图表大小，确保布局完成后再resize
+      setTimeout(() => {
+        resizeAllCharts();
+      }, 100);
     }
 
     function showWelcomeMessage() {
@@ -1330,7 +1444,7 @@
     function getModuleName(module) {
       const moduleNames = {
         'feature1': '模块1：砂石识别',
-        'feature2': '模块2：水泥预测',
+        'feature2': '模块2：混凝土工作性能预测',
         'feature3_strength': '模块3：强度预测',
         'feature3_recommend': '模块3：配比推荐'
       };
@@ -1459,12 +1573,56 @@
       const display_name = localStorage.getItem('display_name');
       const avatar = localStorage.getItem('avatar');
       
+      console.log('[DEBUG] checkUserRole called:', { session_id, username, role, display_name });
+      
       const avatarContainer = document.getElementById('user-avatar-container');
       const loginItem = document.getElementById('sidebar-login-item');
       const registerItem = document.getElementById('sidebar-register-item');
       const adminMenuItem = document.getElementById('admin-menu-item');
-      
+
       if (session_id && username) {
+        // 首先验证服务器端会话状态
+        let isSessionValid = false;
+        let serverRole = role;
+        
+        try {
+          console.log('[DEBUG] Verifying session with server...');
+          const debugResponse = await fetch('/api/debug/session');
+          const debugResult = await debugResponse.json();
+          console.log('[DEBUG] Session debug result:', debugResult);
+          
+          if (debugResult.ok && debugResult.username === username) {
+            isSessionValid = true;
+            serverRole = debugResult.role;
+            // 更新本地role如果服务器端不同
+            if (serverRole && serverRole !== role) {
+              localStorage.setItem('role', serverRole);
+            }
+          } else {
+            console.warn('[DEBUG] Session invalid on server, clearing local storage');
+            // 会话无效，清除本地数据
+            localStorage.removeItem('session_id');
+            localStorage.removeItem('username');
+            localStorage.removeItem('role');
+            localStorage.removeItem('display_name');
+            localStorage.removeItem('avatar');
+            isSessionValid = false;
+          }
+        } catch (e) {
+          console.error('[DEBUG] Failed to verify session:', e);
+          // 如果无法验证，假设会话有效（降级处理）
+          isSessionValid = true;
+        }
+        
+        if (!isSessionValid) {
+          // 会话无效，显示登录界面
+          if (avatarContainer) avatarContainer.style.display = 'none';
+          if (loginItem) loginItem.style.display = 'flex';
+          if (registerItem) registerItem.style.display = 'flex';
+          if (adminMenuItem) adminMenuItem.style.display = 'none';
+          return;
+        }
+        
         // 显示用户头像
         if (avatarContainer) {
           avatarContainer.style.display = 'flex';
@@ -1475,7 +1633,7 @@
           const headerAvatar = document.getElementById('header-user-avatar');
           headerAvatar.innerHTML = `
             <img src="${avatar}" alt="avatar" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
-            <svg class="crown" id="admin-crown" viewBox="0 0 24 24" fill="none" style="${role === 'admin' ? 'display: block' : 'display: none'}">
+            <svg class="crown" id="admin-crown" viewBox="0 0 24 24" fill="none" style="${serverRole === 'admin' ? 'display: block' : 'display: none'}">
               <path d="M12 2L8 8L3 6L5 14H19L21 6L16 8L12 2Z" fill="#FFD700" stroke="#FFD700" stroke-width="0.5"/>
               <circle cx="6" cy="10" r="2" fill="#DC143C"/>
               <circle cx="12" cy="7" r="2" fill="#DC143C"/>
@@ -1495,16 +1653,22 @@
         // 隐藏登录/注册菜单
         if (loginItem) loginItem.style.display = 'none';
         if (registerItem) registerItem.style.display = 'none';
-        
+
         // 显示管理员后台链接
-        if (session_id && role === 'admin') {
+        console.log('[DEBUG] Checking admin access:', { serverRole, isAdmin: serverRole === 'admin' });
+        if (serverRole === 'admin') {
           if (adminMenuItem) {
             adminMenuItem.style.display = 'flex';
+            console.log('[DEBUG] Admin menu item shown');
           }
           // 确保皇冠显示
           const crown = document.getElementById('admin-crown');
           if (crown) {
             crown.style.display = 'block';
+          }
+        } else {
+          if (adminMenuItem) {
+            adminMenuItem.style.display = 'none';
           }
         }
         
@@ -1530,6 +1694,7 @@
           console.error('Failed to fetch user profile:', e);
         }
       } else {
+        console.log('[DEBUG] No session found, showing login UI');
         // 未登录状态，隐藏头像，显示登录/注册菜单
         if (avatarContainer) {
           avatarContainer.style.display = 'none';
@@ -1577,10 +1742,55 @@
     // 页面加载时检查用户角色
     checkUserRole();
 
-    // 页面加载时，如果是主功能页面且之前打开了AI面板，自动恢复
-    if (localStorage.getItem('ai_panel_open') === '1' && isMainFeaturePage()) {
-      setTimeout(() => { openAIChat(); }, 300);
-    }
+    // 页面加载时统一初始化AI面板状态（解决模块切换时布局错乱问题）
+    (function initAIPanelState() {
+      const mainContent = document.querySelector('.main-content');
+      const panel = document.getElementById('ai-chat-panel');
+      const mainHeader = document.querySelector('.main-header');
+
+      // 第一步：强制重置所有布局状态，确保干净的初始状态
+      if (mainContent) {
+        mainContent.classList.remove('with-ai-panel');
+        // 清除所有可能的内联样式残留
+        mainContent.style.marginRight = '';
+        mainContent.style.marginLeft = '';
+        mainContent.style.width = '';
+        // 强制浏览器重新计算布局
+        void mainContent.offsetHeight;
+      }
+      if (panel) {
+        panel.classList.remove('open');
+      }
+
+      // 重置标题栏宽度
+      if (mainHeader) {
+        mainHeader.style.right = '0';
+      }
+
+      // 第二步：根据localStorage状态决定是否打开AI面板
+      const shouldOpenPanel = localStorage.getItem('ai_panel_open') === '1' && isMainFeaturePage();
+
+      if (shouldOpenPanel) {
+        // 延迟打开面板，确保DOM完全渲染
+        setTimeout(() => {
+          openAIChat();
+        }, 100);
+      } else {
+        // 如果不应该打开，确保localStorage也是关闭状态
+        if (localStorage.getItem('ai_panel_open') === '1') {
+          localStorage.setItem('ai_panel_open', '0');
+        }
+      }
+    })();
+
+    // 监听窗口大小变化，自动调整所有图表
+    let resizeTimer;
+    window.addEventListener('resize', function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function() {
+        resizeAllCharts();
+      }, 200); // 防抖，避免频繁触发
+    });
 
     function sendAIMessage() {
       const input = document.getElementById('ai-input') || document.getElementById('ai-chat-input');
@@ -1647,8 +1857,11 @@
         </div>
       `;
       messagesDiv.insertAdjacentHTML('beforeend', userMsgHtml);
-
-      // 模拟AI思考
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      // 标记用户消息并保存
+      const userMsgEl = messagesDiv.lastElementChild;
+      if (userMsgEl) userMsgEl.setAttribute('data-chat-msg', 'user');
+      saveChatHistory();
       const thinkingHtml = `
         <div id="ai-thinking" style="display: flex; gap: 10px; align-items: flex-start;">
           <div style="width: 28px; height: 28px; background: linear-gradient(135deg, #D4A853 0%, #8B7355 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 6px rgba(212,168,83,0.25);">
@@ -1662,26 +1875,76 @@
       messagesDiv.insertAdjacentHTML('beforeend', thinkingHtml);
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
 
-      const pageContext = buildPageContextForAI();
-      const enhancedQuestion = pageContext + '\n\n【用户问题】' + question + '\n\n【输出要求】回答简洁明了，重点突出，避免冗长。如果需要填写参数，用JSON格式返回{"字段名":"值"}，其他情况直接文字回答即可。';
+      // 先调用智能体调度，获取上下文信息
+      fetch('/api/agents/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: question,
+          session_id: localStorage.getItem('session_id')
+        })
+      })
+      .then(r => r.json())
+      .then(agentResult => {
+        const pageContext = buildPageContextForAI();
+        let enhancedQuestion = pageContext + '\n\n【用户问题】' + question + '\n\n【输出要求】回答简洁明了，重点突出，避免冗长。如果需要填写参数，用JSON格式返回{"字段名":"值"}，其他情况直接文字回答即可。';
 
-      const modelSelect = document.getElementById('ai-model-select');
-      const selectedMode = modelSelect ? modelSelect.value : 'local';
-
-      if (selectedMode === 'local') {
-        callLocalAI(enhancedQuestion);
-      } else {
-        const modelIndex = parseInt(selectedMode.replace('api_', ''));
-        const model = aiModels[modelIndex];
-        if (model) {
-          callExternalAI(enhancedQuestion, model);
-        } else {
-          callLocalAI(enhancedQuestion);
+        // 如果智能体返回了上下文信息，添加到问题中
+        if (agentResult.ok && agentResult.context_info) {
+          enhancedQuestion += '\n\n【智能体实时分析】' + agentResult.context_info;
         }
-      }
+
+        // 显示智能体调度信息
+        if (agentResult.ok && agentResult.agents_involved && agentResult.agents_involved.length > 0) {
+          const thinkingEl = document.getElementById('ai-thinking');
+          if (thinkingEl) {
+            const agentIcons = agentResult.agents_involved.map(name => {
+              const iconMap = {'识别专家':'🔬','预测专家':'📊','配比专家':'⚗️','报告生成器':'📝'};
+              return (iconMap[name] || '🤖') + name;
+            }).join(' ');
+            thinkingEl.querySelector('div:last-child').textContent = '🧠 调度中... ' + agentIcons;
+          }
+        }
+
+        const modelSelect = document.getElementById('ai-model-select');
+        const selectedMode = modelSelect ? modelSelect.value : 'local';
+
+        if (selectedMode === 'local') {
+          callLocalAI(enhancedQuestion, agentResult);
+        } else {
+          const modelIndex = parseInt(selectedMode.replace('api_', ''));
+          const model = aiModels[modelIndex];
+          if (model) {
+            callExternalAI(enhancedQuestion, model, agentResult);
+          } else {
+            callLocalAI(enhancedQuestion, agentResult);
+          }
+        }
+      })
+      .catch(err => {
+        console.error('Agent dispatch failed:', err);
+        // 降级处理：不使用智能体上下文
+        const pageContext = buildPageContextForAI();
+        const enhancedQuestion = pageContext + '\n\n【用户问题】' + question + '\n\n【输出要求】回答简洁明了，重点突出，避免冗长。如果需要填写参数，用JSON格式返回{"字段名":"值"}，其他情况直接文字回答即可。';
+        
+        const modelSelect = document.getElementById('ai-model-select');
+        const selectedMode = modelSelect ? modelSelect.value : 'local';
+
+        if (selectedMode === 'local') {
+          callLocalAI(enhancedQuestion);
+        } else {
+          const modelIndex = parseInt(selectedMode.replace('api_', ''));
+          const model = aiModels[modelIndex];
+          if (model) {
+            callExternalAI(enhancedQuestion, model);
+          } else {
+            callLocalAI(enhancedQuestion);
+          }
+        }
+      });
     }
     
-    function callExternalAI(question, model) {
+    function callExternalAI(question, model, agentResult) {
       const messagesDiv = document.getElementById('ai-chat-messages');
       if (!messagesDiv) return;
       
@@ -1708,12 +1971,23 @@
       // 构建消息列表，包含知识库内容作为系统提示
       const messages = [];
       
+      let systemContent = '';
+      
       // 如果有自定义知识库，添加为系统提示
       if (aiKnowledgeBase && aiKnowledgeBase.trim()) {
-        messages.push({
-          role: 'system',
-          content: '以下是关于本系统的知识库内容，请优先参考这些信息回答用户问题：\n\n' + aiKnowledgeBase
-        });
+        systemContent += '以下是关于本系统的知识库内容，请优先参考这些信息回答用户问题：\n\n' + aiKnowledgeBase;
+      }
+      
+      // 如果有智能体上下文，添加到系统提示
+      if (agentResult && agentResult.ok && agentResult.context_info) {
+        systemContent += '\n\n【智能体实时分析数据】\n你是砂石智能识别系统的AI助手，同时协调多个专家智能体。';
+        systemContent += '\n当前已调度的智能体：' + (agentResult.agents_involved || []).join('、');
+        systemContent += '\n' + agentResult.context_info;
+        systemContent += '\n\n请结合以上实时数据分析结果回答用户问题，给出专业建议。';
+      }
+      
+      if (systemContent) {
+        messages.push({ role: 'system', content: systemContent });
       }
       
       // 添加用户问题
@@ -1746,9 +2020,14 @@
           answer = 'API错误: ' + (data.error.message || JSON.stringify(data.error));
         }
 
-        // 尝试解析AI返回中的JSON填写指令（支持markdown代码块和多行JSON）
+        // 尝试解析AI返回中的JSON填写指令（仅非智能体模式时启用）
         let fillResult = null;
-        const jsonCandidates = [];
+        
+        // 智能体模式下禁用自动填写，因为智能体已处理所有操作
+        const isAgentMode = agentResult && agentResult.ok && (agentResult.agents_involved || []).length > 0;
+        
+        if (!isAgentMode) {
+          const jsonCandidates = [];
 
         // 策略1：提取markdown代码块中的JSON
         const codeBlockMatch = answer.match(/```(?:json)?\s*\n?([\s\S]*?)\n?\s*```/g);
@@ -1786,6 +2065,7 @@
             }
           } catch(e) {}
         }
+        } // end if (!isAgentMode) - 智能体模式下跳过自动填写
 
         const aiMsgHtml = `
           <div style="display: flex; gap: 10px; align-items: flex-start;">
@@ -1800,6 +2080,9 @@
         `;
         messagesDiv.insertAdjacentHTML('beforeend', aiMsgHtml);
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        const aiMsgEl = messagesDiv.lastElementChild;
+        if (aiMsgEl) aiMsgEl.setAttribute('data-chat-msg', 'ai');
+        saveChatHistory();
       })
       .catch(error => {
         // API调用失败，只显示错误提示
@@ -1818,14 +2101,89 @@
         `;
         messagesDiv.insertAdjacentHTML('beforeend', aiMsgHtml);
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        const aiMsgEl2 = messagesDiv.lastElementChild;
+        if (aiMsgEl2) aiMsgEl2.setAttribute('data-chat-msg', 'ai');
+        saveChatHistory();
       });
     }
     
-    function callLocalAI(question) {
+    function callLocalAI(question, agentResult) {
       const messagesDiv = document.getElementById('ai-chat-messages');
       if (!messagesDiv) return;
       
-      const answer = getAIAnswer(question);
+      const thinkingEl = document.getElementById('ai-thinking');
+      
+      let answer = '';
+      let usedAgentResult = false;
+      
+      // 优先使用智能体的真实执行结果
+      if (agentResult && agentResult.ok && agentResult.tool_results) {
+        const tools = agentResult.tool_results;
+        
+        // 配比推荐结果
+        if (tools.recommend && tools.recommend.ok) {
+          const best = tools.recommend.best_plan || {};
+          const mix = best['配合比'] || {};
+          answer += '⚗️ 配比推荐结果\n\n';
+          answer += `目标强度：${tools.recommend.target_strength || '?'} MPa\n`;
+          answer += `最优方案预测强度：${best['预测抗压强度(MPa)'] || '?'} MPa\n`;
+          answer += `材料成本：${best['材料成本'] || '?'} 元/m³\n\n`;
+          answer += '配合比参数：\n';
+          for (const [k, v] of Object.entries(mix)) {
+            answer += `  ${k}: ${v} kg/m³\n`;
+          }
+          const alts = tools.recommend.alternatives_count || 0;
+          if (alts > 0) {
+            answer += `\n另有 ${alts} 个备选方案，可在配比推荐页面查看详情。`;
+          }
+          usedAgentResult = true;
+        }
+        
+        // 强度趋势
+        if (tools.strength_trend) {
+          const st = tools.strength_trend;
+          const icon = st.status === 'critical' ? '🚨' : st.status === 'warning' ? '⚠️' : '✅';
+          answer += `📊 强度趋势\n${icon} ${st.message}\n`;
+          usedAgentResult = true;
+        }
+      }
+      
+      // 如果智能体有context_info但没有工具结果，使用context_info
+      if (!usedAgentResult && agentResult && agentResult.ok && agentResult.context_info) {
+        const contextLines = agentResult.context_info.trim().split('\n').filter(l => l.trim());
+        if (contextLines.length > 0) {
+          // 解析context_info中的关键信息
+          for (const line of contextLines) {
+            if (line.includes('[配比推荐]') || line.includes('[配比专家]')) {
+              answer += '⚗️ ' + line.replace(/^\[配比推荐\]\s*/, '').replace(/^\[配比专家\]\s*/, '') + '\n';
+              usedAgentResult = true;
+            } else if (line.includes('[强度趋势分析]')) {
+              const msg = line.replace(/^\[强度趋势分析\]\s*/, '');
+              answer += '📊 ' + msg + '\n';
+              usedAgentResult = true;
+            } else if (line.startsWith('- ')) {
+              answer += line + '\n';
+            }
+          }
+        }
+      }
+      
+      // 如果智能体没有返回任何有用信息，使用关键词匹配
+      if (!answer) {
+        answer = getAIAnswer(question);
+      }
+      
+      // 附加智能体调度信息
+      if (agentResult && agentResult.ok && agentResult.agents_involved && agentResult.agents_involved.length > 0) {
+        const agents = agentResult.agents_involved;
+        const iconMap = {'识别专家':'🔬','预测专家':'📊','配比专家':'⚗️','报告生成器':'📝'};
+        answer += '\n\n━━━ 🤖 智能体 ━━━';
+        answer += '\n参与专家：' + agents.map(a => (iconMap[a] || '🤖') + a).join('、');
+      }
+      
+      // 如果有预警，提示用户
+      if (thinkingEl) thinkingEl.remove();
+      
       const aiMsgHtml = `
         <div style="display: flex; gap: 10px; align-items: flex-start;">
           <div style="width: 28px; height: 28px; background: linear-gradient(135deg, #D4A853 0%, #8B7355 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 6px rgba(212,168,83,0.25);">
@@ -1838,17 +2196,20 @@
       `;
       messagesDiv.insertAdjacentHTML('beforeend', aiMsgHtml);
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      const aiMsgEl3 = messagesDiv.lastElementChild;
+      if (aiMsgEl3) aiMsgEl3.setAttribute('data-chat-msg', 'ai');
+      saveChatHistory();
     }
 
     function getAIAnswer(question) {
       const q = question.toLowerCase();
-      
-      if (q.includes('模块1') || q.includes('砂石')) {
+
+      if (q.includes('模块1') || (q.includes('砂石'))) {
         return '模块1使用步骤：\n\n1. 选择识别模型\n2. 上传砂石图片（支持点击、拖拽、粘贴）\n3. 点击"开始识别"\n4. 查看识别结果和置信度\n\n支持格式：jpg、jpeg、png\n识别类别：10-16、10-20、20-30、5-10、其他、机制砂、石屑';
       }
       
-      if (q.includes('模块2') || q.includes('水泥')) {
-        return '模块2使用步骤：\n\n1. 选择分析模型\n2. 上传水泥搅拌视频\n3. 点击"开始分析"\n\n支持格式：MP4、AVI、MOV、FLV\n\n输出四大指标：\n• 坍落度\n• 扩展度\n• 粘聚性\n• 骨料包裹性';
+      if (q.includes('模块2') || q.includes('混凝土工作性能') || q.includes('水泥')) {
+        return '模块2使用步骤：\n\n1. 选择分析模型\n2. 上传混凝土搅拌视频\n3. 点击"开始分析"\n\n支持格式：MP4、AVI、MOV、FLV\n\n输出四大指标：\n• 坍落度\n• 扩展度\n• 粘聚性\n• 骨料包裹性';
       }
       
       if (q.includes('模块3') || q.includes('强度') || q.includes('混凝土')) {
@@ -1860,7 +2221,7 @@
       }
       
       if (q.includes('系统') && q.includes('功能')) {
-        return '系统主要功能：\n\n1. 砂石种类识别：自动识别不同规格的砂石\n2. 水泥指标预测：通过视频分析预测水泥性能\n3. 混凝土强度预测：根据配合比预测强度\n4. 智能配比推荐：根据目标强度和价格推荐最优配比\n5. AI助手：提供系统使用指导和问答\n6. 模型管理：管理和切换不同的模型';
+        return '系统主要功能：\n\n1. 砂石种类识别：自动识别不同规格的砂石\n2. 混凝土工作性能预测：通过视频分析预测混凝土工作性能\n3. 混凝土强度预测：根据配合比预测强度\n4. 智能配比推荐：根据目标强度和价格推荐最优配比\n5. AI助手：提供系统使用指导和问答\n6. 模型管理：管理和切换不同的模型';
       }
       
       if (q.includes('注意事项')) {

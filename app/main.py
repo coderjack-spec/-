@@ -801,7 +801,7 @@ initialize_models_manager()
 # ======================================
 FEATURES = {
     "feature1": {"title": "砂石种类识别"},
-    "feature2": {"title": "水泥指标预测"},
+    "feature2": {"title": "混凝土工作性能预测"},
     "feature3": {"title": "混凝土强度预测"},
 }
 
@@ -1090,24 +1090,31 @@ async def login(data: dict = Body(...)):
     username = data.get("username")
     password = data.get("password")
     
+    print(f"[DEBUG] Login attempt: username={username}")
+    
     if not username or not password:
         return {"ok": False, "error": "请填写账号和密码"}
     
     # 检查用户是否存在
     if username not in users:
+        print(f"[DEBUG] User not found: {username}")
         return {"ok": False, "error": "账号或密码错误"}
     # 检查用户状态
     if users[username].get("status") == "banned":
+        print(f"[DEBUG] User banned: {username}")
         return {"ok": False, "error": "账号已被封禁"}
     
     # 检查密码是否正确
     if users[username]["password"] != password:
+        print(f"[DEBUG] Wrong password for user: {username}")
         return {"ok": False, "error": "账号或密码错误"}
     
     # 生成会话ID
     session_id = f"session_{int(time.time())}_{username}"
     active_sessions[session_id] = username
     save_sessions_data()
+    
+    print(f"[DEBUG] Login successful: username={username}, session_id={session_id}, active_sessions={len(active_sessions)}")
     
     # 记录登录
     try:
@@ -1116,6 +1123,24 @@ async def login(data: dict = Body(...)):
         pass
     
     return {"ok": True, "session_id": session_id, "username": username, "role": users[username].get("role", "user"), "display_name": users[username].get("display_name", username)}
+
+# 会话调试API
+@app.get("/api/debug/session")
+async def debug_session(request: Request):
+    session_id = request.cookies.get("session_id")
+    username_from_session = active_sessions.get(session_id) if session_id else None
+    
+    print(f"[DEBUG] Session check: session_id from cookie={session_id}, username={username_from_session}")
+    
+    return {
+        "ok": True,
+        "session_id": session_id,
+        "username": username_from_session,
+        "role": users.get(username_from_session, {}).get("role") if username_from_session else None,
+        "active_sessions_count": len(active_sessions),
+        "active_sessions": list(active_sessions.keys())[:10],  # 只显示前10个会话
+        "all_users": list(users.keys())
+    }
 
 @app.post("/api/register")
 async def register(data: dict = Body(...)):
@@ -1182,6 +1207,7 @@ async def logout(request: Request):
     return {"ok": True, "message": "登出成功"}
 
 # 管理员页面
+
 @app.get("/admin", response_class=HTMLResponse)
 def admin_page(request: Request):
     session_id = request.cookies.get("session_id")
@@ -2259,7 +2285,7 @@ async def feature1_download(request: Request, data: dict = Body(...)):
 
 
 # ======================
-# 批量结果下载接口（水泥预测）
+# 批量结果下载接口（混凝土工作性能预测）
 # ======================
 @app.post("/api/feature2/download")
 async def feature2_download(request: Request, data: dict = Body(...)):
@@ -2275,9 +2301,9 @@ async def feature2_download(request: Request, data: dict = Body(...)):
 
         # 记录下载日志
         if username:
-            log_download(username, "水泥指标预测批量结果.xlsx", f"{len(df)}条记录", "feature2")
+            log_download(username, "混凝土工作性能预测批量结果.xlsx", f"{len(df)}条记录", "feature2")
 
-        filename = "水泥指标预测批量结果.xlsx"
+        filename = "混凝土工作性能预测批量结果.xlsx"
         filename_quoted = urllib.parse.quote(filename, encoding="utf-8")
 
         headers = {
@@ -3359,7 +3385,7 @@ async def infer_api(
 
         elif feature == "feature2":
             print(f"\n{'='*80}")
-            print(f"开始水泥指标预测")
+            print(f"开始混凝土工作性能预测")
             print(f"{'='*80}")
 
             if model != "default":
@@ -3464,7 +3490,7 @@ async def infer_api(
                 avg = np.zeros(4)
             
             if username:
-                log_activity(username, "水泥指标预测", {
+                log_activity(username, "混凝土工作性能预测", {
                     "Slump": round(float(avg[0]), 4),
                     "Slump_flow": round(float(avg[1]), 4),
                     "Cohesion": round(float(avg[2]), 4),
@@ -3472,7 +3498,7 @@ async def infer_api(
                 }, "cement")
             
             return {
-                "ok": True, "功能": "水泥指标预测",
+                "ok": True, "功能": "混凝土工作性能预测",
                 "Slump": round(float(avg[0]), 4),
                 "Slump_flow": round(float(avg[1]), 4),
                 "Cohesion": round(float(avg[2]), 4),
@@ -3510,6 +3536,229 @@ def split_cross_4(image: Image.Image):
         image.crop((cx, cy, w, h)),
     ]
 
+# ======================================
+# 智能体系统
+# ======================================
+from agent_system import (
+    create_agent_system, DispatcherAgent,
+    log_agent_activity
+)
+
+agent_dispatcher: DispatcherAgent = None
+
+
+def init_agent_system():
+    global agent_dispatcher
+    agent_dispatcher = create_agent_system()
+    print(f"[Agent] 智能体系统已初始化，注册智能体: {list(agent_dispatcher.agents.keys())}")
+
+
+# 智能体API - 获取所有智能体状态
+@app.get("/api/agents/status")
+async def get_agents_status():
+    if not agent_dispatcher:
+        return {"ok": False, "error": "智能体系统未初始化"}
+    return {
+        "ok": True,
+        "agents": agent_dispatcher.get_all_agents_info()
+    }
+
+
+# 智能体API - 智能调度
+@app.post("/api/agents/dispatch")
+async def dispatch_agent(data: dict = Body(...)):
+    if not agent_dispatcher:
+        return {"ok": False, "error": "智能体系统未初始化"}
+
+    user_message = data.get("message", "")
+    context = data.get("context", {})
+
+    log_agent_activity("调度智能体", "dispatch", {"message": user_message})
+
+    result = await agent_dispatcher.dispatch(user_message, context)
+    return result
+
+
+# 智能体API - 智能对话（增强版AI助手）
+@app.post("/api/agents/chat")
+async def agent_chat(data: dict = Body(...)):
+    if not agent_dispatcher:
+        return {"ok": False, "error": "智能体系统未初始化"}
+
+    user_message = data.get("message", "")
+    session_id = data.get("session_id", "")
+    username = active_sessions.get(session_id) if session_id else None
+
+    log_agent_activity("调度智能体", "chat", {"username": username, "message": user_message})
+
+    dispatch_result = await agent_dispatcher.dispatch(user_message)
+
+    context_info = ""
+    matched_agents = dispatch_result.get("intent", {}).get("matched_agents", [])
+    tool_results = {}
+
+    # 预测专家：分析强度趋势
+    if "预测专家" in matched_agents:
+        recent_concrete = []
+        for uname, udata in users.items():
+            for r in udata.get("usage_records", [])[:30]:
+                if r.get("type") == "concrete":
+                    recent_concrete.append(r)
+        if recent_concrete:
+            context_info += "\n[强度趋势分析] 检测到最近的混凝土预测数据"
+        else:
+            context_info += "\n[强度趋势分析] 暂无混凝土强度预测数据，请先进行强度预测"
+
+    # 配比专家：直接调用配比推荐逻辑
+    if "配比专家" in matched_agents:
+        import re
+        target_match = re.search(r'(\d+)\s*MPa|目标强度\s*(\d+)|强度\s*(\d+)', user_message)
+        target_strength = 0
+        if target_match:
+            target_strength = int(target_match.group(1) or target_match.group(2) or target_match.group(3))
+
+        if target_strength > 0 and recommend_model is not None:
+            try:
+                MATERIAL_PRICES = {
+                    "水泥": 450, "水": 2, "粉煤灰": 280,
+                    "矿渣": 320, "细骨料": 80, "粗骨料": 75, "减水剂": 5500
+                }
+                MATERIAL_RANGES = {
+                    "水泥": (280, 540), "水": (150, 228),
+                    "粉煤灰": (0, 150), "矿渣": (0, 180),
+                    "细骨料": (590, 830), "粗骨料": (930, 1100), "减水剂": (0, 10)
+                }
+                ENVIRONMENTAL_WEIGHTS = {"水泥": -1.0, "粉煤灰": 0.6, "矿渣": 0.5}
+                FEATURE_COLS = ["水泥", "矿渣", "粉煤灰", "水", "减水剂", "粗骨料", "细骨料"]
+
+                import random
+                from xgboost import DMatrix
+
+                candidate_ratios = []
+                target_low = target_strength * 1.15
+                target_high = target_strength * 1.30
+
+                for _ in range(5000):
+                    ratio = {}
+                    for col in FEATURE_COLS:
+                        min_v, max_v = MATERIAL_RANGES[col]
+                        ratio[col] = round(random.uniform(min_v, max_v), 1)
+
+                    total_binder = ratio["水泥"] + ratio["矿渣"] + ratio["粉煤灰"]
+                    water_binder_ratio = ratio["水"] / total_binder if total_binder > 0 else 1.0
+
+                    if water_binder_ratio < 0.3 or water_binder_ratio > 0.7:
+                        continue
+
+                    df_pred = pd.DataFrame([ratio])
+                    dmat = DMatrix(df_pred)
+                    pred = float(recommend_model.predict(dmat)[0])
+
+                    if target_low <= pred <= target_high:
+                        cost = sum(ratio[col] / 1000 * MATERIAL_PRICES[col] for col in FEATURE_COLS)
+                        cost = round(cost, 2)
+                        env_score = sum(ratio[mat] * weight for mat, weight in ENVIRONMENTAL_WEIGHTS.items())
+                        env_score = env_score / total_binder if total_binder > 0 else 0
+                        score = cost * 0.7 - env_score * 50
+                        candidate_ratios.append({
+                            "ratio": ratio.copy(), "strength": round(pred, 1),
+                            "cost": cost, "score": score,
+                            "water_binder_ratio": round(water_binder_ratio, 3),
+                            "cement_ratio": round(ratio["水泥"] / total_binder * 100, 1) if total_binder > 0 else 100
+                        })
+
+                if candidate_ratios:
+                    candidate_ratios.sort(key=lambda x: x["score"])
+                    best = candidate_ratios[0]
+                    best_ratio = best["ratio"]
+
+                    tool_results["recommend"] = {
+                        "ok": True,
+                        "target_strength": target_strength,
+                        "best_plan": {
+                            "预测抗压强度(MPa)": best["strength"],
+                            "材料成本": best["cost"],
+                            "水胶比": best["water_binder_ratio"],
+                            "配合比": {
+                                "水泥": best_ratio["水泥"],
+                                "矿渣": best_ratio["矿渣"],
+                                "粉煤灰": best_ratio["粉煤灰"],
+                                "水": best_ratio["水"],
+                                "减水剂": best_ratio["减水剂"],
+                                "粗骨料": best_ratio["粗骨料"],
+                                "细骨料": best_ratio["细骨料"]
+                            }
+                        },
+                        "alternatives_count": min(3, len(candidate_ratios) - 1)
+                    }
+
+                    context_info += f"\n[配比推荐结果] 目标强度 {target_strength} MPa"
+                    context_info += f"\n最优方案：预测强度 {best['strength']} MPa，成本 {best['cost']} 元/m³"
+                    context_info += f"\n配合比：水泥 {best_ratio['水泥']}、矿渣 {best_ratio['矿渣']}、粉煤灰 {best_ratio['粉煤灰']}、水 {best_ratio['水']}、减水剂 {best_ratio['减水剂']}、粗骨料 {best_ratio['粗骨料']}、细骨料 {best_ratio['细骨料']} (kg/m³)"
+                    context_info += f"\n水胶比：{best['water_binder_ratio']}"
+                    if len(candidate_ratios) > 1:
+                        context_info += f"\n另有 {min(3, len(candidate_ratios)-1)} 个备选方案"
+                else:
+                    tool_results["recommend"] = {"ok": False, "error": "未找到合规方案"}
+                    context_info += f"\n[配比推荐] 目标强度 {target_strength} MPa，未找到合规配比方案。建议调整目标强度（如35MPa或45MPa）"
+            except Exception as e:
+                import traceback
+                traceback.print_exc()
+                context_info += f"\n[配比推荐] 调用异常: {str(e)}"
+        elif target_strength > 0:
+            tool_results["recommend"] = {"ok": False, "error": "推荐模型未加载"}
+            context_info += f"\n[配比推荐] 目标强度 {target_strength} MPa，但推荐模型未加载。请前往「模型管理」页面，为配比推荐加载模型文件（concrete_xgb_v1.json），加载后再试"
+        else:
+            context_info += "\n[配比专家] 请提供目标强度，例如：'推荐配比，目标强度40MPa'"
+
+    # 识别专家
+    if "识别专家" in matched_agents:
+        context_info += "\n[识别专家] 请在砂石识别页面上传图片进行识别，或描述您的识别需求"
+
+    # 报告生成器
+    if "报告生成器" in matched_agents:
+        context_info += "\n[报告生成器] 已生成分析报告摘要"
+
+    enhanced_message = user_message
+    if context_info:
+        enhanced_message += f"\n\n[系统实时数据]{context_info}"
+
+    return {
+        "ok": True,
+        "dispatch": dispatch_result,
+        "enhanced_message": enhanced_message,
+        "context_info": context_info,
+        "agents_involved": matched_agents,
+        "tool_results": tool_results
+    }
+
+
+# 重新加载数据（管理员功能，用于导入测试数据后刷新）
+@app.post("/api/admin/reload-data")
+async def reload_data(request: Request):
+    """重新从文件加载用户数据到内存"""
+    session_id = request.cookies.get("session_id")
+    username = active_sessions.get(session_id)
+
+    if not username:
+        return JSONResponse({"ok": False, "error": "未登录"})
+
+    user_data = users.get(username, {})
+    if user_data.get("role") != "admin":
+        return JSONResponse({"ok": False, "error": "权限不足，仅管理员可执行此操作"})
+
+    try:
+        load_users_data()
+        return JSONResponse({
+            "ok": True,
+            "message": "数据重载成功",
+            "user_count": len(users),
+            "batches_count": sum(len(u.get("production_batches", [])) for u in users.values())
+        })
+    except Exception as e:
+        return JSONResponse({"ok": False, "error": f"重载数据失败: {str(e)}"})
+
+
 # 服务器启动时加载数据
 @app.on_event("startup")
 async def startup_event():
@@ -3517,6 +3766,7 @@ async def startup_event():
     load_model_config()
     load_sessions_data()
     init_model_management()
+    init_agent_system()
 
 if __name__ == "__main__":
     import uvicorn

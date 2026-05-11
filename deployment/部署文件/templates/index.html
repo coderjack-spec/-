@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>砂石智能识别与检测系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        .card p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: opacity 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 25px;
+            font-size: 2em;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .result-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+        }
+        .result-box h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .result-box pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #666;
+            font-size: 0.95em;
+        }
+        .hidden {
+            display: none;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏗️ 砂石智能识别与检测系统</h1>
+            <p>基于深度学习的混凝土质量智能分析平台</p>
+        </div>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3>🪨 砂石种类识别</h3>
+                <p>上传砂石图片，智能识别砂石类型，包括机制砂、石屑等7种类别。</p>
+                <button class="btn" onclick="showSection('sand')">开始识别</button>
+            </div>
+
+            <div class="card">
+                <h3>🧪 水泥指标预测</h3>
+                <p>上传水泥搅拌视频，预测坍落度、扩展度等4项关键指标。</p>
+                <button class="btn" onclick="showSection('cement')">开始预测</button>
+            </div>
+
+            <div class="card">
+                <h3>📊 混凝土强度预测</h3>
+                <p>输入配合比参数，智能预测混凝土28天强度。</p>
+                <button class="btn" onclick="showSection('strength')">开始预测</button>
+            </div>
+
+            <div class="card">
+                <h3>⚙️ 混凝土配比推荐</h3>
+                <p>根据目标强度，智能推荐最优配合比方案。</p>
+                <button class="btn" onclick="showSection('recommend')">获取推荐</button>
+            </div>
+        </div>
+
+        <div id="sand-section" class="section hidden">
+            <h2>🪨 砂石种类识别</h2>
+            <div class="form-group">
+                <label>选择图片文件</label> (JPG, PNG)
+                <input type="file" id="sand-file" accept="image/*">
+            </div>
+            <button class="btn" onclick="predictSand()">识别</button>
+            <div id="sand-result" class="result-box hidden"></div>
+        </div>
+
+        <div id="cement-section" class="section hidden">
+            <h2>🧪 水泥指标预测</h2>
+            <div class="form-group">
+                <label>选择视频文件</label> (MP4, AVI)
+                <input type="file" id="cement-file" accept="video/*">
+            </div>
+            <button class="btn" onclick="predictCement()">预测</button>
+            <div id="cement-result" class="result-box hidden"></div>
+        </div>
+
+        <div id="strength-section" class="section hidden">
+            <h2>📊 混凝土强度预测</h2>
+            <div class="card-grid" style="grid-template-columns: repeat(2, 1fr);">
+                <div class="form-group">
+                    <label>水泥 (kg/m³)</label>
+                    <input type="number" id="cement-input" value="350">
+                </div>
+                <div class="form-group">
+                    <label>矿渣 (kg/m³)</label>
+                    <input type="number" id="slag-input" value="80">
+                </div>
+                <div class="form-group">
+                    <label>粉煤灰 (kg/m³)</label>
+                    <input type="number" id="flyash-input" value="60">
+                </div>
+                <div class="form-group">
+                    <label>水 (kg/m³)</label>
+                    <input type="number" id="water-input" value="185">
+                </div>
+                <div class="form-group">
+                    <label>减水剂 (kg/m³)</label>
+                    <input type="number" id="admixture-input" value="5.5" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>粗骨料 (kg/m³)</label> (碎石)
+                    <input type="number" id="coarse-input" value="1050">
+                </div>
+                <div class="form-group">
+                    <label>细骨料 (kg/m³)</label> (砂)
+                    <input type="number" id="fine-input" value="720">
+                </div>
+            </div>
+            <button class="btn" onclick="predictStrength()">预测强度</button>
+            <div id="strength-result" class="result-box hidden"></div>
+        </div>
+
+        <div id="recommend-section" class="section hidden">
+            <h2>⚙️ 混凝土配比推荐</h2>
+            <div class="form-group">
+                <label>目标强度 (MPa)</label>
+                <input type="number" id="target-strength" value="35">
+            </div>
+            <button class="btn" onclick="recommendRatio()">获取推荐配比</button>
+            <div id="recommend-result" class="result-box hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        function showSection(type) {
+            document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(type + '-section').classList.remove('hidden');
+            document.getElementById(type + '-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showResult(elementId, content, isError = false) {
+            const resultDiv = document.getElementById(elementId);
+            resultDiv.classList.remove('hidden');
+            resultDiv.innerHTML = content;
+            if (isError) {
+                resultDiv.style.borderLeftColor = '#e74c3c';
+            } else {
+                resultDiv.style.borderLeftColor = '#667eea';
+            }
+        }
+
+        async function predictSand() {
+            const fileInput = document.getElementById('sand-file');
+            const file = fileInput.files[0];
+            if (!file) {
+                showResult('sand-result', '<h4>❌ 错误</h4><p>请先选择图片文件</p>', true);
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            showResult('sand-result', '<div class="loading">🔄 正在识别中...</div>');
+
+            try {
+                const response = await fetch('/api/feature1/infer', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.ok) {
+                    showResult('sand-result', 
+                        `<h4>✅ 识别成功</h4>
+                        <p><strong>类别:</strong> ${data.result.class}</p>
+                        <p><strong>置信度:</strong> ${(data.result.confidence * 100).toFixed(2)}%</p>
+                        <h5>所有类别概率:</h5>
+                        <pre>${JSON.stringify(data.result.all_probabilities, null, 2)}</pre>`
+                    );
+                } else {
+                    showResult('sand-result', `<h4>❌ 错误</h4><p>${data.error}</p>`, true);
+                }
+            } catch (error) {
+                showResult('sand-result', `<h4>❌ 错误</h4><p>${error.message}</p>`, true);
+            }
+        }
+
+        async function predictCement() {
+            const fileInput = document.getElementById('cement-file');
+            const file = fileInput.files[0];
+            if (!file) {
+                showResult('cement-result', '<h4>❌ 错误</h4><p>请先选择视频文件</p>', true);
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            showResult('cement-result', '<div class="loading">🔄 正在预测中...</div>');
+
+            try {
+                const response = await fetch('/api/feature2/infer', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.ok) {
+                    showResult('cement-result', 
+                        `<h4>✅ 预测成功</h4>
+                        <pre>${JSON.stringify(data.result, null, 2)}</pre>`
+                    );
+                } else {
+                    showResult('cement-result', `<h4>❌ 错误</h4><p>${data.error}</p>`, true);
+                }
+            } catch (error) {
+                showResult('cement-result', `<h4>❌ 错误</h4><p>${error.message}</p>`, true);
+            }
+        }
+
+        async function predictStrength() {
+            const data = {
+                "水泥": parseFloat(document.getElementById('cement-input').value),
+                "矿渣": parseFloat(document.getElementById('slag-input').value),
+                "粉煤灰": parseFloat(document.getElementById('flyash-input').value),
+                "水": parseFloat(document.getElementById('water-input').value),
+                "减水剂": parseFloat(document.getElementById('admixture-input').value),
+                "粗骨料": parseFloat(document.getElementById('coarse-input').value),
+                "细骨料": parseFloat(document.getElementById('fine-input').value)
+            };
+
+            showResult('strength-result', '<div class="loading">🔄 正在预测中...</div>');
+
+            try {
+                const response = await fetch('/api/feature3/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                const resultData = await response.json();
+
+                if (resultData.ok) {
+                    showResult('strength-result', 
+                        `<h4>✅ 预测成功</h4>
+                        <p><strong>预测强度:</strong> ${resultData.result.strength.toFixed(2)} MPa</p>`
+                    );
+                } else {
+                    showResult('strength-result', `<h4>❌ 错误</h4><p>${resultData.error}</p>`, true);
+                }
+            } catch (error) {
+                showResult('strength-result', `<h4>❌ 错误</h4><p>${error.message}</p>`, true);
+            }
+        }
+
+        async function recommendRatio() {
+            const data = {
+                "target_strength": parseFloat(document.getElementById('target-strength').value)
+            };
+
+            showResult('recommend-result', '<div class="loading">🔄 正在生成推荐配比...</div>');
+
+            try {
+                const response = await fetch('/api/feature3/recommend', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                const resultData = await response.json();
+
+                if (resultData.ok) {
+                    showResult('recommend-result', 
+                        `<h4>✅ 推荐成功</h4>
+                        <pre>${JSON.stringify(resultData.result, null, 2)}</pre>`
+                    );
+                } else {
+                    showResult('recommend-result', `<h4>❌ 错误</h4><p>${resultData.error}</p>`, true);
+                }
+            } catch (error) {
+                showResult('recommend-result', `<h4>❌ 错误</h4><p>${error.message}</p>`, true);
+            }
+        }
+    </script>
+</body>
+</html>

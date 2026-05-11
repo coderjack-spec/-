@@ -13,11 +13,11 @@
     </div>
   </div>
 
-  <!-- 左右布局 -->
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" style="margin-top: 24px;">
-    <!-- 左侧：筛选 -->
-    <div>
-      <div class="card">
+  <!-- 左右布局（等高） -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" style="margin-top: 24px; align-items: stretch;">
+    <!-- 左侧：筛选 + 图表 -->
+    <div style="display: flex; flex-direction: column; gap: 24px; min-height: calc(100vh - 220px);">
+      <div class="card" style="flex: 0 0 auto;">
         <div class="card-title">筛选条件</div>
         <div class="card-body">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -38,15 +38,23 @@
           </div>
         </div>
       </div>
+
+      <!-- 数据可视化：状态分布 -->
+      <div class="card" style="flex: 1 1 auto; display: flex; flex-direction: column;">
+        <div class="card-title" style="flex: 0 0 auto;">📊 批次状态分布</div>
+        <div class="card-body" style="flex: 1 1 auto; display: flex; align-items: center; justify-content: center; padding: 20px;">
+          <div id="chart-status-pie" style="width: 100%; height: 100%; min-height: 280px;"></div>
+        </div>
+      </div>
     </div>
-    
+
     <!-- 右侧：批次列表 -->
-    <div>
-      <div class="card">
-        <div class="card-title">批次列表</div>
-        <div class="card-body">
-          <div id="trace-batch-list" style="max-height: 500px; overflow-y: auto;">
-            <p style="color: #94a3b8; text-align: center;">暂无数据</p>
+    <div style="display: flex; flex-direction: column; min-height: calc(100vh - 220px);">
+      <div class="card" style="flex: 1 1 auto; display: flex; flex-direction: column;">
+        <div class="card-title" style="flex: 0 0 auto;">批次列表</div>
+        <div class="card-body" style="flex: 1 1 auto; padding: 0; overflow: hidden;">
+          <div id="trace-batch-list" style="width: 100%; height: 100%; overflow: auto;">
+            <p style="color: #94a3b8; text-align: center; padding: 40px 20px;">暂无数据</p>
           </div>
         </div>
       </div>
@@ -54,13 +62,13 @@
   </div>
 
   <!-- 批次详情弹窗 -->
-  <div class="modal" id="trace-detail-modal" style="display: none;">
-    <div class="modal-content" style="max-width: 850px;">
-      <div class="modal-header">
-        <h3>批次完整信息</h3>
-        <button class="modal-close" onclick="closeTraceDetail()">&times;</button>
+  <div id="trace-detail-modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.5); z-index: 1000; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FFFFFF; border-radius: 12px; max-width: 850px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);">
+      <div style="padding: 20px 24px; border-bottom: 1px solid #E9E3D5; display: flex; align-items: center; justify-content: space-between;">
+        <h3 style="color: #2D2518; font-weight: 600; margin: 0;">批次完整信息</h3>
+        <button onclick="closeTraceDetail()" style="background: none; border: none; font-size: 28px; color: #94a3b8; cursor: pointer; line-height: 1; padding: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 6px;" onmouseover="this.style.background='#F2EDE0'" onmouseout="this.style.background='none'">&times;</button>
       </div>
-      <div id="trace-detail-content"></div>
+      <div id="trace-detail-content" style="padding: 24px;"></div>
     </div>
   </div>
 
@@ -88,51 +96,52 @@
       const container = document.getElementById('trace-batch-list');
       const project = document.getElementById('filter-project').value.toLowerCase();
       const status = document.getElementById('filter-status').value;
-      
+
       let filtered = [...allBatches];
-      
+
       if (project) {
-        filtered = filtered.filter(b => 
+        filtered = filtered.filter(b =>
           (b.project_name || '').toLowerCase().includes(project) ||
           (b.location || '').toLowerCase().includes(project)
         );
       }
-      
+
       if (status) {
         filtered = filtered.filter(b => b.status === status);
       }
-      
+
       const sorted = filtered.sort((a, b) => b.created_at - a.created_at);
-      
+
       if (sorted.length === 0) {
-        container.innerHTML = '<p style="color: #94a3b8; text-align: center;">暂无匹配数据</p>';
+        container.innerHTML = '<p style="color: #94a3b8; text-align: center; padding: 40px 20px;">暂无匹配数据</p>';
+        renderCharts([]);
         return;
       }
-      
+
       container.innerHTML = `
-        <div style="overflow-x: auto;">
-          <table style="width: 100%; border-collapse: collapse;">
+        <div style="overflow: auto; max-height: calc(100vh - 320px); border: 1px solid #E9E3D5; border-radius: 8px;">
+          <table style="width: 100%; min-width: 800px; border-collapse: collapse; table-layout: auto;">
             <thead>
               <tr style="background: #FBF8F0;">
-                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518;">项目名称</th>
-                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518;">施工部位</th>
-                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518;">状态</th>
-                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518;">预测强度</th>
-                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518;">实测强度</th>
-                <th style="padding: 12px; text-align: center; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518;">操作</th>
+                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518; white-space: nowrap;">项目名称</th>
+                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518; white-space: nowrap;">施工部位</th>
+                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518; white-space: nowrap;">状态</th>
+                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518; white-space: nowrap;">预测强度</th>
+                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518; white-space: nowrap;">实测强度</th>
+                <th style="padding: 12px; text-align: center; border-bottom: 2px solid #E9E3D5; font-weight: 600; color: #2D2518; white-space: nowrap;">操作</th>
               </tr>
             </thead>
             <tbody>
               ${sorted.map(batch => `
                 <tr style="border-bottom: 1px solid #F2EDE0;">
-                  <td style="padding: 12px; font-size: 14px;">${batch.project_name || '-'}</td>
-                  <td style="padding: 12px; font-size: 14px;">${batch.location || '-'}</td>
+                  <td style="padding: 12px; font-size: 14px; white-space: nowrap;">${batch.project_name || '-'}</td>
+                  <td style="padding: 12px; font-size: 14px; white-space: nowrap;">${batch.location || '-'}</td>
                   <td style="padding: 12px;">
-                    <span style="padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; ${getStatusStyle(batch.status)}">${batch.status}</span>
+                    <span style="display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; ${getStatusStyle(batch.status)}">${batch.status}</span>
                   </td>
-                  <td style="padding: 12px; font-size: 14px;">${batch.prediction?.strength_pred ? batch.prediction.strength_pred.toFixed(1) + ' MPa' : '-'}</td>
-                  <td style="padding: 12px; font-size: 14px;">${batch.actual_test?.strength_28 ? batch.actual_test.strength_28.toFixed(1) + ' MPa' : '-'}</td>
-                  <td style="padding: 12px; text-align: center;">
+                  <td style="padding: 12px; font-size: 14px; white-space: nowrap;">${batch.prediction?.strength_pred ? batch.prediction.strength_pred.toFixed(1) + ' MPa' : '-'}</td>
+                  <td style="padding: 12px; font-size: 14px; white-space: nowrap;">${batch.actual_test?.strength_28 ? batch.actual_test.strength_28.toFixed(1) + ' MPa' : '-'}</td>
+                  <td style="padding: 12px; text-align: center; white-space: nowrap;">
                     <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="openTraceDetail('${batch.id}')">查看详情</button>
                   </td>
                 </tr>
@@ -141,6 +150,73 @@
           </table>
         </div>
       `;
+
+      // 渲染可视化图表
+      renderCharts(sorted);
+    }
+
+    // 渲染数据可视化图表
+    function renderCharts(batches) {
+      renderStatusPieChart(batches);
+    }
+
+    function renderStatusPieChart(batches) {
+      const dom = document.getElementById('chart-status-pie');
+      if (!dom || typeof echarts === 'undefined') return;
+
+      let chart = echarts.getInstanceByDom(dom);
+      if (!chart) {
+        chart = echarts.init(dom);
+      }
+
+      const statusCount = {};
+      batches.forEach(b => {
+        statusCount[b.status] = (statusCount[b.status] || 0) + 1;
+      });
+
+      const data = Object.entries(statusCount).map(([name, value]) => ({
+        name,
+        value
+      }));
+
+      const colorMap = {
+        '录入中': '#94A3B8',
+        '检测中': '#F59E0B',
+        '预测中': '#3B82F6',
+        '实测完成': '#10B981'
+      };
+
+      chart.setOption({
+        tooltip: {
+          trigger: 'item',
+          formatter: '{b}: {c} ({d}%)'
+        },
+        legend: {
+          bottom: '0%',
+          left: 'center',
+          textStyle: { fontSize: 12 }
+        },
+        series: [{
+          type: 'pie',
+          radius: ['40%', '65%'],
+          center: ['50%', '45%'],
+          avoidLabelOverlap: false,
+          itemStyle: {
+            borderRadius: 8,
+            borderColor: '#fff',
+            borderWidth: 2
+          },
+          label: {
+            show: true,
+            formatter: '{b}\n{d}%',
+            fontSize: 11
+          },
+          data: data.map(item => ({
+            ...item,
+            itemStyle: { color: colorMap[item.name] || '#94A3B8' }
+          }))
+        }]
+      });
     }
 
     function getStatusStyle(status) {
@@ -156,13 +232,13 @@
     function openTraceDetail(batchId) {
       const batch = allBatches.find(b => b.id === batchId);
       if (!batch) return;
-      
+
       const content = document.getElementById('trace-detail-content');
-      
+
       let timelineHTML = `
         <div style="position: relative; padding-left: 30px; margin-bottom: 20px;">
           <div style="position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, #D4A853, #B89B68);"></div>
-          
+
           <div style="position: relative; margin-bottom: 24px;">
             <div style="position: absolute; left: -26px; width: 18px; height: 18px; background: #D4A853; border: 3px solid #FFF; border-radius: 50%;"></div>
             <div style="padding: 12px; background: #FBF8F0; border-radius: 8px; border: 1px solid #E9E3D5;">
@@ -171,7 +247,7 @@
             </div>
           </div>
       `;
-      
+
       if (batch.process_test && batch.process_test.slump) {
         timelineHTML += `
           <div style="position: relative; margin-bottom: 24px;">
@@ -179,15 +255,15 @@
             <div style="padding: 12px; background: #FEF3C7; border-radius: 8px; border: 1px solid #FCD34D;">
               <h5 style="color: #2D2518; font-weight: 600;">📊 过程检测</h5>
               <p style="font-size: 13px; color: #6B5D47;">
-                坍落度: ${batch.process_test.slump} mm · 
-                扩展度: ${batch.process_test.slump_flow || '-'} mm · 
+                坍落度: ${batch.process_test.slump} mm ·
+                扩展度: ${batch.process_test.slump_flow || '-'} mm ·
                 粘聚性: ${batch.process_test.cohesion || '-'}
               </p>
             </div>
           </div>
         `;
       }
-      
+
       if (batch.prediction && batch.prediction.strength_pred) {
         timelineHTML += `
           <div style="position: relative; margin-bottom: 24px;">
@@ -199,7 +275,7 @@
           </div>
         `;
       }
-      
+
       if (batch.actual_test && (batch.actual_test.strength_3 || batch.actual_test.strength_7 || batch.actual_test.strength_28)) {
         timelineHTML += `
           <div style="position: relative; margin-bottom: 24px;">
@@ -215,9 +291,9 @@
           </div>
         `;
       }
-      
+
       timelineHTML += `</div>`;
-      
+
       content.innerHTML = `
         <div style="display: grid; gap: 20px;">
           <div style="padding: 16px; background: linear-gradient(135deg, #FEF9E7 0%, #F8EAD0 100%); border-radius: 12px; border: 1px solid #E9E3D5;">
@@ -231,12 +307,12 @@
               <div><strong>浇筑时间:</strong> ${batch.pour_time || '-'}</div>
             </div>
           </div>
-          
+
           <div style="padding: 16px; background: #FFF; border-radius: 12px; border: 1px solid #E9E3D5;">
             <h4 style="color: #2D2518; font-weight: 600; margin-bottom: 15px;">⏳ 全流程时间轴</h4>
             ${timelineHTML}
           </div>
-          
+
           ${batch.raw_materials ? `
             <div style="padding: 16px; background: #FEF9E7; border-radius: 12px; border: 1px solid #E9E3D5;">
               <h4 style="color: #2D2518; font-weight: 600; margin-bottom: 12px;">🧱 原材料参数</h4>
@@ -252,13 +328,13 @@
               </div>
             </div>
           ` : ''}
-          
+
           <div style="display: flex; gap: 8px; justify-content: flex-end;">
             <button class="btn btn-secondary" onclick="closeTraceDetail()">关闭</button>
           </div>
         </div>
       `;
-      
+
       document.getElementById('trace-detail-modal').style.display = 'flex';
     }
 
