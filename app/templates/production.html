@@ -86,6 +86,11 @@
 
             <!-- 过程检测 Tab -->
             <div id="form-tab-test" class="form-tab-content" style="display: none;">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px 14px; background: #FEF9E7; border-radius: 8px; border: 1px solid #E9E3D5;">
+                <span style="font-size: 13px; color: #6B5D47; font-weight: 500;">⏱️ 检测计时：</span>
+                <span id="process-timer-display" style="font-size: 16px; font-weight: 700; color: #D4A853; display: none;">0.0s</span>
+                <span id="process-timer-waiting" style="font-size: 12px; color: #94a3b8;">等待输入...</span>
+              </div>
               <div class="grid grid-cols-2 gap-4">
                 <div class="form-group" style="margin-bottom: 14px;">
                   <label class="form-label">坍落度 (mm)</label>
@@ -192,9 +197,13 @@
 
   <script>
     let currentBatches = [];
+    let processTimer = null;
+    let processStartTime = null;
+    let detectionEnabled = false;
 
     document.addEventListener('DOMContentLoaded', function() {
       loadBatches();
+      bindProcessFieldListeners();
     });
 
     // 切换表单标签页
@@ -283,9 +292,60 @@
     }
 
     function resetForm() {
+      stopProcessTimer();
       document.getElementById('create-batch-form').reset();
       document.getElementById('batch-age').value = 28;
       switchFormTab('basic');
+      detectionEnabled = true;
+      processStartTime = null;
+      bindProcessFieldListeners();
+    }
+
+    function stopProcessTimer() {
+      if (processTimer) {
+        clearInterval(processTimer);
+        processTimer = null;
+      }
+      const elapsedEl = document.getElementById('process-timer-display');
+      const waitingEl = document.getElementById('process-timer-waiting');
+      if (elapsedEl) elapsedEl.style.display = 'none';
+      if (waitingEl) waitingEl.style.display = 'inline';
+    }
+
+    function bindProcessFieldListeners() {
+      const fields = [
+        document.getElementById('batch-slump'),
+        document.getElementById('batch-slump-flow'),
+        document.getElementById('batch-cohesion'),
+        document.getElementById('batch-aggregate-coating')
+      ];
+      fields.forEach(field => {
+        if (!field) return;
+        field.removeEventListener('input', onProcessFieldChange);
+        field.removeEventListener('change', onProcessFieldChange);
+        field.addEventListener('input', onProcessFieldChange);
+        field.addEventListener('change', onProcessFieldChange);
+      });
+    }
+
+    function onProcessFieldChange() {
+      if (!detectionEnabled) return;
+      if (!processTimer) {
+        processStartTime = Date.now();
+        processTimer = setInterval(updateProcessTimerDisplay, 100);
+      }
+    }
+
+    function updateProcessTimerDisplay() {
+      if (!processStartTime) return;
+      const elapsed = ((Date.now() - processStartTime) / 1000).toFixed(1);
+      const elapsedEl = document.getElementById('process-timer-display');
+      const waitingEl = document.getElementById('process-timer-waiting');
+      if (elapsedEl) {
+        elapsedEl.textContent = elapsed + 's';
+        elapsedEl.style.display = 'inline-block';
+      }
+      if (waitingEl) waitingEl.style.display = 'none';
     }
 
     async function createBatch() {
@@ -328,6 +388,9 @@
         const result = await response.json();
 
         if (result.ok) {
+          detectionEnabled = false;
+          stopProcessTimer();
+          processStartTime = null;
           alert('批次创建成功！');
           resetForm();
           loadBatches();
